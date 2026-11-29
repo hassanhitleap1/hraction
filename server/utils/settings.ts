@@ -11,7 +11,6 @@ export async function getSettings(): Promise<HrSettings> {
   const rows = await prisma.setting.findMany()
   const map = Object.fromEntries(rows.map(r => [r.key, r.value]))
   return {
-    annualLeaveDays: toInt(map.annualLeaveDays, DEFAULT_SETTINGS.annualLeaveDays),
     sickLeaveDays: toInt(map.sickLeaveDays, DEFAULT_SETTINGS.sickLeaveDays),
     hourlyLeaveHoursPerMonth: toInt(map.hourlyLeaveHoursPerMonth, DEFAULT_SETTINGS.hourlyLeaveHoursPerMonth),
     weekendDays: map.weekendDays !== undefined
@@ -23,7 +22,6 @@ export async function getSettings(): Promise<HrSettings> {
 
 export async function saveSettings(settings: HrSettings) {
   const entries: Record<string, string> = {
-    annualLeaveDays: String(settings.annualLeaveDays),
     sickLeaveDays: String(settings.sickLeaveDays),
     hourlyLeaveHoursPerMonth: String(settings.hourlyLeaveHoursPerMonth),
     weekendDays: settings.weekendDays.join(','),

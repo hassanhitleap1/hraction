@@ -4,6 +4,7 @@ definePageMeta({ layout: 'auth' })
 const { t, setLocale } = useI18n()
 const { fetch: refreshSession } = useUserSession()
 const apiError = useApiError()
+const native = useNativeApp() // staff accounts come from HR: no sign-up inside the app
 
 const form = reactive({ phone: '', password: '' })
 const error = ref('')
@@ -80,12 +81,16 @@ async function submit() {
       {{ loading ? t('common.loading') : t('login.submit') }}
     </button>
 
-    <div class="flex items-center gap-3 text-xs text-slate-400">
-      <span class="h-px flex-1 bg-slate-200" />
-      {{ t('login.noAccount') }}
-      <span class="h-px flex-1 bg-slate-200" />
-    </div>
+    <template v-if="!native">
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span class="h-px flex-1 bg-slate-200" />
+        {{ t('login.noAccount') }}
+        <span class="h-px flex-1 bg-slate-200" />
+      </div>
 
-    <NuxtLink to="/register" class="btn-secondary w-full">{{ t('register.title') }}</NuxtLink>
+      <NuxtLink to="/register" class="btn-secondary w-full">{{ t('register.title') }}</NuxtLink>
+    </template>
+
+    <NuxtLink to="/privacy" class="block text-center text-xs text-slate-400 hover:underline">{{ t('privacy.title') }}</NuxtLink>
   </form>
 </template>

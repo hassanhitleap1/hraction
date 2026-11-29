@@ -2,7 +2,7 @@
 // My Profile (sketch): photo · name · email · position · department · salary · hire date
 // + change password + language + salary history.
 const { t, locale, setLocale } = useI18n()
-const { fetch: refreshSession, clear, session } = useUserSession()
+const { fetch: refreshSession, session } = useUserSession()
 const apiError = useApiError()
 useHead({ title: () => t('nav.profile') })
 
@@ -19,8 +19,8 @@ async function uploadPhoto(event: Event) {
   photoError.value = ''
   uploading.value = true
   const body = new FormData()
-  body.append('photo', file)
   try {
+    body.append('photo', await shrinkPhoto(file))
     await $fetch('/api/me/photo', { method: 'POST', body })
     await Promise.all([refresh(), refreshSession()])
   }
@@ -65,11 +65,7 @@ async function changeLanguage(next: 'ar' | 'en') {
   await refreshSession()
 }
 
-async function logout() {
-  await $fetch('/api/auth/logout', { method: 'POST' })
-  await clear()
-  await navigateTo('/login')
-}
+const logout = useLogout()
 </script>
 
 <template>

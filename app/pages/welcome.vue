@@ -39,7 +39,7 @@ const year = new Date().getFullYear()
     </div>
 
     <!-- Top bar -->
-    <header class="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+    <header class="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6">
       <div class="w-28 sm:w-32">
         <BrandLogo name="group" alt="Action Group" />
       </div>

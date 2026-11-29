@@ -3,7 +3,7 @@
 // /employees/new opens the same form empty (add employee).
 import type { Balance } from '~/composables/useMe'
 import type { EmployeeItem, LookupsResponse } from '~/composables/types'
-import { accruedLeaveDays, parseDateOnly } from '#shared/business/calc'
+import { accruedLeaveDays, annualLeaveEntitlement, parseDateOnly } from '#shared/business/calc'
 
 definePageMeta({ roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 
@@ -41,7 +41,6 @@ const form = reactive({
   baseSalary: 0,
   hireDate: '',
   isActive: true,
-  annualLeaveDays: null as number | null,
   sickLeaveDays: null as number | null,
   // Weekly days off: null = company setting
   weekendDays: null as number[] | null,
@@ -50,9 +49,9 @@ const form = reactive({
   mustChangePassword: true,
 })
 const showPassword = ref(false)
-// While true, the two leave inputs show the balance calculated from the hire date and are saved as "use default".
-// Typing in an input turns it off (his own number is then saved as typed).
-const annualAuto = ref(true)
+// While true, the sick-leave input shows the default and is saved as "use default".
+// Typing in it turns it off (his own number is then saved as typed).
+// Annual leave is never typed: it is calculated from the hire date (14 days, 21 after more than 5 years).
 const sickAuto = ref(true)
 
 function fillForm() {
@@ -69,41 +68,39 @@ function fillForm() {
     baseSalary: u.baseSalary,
     hireDate: u.hireDate ?? '',
     isActive: u.isActive,
-    annualLeaveDays: u.annualLeaveDays,
     sickLeaveDays: u.sickLeaveDays,
     weekendDays: u.weekendDays ? [...u.weekendDays] : null,
     password: '',
     mustChangePassword: true,
   })
-  annualAuto.value = u.annualLeaveDays === null
   sickAuto.value = u.sickLeaveDays === null
 }
 fillForm()
 
-// Balance by default from the hire date: annual = days earned so far (yearly / 12 / 30 per day), sick = the full yearly days.
+// Balance from the hire date: annual = days earned so far (14 or 21 / 12 / 30 per day), sick = the full yearly days.
 const balancePreview = computed(() => {
   const hire = form.hireDate ? parseDateOnly(form.hireDate) : null
   const defaults = lookups.value?.defaults
   if (!hire || !defaults) return null
-  const annualYearly = !annualAuto.value && Number(form.annualLeaveDays) ? Number(form.annualLeaveDays) : defaults.annualLeaveDays
   const sickYearly = !sickAuto.value && (form.sickLeaveDays as unknown) !== '' && form.sickLeaveDays !== null ? Number(form.sickLeaveDays) : defaults.sickLeaveDays
   const now = new Date()
   const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
   const endOfYear = new Date(Date.UTC(now.getFullYear(), 11, 31))
   return {
-    // Whole-year entitlement from the hire date (hired on Jan 1 = the full 14 days)
-    annualYear: accruedLeaveDays(annualYearly, hire, endOfYear),
-    // Earned so far, i.e. what he can use today
-    annualNow: accruedLeaveDays(annualYearly, hire, today),
+    // 14 days, or 21 after more than 5 years of service
+    annualYearly: annualLeaveEntitlement(hire, today),
+    // Whole-year entitlement from the hire date (hired on Jan 1 = the full yearly days)
+    annualYear: accruedLeaveDays(hire, endOfYear),
+    // Earned so far this year (without last year's carry-over)
+    annualNow: accruedLeaveDays(hire, today),
     sick: sickYearly,
   }
 })
 
 // Put the calculated balance inside the inputs when the hire date is entered / changed
-watch(() => [form.hireDate, balancePreview.value?.annualYear, balancePreview.value?.sick] as const, () => {
+watch(() => [form.hireDate, balancePreview.value?.sick] as const, () => {
   const p = balancePreview.value
   if (!p) return
-  if (annualAuto.value) form.annualLeaveDays = p.annualYear
   if (sickAuto.value) form.sickLeaveDays = p.sick
 }, { immediate: true })
 
@@ -142,7 +139,6 @@ async function save() {
     position: form.position || null,
     hireDate: form.hireDate || null,
     baseSalary: Number(form.baseSalary),
-    annualLeaveDays: annualAuto.value || form.annualLeaveDays === null || (form.annualLeaveDays as unknown) === '' ? null : Number(form.annualLeaveDays),
     sickLeaveDays: sickAuto.value || form.sickLeaveDays === null || (form.sickLeaveDays as unknown) === '' ? null : Number(form.sickLeaveDays),
   }
   try {
@@ -331,17 +327,14 @@ async function resetPassword() {
       <div v-if="balancePreview" class="rounded-xl bg-brand-50 p-3 text-sm ring-1 ring-brand-100 sm:col-span-2">
         <p class="font-semibold text-slate-800">{{ t('employees.balancePreview') }}</p>
         <p class="mt-1 text-slate-700">
-          {{ t('subtypes.annual') }}: <b class="ltr-nums">{{ balancePreview.annualYear }}</b> {{ t('employees.daysThisYear') }}
+          {{ t('subtypes.annual') }}: <b class="ltr-nums">{{ balancePreview.annualYearly }}</b> {{ t('employees.daysPerYear') }}
+          · <b class="ltr-nums">{{ balancePreview.annualYear }}</b> {{ t('employees.daysThisYear') }}
           · {{ t('subtypes.sick') }}: <b class="ltr-nums">{{ balancePreview.sick }}</b>
         </p>
         <p class="mt-1 text-slate-700">
           {{ t('employees.availableNow') }}: <b class="ltr-nums">{{ balancePreview.annualNow }}</b>
         </p>
         <p class="mt-1 text-xs text-slate-500">{{ t('employees.balancePreviewHint') }}</p>
-      </div>
-      <div>
-        <label class="label" for="annual">{{ t('employees.annualOverride') }}</label>
-        <input id="annual" v-model.number="form.annualLeaveDays" class="input" type="number" min="0" step="any" @input="annualAuto = false" :placeholder="t('employees.useDefault')">
       </div>
       <div>
         <label class="label" for="sick">{{ t('employees.sickOverride') }}</label>

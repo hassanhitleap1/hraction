@@ -1,13 +1,13 @@
 import { prisma } from './prisma'
 import type { User } from '@prisma/client'
-import { accruedLeaveDays, computeSalary, departureLeaveDays, HOURS_PER_DAY, rollOverInto, monthKey, yearRange } from '#shared/business/calc'
+import { accruedLeaveDays, annualLeaveEntitlement, computeSalary, departureLeaveDays, HOURS_PER_DAY, rollOverInto, monthKey, yearRange } from '#shared/business/calc'
 import type { HrSettings } from '#shared/business/types'
 
 /** Requests that count against the balance: approved ones and the ones still waiting (reserved). */
 export const COUNTING_STATUSES = ['PENDING_DIRECTOR', 'PENDING_HR', 'APPROVED'] as const
 
 export interface Balance {
-  /** Days (or hours) per year / month */
+  /** Days (or hours) per year / month. Annual: 14, or 21 after more than 5 years of service (from the hire date). */
   allowance: number
   /** Days available so far: carried over from previous years + this year's (annual: accrued day by day; sick: full year). */
   earned: number
@@ -36,11 +36,12 @@ const balance = (allowance: number, used: number, earned = allowance, carryOver 
 
 /**
  * Vacation balance for the year of `ref`, personal departures are deducted from it too.
- * Annual leave is earned day by day (see accruedLeaveDays): remaining = earned up to `ref` − used.
+ * Nothing about the annual balance is stored: it is calculated from the hire date, the date `ref` and the requests.
+ * Annual leave is earned day by day (see accruedLeaveDays): remaining = carried over + earned up to `ref` − used.
  * `excludeRequestId` lets you ignore one request (not used yet, handy for edits).
  */
 export async function getBalances(
-  user: Pick<User, 'id' | 'annualLeaveDays' | 'sickLeaveDays' | 'hireDate' | 'createdAt'>,
+  user: Pick<User, 'id' | 'sickLeaveDays' | 'hireDate' | 'createdAt'>,
   settings: HrSettings,
   ref: Date = new Date(),
 ): Promise<Balances> {
@@ -77,7 +78,7 @@ export async function getBalances(
 
   const usedDays = (subtype: string) => vacations.find(v => v.subtype === subtype)?._sum.days ?? 0
 
-  // Departure hours per date → days (3h+ on the same day = 1 day, otherwise hours / 8)
+  // Departure hours per date → days (4h+ on the same day = 1 day, otherwise hours / 8)
   const hoursByDate = new Map<string, number>()
   for (const d of departures) {
     if (!d.date) continue
@@ -87,10 +88,10 @@ export async function getBalances(
   let departureDays = 0
   for (const h of hoursByDate.values()) departureDays += departureLeaveDays(h)
 
-  const yearly = user.annualLeaveDays ?? settings.annualLeaveDays
+  const yearly = annualLeaveEntitlement(user.hireDate, ref)
   const sickYearly = user.sickLeaveDays ?? settings.sickLeaveDays
-  const carry = await getCarryOver(user, yearly, sickYearly, year)
-  const annual = balance(yearly, Number(usedDays('annual')) + departureDays, accruedLeaveDays(yearly, user.hireDate, ref), carry.annual)
+  const carry = await getCarryOver(user, sickYearly, year)
+  const annual = balance(yearly, Number(usedDays('annual')) + departureDays, accruedLeaveDays(user.hireDate, ref), carry.annual)
 
   return {
     year,
@@ -104,13 +105,12 @@ export async function getBalances(
 }
 
 /**
- * Leave not used in previous years is added to the new year (the balance is "closed" at the end of each year and
- * moved to the next one, then the yearly days are added on top). Counting starts at the later of the hire year and the
+ * Leave not used in a year is added to the next year only (see rollOverInto): what is still unused at the end of
+ * that next year is lost. Counting starts at the later of the hire year and the
  * year the employee was added to the system, since earlier requests are not recorded here.
  */
 async function getCarryOver(
   user: Pick<User, 'id' | 'hireDate' | 'createdAt'>,
-  annualYearly: number,
   sickYearly: number,
   year: number,
 ): Promise<{ annual: number, sick: number }> {
@@ -142,7 +142,7 @@ async function getCarryOver(
 
   return {
     annual: rollOverInto(startYear, year, y => ({
-      earned: accruedLeaveDays(annualYearly, user.hireDate, new Date(Date.UTC(y, 11, 31))),
+      earned: accruedLeaveDays(user.hireDate, new Date(Date.UTC(y, 11, 31))),
       used: usedAnnual.get(y) ?? 0,
     })),
     sick: rollOverInto(startYear, year, y => ({ earned: sickYearly, used: usedSick.get(y) ?? 0 })),

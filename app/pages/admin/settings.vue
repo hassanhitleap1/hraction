@@ -11,7 +11,6 @@ useHead({ title: () => t('nav.settings') })
 
 const { data } = await useFetch<HrSettings>('/api/settings')
 const form = reactive<HrSettings>({
-  annualLeaveDays: 14,
   sickLeaveDays: 14,
   hourlyLeaveHoursPerMonth: 8,
   weekendDays: [5],
@@ -36,7 +35,6 @@ async function save() {
     data.value = await $fetch<HrSettings>('/api/settings', {
       method: 'PUT',
       body: {
-        annualLeaveDays: Number(form.annualLeaveDays),
         sickLeaveDays: Number(form.sickLeaveDays),
         hourlyLeaveHoursPerMonth: Number(form.hourlyLeaveHoursPerMonth),
         weekendDays: form.weekendDays,
@@ -64,10 +62,6 @@ async function save() {
 
       <fieldset :disabled="!perms.canManage.value" class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="label" for="annual">{{ t('settings.annualLeaveDays') }}</label>
-            <input id="annual" v-model.number="form.annualLeaveDays" type="number" min="0" class="input" required>
-          </div>
           <div>
             <label class="label" for="sick">{{ t('settings.sickLeaveDays') }}</label>
             <input id="sick" v-model.number="form.sickLeaveDays" type="number" min="0" class="input" required>

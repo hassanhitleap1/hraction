@@ -72,20 +72,34 @@ test('net salary', () => {
   assert.equal(computeSalary(0.3, [0.1], [0.2]).net, 0, 'no floating point drift')
 })
 
-test('accruedLeaveDays earns yearly/12/30 per day from Jan 1 or the hire date', async () => {
+test('accruedLeaveDays earns 14/12/30 per day from Jan 1 or the hire date', async () => {
   const { accruedLeaveDays } = await import('../shared/business/calc.ts')
   const d = (s: string) => new Date(`${s}T00:00:00.000Z`)
-  // Hired before this year: Jan 1 → Nov 21 = 10×30 + 21 = 321 days → 321 × 14/360
-  assert.equal(accruedLeaveDays(14, d('2020-05-10'), d('2026-11-21')), 12.48)
-  assert.equal(accruedLeaveDays(14, null, d('2026-11-21')), 12.48)
+  // Hired 2 years ago: Jan 1 → Nov 21 = 10×30 + 21 = 321 days → 321 × 14/360
+  assert.equal(accruedLeaveDays(d('2024-05-10'), d('2026-11-21')), 12.48)
+  assert.equal(accruedLeaveDays(null, d('2026-11-21')), 12.48)
   // Full year
-  assert.equal(accruedLeaveDays(14, null, d('2026-12-31')), 14)
+  assert.equal(accruedLeaveDays(null, d('2026-12-31')), 14)
   // Hired this year on Mar 15: Mar 15 → Nov 21 = 8×30 + 6 + 1 = 247 days
-  assert.equal(accruedLeaveDays(14, d('2026-03-15'), d('2026-11-21')), Math.round(247 * 14 / 360 * 100) / 100)
+  assert.equal(accruedLeaveDays(d('2026-03-15'), d('2026-11-21')), Math.round(247 * 14 / 360 * 100) / 100)
+  // Hired 2026-11-21, worked 5 days → 5 × 14/360 ≈ 0.19
+  assert.equal(accruedLeaveDays(d('2026-11-21'), d('2026-11-25')), 0.19)
   // Not hired yet
-  assert.equal(accruedLeaveDays(14, d('2026-12-01'), d('2026-11-21')), 0)
+  assert.equal(accruedLeaveDays(d('2026-12-01'), d('2026-11-21')), 0)
   // First day of work earns one day's share
-  assert.equal(accruedLeaveDays(14, null, d('2026-01-01')), 0.04)
+  assert.equal(accruedLeaveDays(null, d('2026-01-01')), 0.04)
+})
+
+test('more than 5 years of service = 21 days a year, up to 5 years = 14', async () => {
+  const { accruedLeaveDays, annualLeaveEntitlement } = await import('../shared/business/calc.ts')
+  const d = (s: string) => new Date(`${s}T00:00:00.000Z`)
+  assert.equal(annualLeaveEntitlement(null, d('2026-11-29')), 14)
+  assert.equal(annualLeaveEntitlement(d('2021-11-29'), d('2026-11-29')), 14, 'exactly 5 years')
+  assert.equal(annualLeaveEntitlement(d('2021-11-29'), d('2026-11-30')), 21, 'more than 5 years')
+  // Passed 5 years long ago: whole year at 21
+  assert.equal(accruedLeaveDays(d('2015-03-01'), d('2026-12-31')), 21)
+  // Hired 2021-07-01 → 21 from 2026-07-02: Jan 1 → Jul 1 = 181 days at 14, Jul 2 → Dec 31 = 179 days at 21
+  assert.equal(accruedLeaveDays(d('2021-07-01'), d('2026-12-31')), Math.round((181 * 14 + 179 * 21) / 360 * 100) / 100)
 })
 
 test('per-employee weekend days override the company setting', async () => {
@@ -104,31 +118,39 @@ test('per-employee weekend days override the company setting', async () => {
   assert.equal(countVacationDays(d('2026-11-19'), d('2026-11-22'), effectiveWeekendDays(null, [5])), 3)
 })
 
-test('personal departures: 3h+ on the same day = 1 day, otherwise hours / 8', async () => {
+test('personal departures: 4h+ on the same day = 1 day, otherwise hours / 8', async () => {
   const { departureLeaveDays } = await import('../shared/business/calc.ts')
   assert.equal(departureLeaveDays(0), 0)
   assert.equal(departureLeaveDays(1), 0.13)
-  assert.equal(departureLeaveDays(2.5), 0.31)
-  assert.equal(departureLeaveDays(3), 1)
+  assert.equal(departureLeaveDays(3), 0.38)
+  assert.equal(departureLeaveDays(3.5), 0.44)
+  assert.equal(departureLeaveDays(4), 1)
+  assert.equal(departureLeaveDays(5), 1)
   assert.equal(departureLeaveDays(8), 1)
 })
 
 test('hired today cannot take a day; hired a month ago can take part of a day', async () => {
   const { accruedLeaveDays, checkBalance } = await import('../shared/business/calc.ts')
   const d = (s: string) => new Date(`${s}T00:00:00.000Z`)
-  const today = accruedLeaveDays(14, d('2026-11-24'), d('2026-11-24'))
+  const today = accruedLeaveDays(d('2026-11-24'), d('2026-11-24'))
   assert.equal(checkBalance(today, 0, 1).ok, false)
-  const monthAgo = accruedLeaveDays(14, d('2026-10-24'), d('2026-11-24')) // 31 days → 1.21
+  const monthAgo = accruedLeaveDays(d('2026-10-24'), d('2026-11-24')) // 31 days → 1.21
   assert.equal(monthAgo, 1.21)
   assert.equal(checkBalance(monthAgo, 0, 1).ok, true)
   assert.equal(checkBalance(monthAgo, 0, 2).ok, false)
 })
 
-test('unused leave rolls over into the new year', async () => {
+test('unused leave rolls over into the next year only', async () => {
   const { rollOverInto } = await import('../shared/business/calc.ts')
-  // 2025: earned 14, used 4 → 10 carried; 2026: earned 14, used 20 → 4 carried (never negative)
+  // 2025: earned 14, used 4 → 10 carried; 2026: earned 14, used 20 (10 carried + 10 own) → 4 carried
   const years: Record<number, { earned: number, used: number }> = { 2025: { earned: 14, used: 4 }, 2026: { earned: 14, used: 20 } }
   assert.equal(rollOverInto(2025, 2025, y => years[y]!), 0, 'first year: nothing carried in')
   assert.equal(rollOverInto(2025, 2026, y => years[y]!), 10)
   assert.equal(rollOverInto(2025, 2027, y => years[y]!), 4)
+  // 2024 leaves 9 unused, 2025 uses only 5 of them → the other 4 are lost; 2026 gets 2025's own 14
+  const old: Record<number, { earned: number, used: number }> = { 2024: { earned: 14, used: 5 }, 2025: { earned: 14, used: 5 } }
+  assert.equal(rollOverInto(2024, 2025, y => old[y]!), 9)
+  assert.equal(rollOverInto(2024, 2026, y => old[y]!), 14)
+  // Nothing used for years: never more than one year's days carried
+  assert.equal(rollOverInto(2020, 2026, () => ({ earned: 14, used: 0 })), 14)
 })

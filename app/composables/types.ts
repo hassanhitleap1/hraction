@@ -71,7 +71,6 @@ export interface EmployeeItem {
   hireDate: string | null
   isActive: boolean
   mustChangePassword: boolean
-  annualLeaveDays: number | null
   sickLeaveDays: number | null
   /** His own weekly days off (0 = Sunday … 6 = Saturday); null = the company setting */
   weekendDays: number[] | null
@@ -80,7 +79,7 @@ export interface EmployeeItem {
 export interface LookupsResponse {
   departments: (NamedRef & { hasBranches: boolean, branches: (NamedRef & { departmentId: number })[] })[]
   roles: { code: EmployeeItem['role'], nameAr: string, nameEn: string }[]
-  defaults: { annualLeaveDays: number, sickLeaveDays: number }
+  defaults: { sickLeaveDays: number }
 }
 
 export interface AnnouncementItem {

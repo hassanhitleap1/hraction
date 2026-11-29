@@ -1,10 +1,10 @@
 <script setup lang="ts">
 const { t, locale, setLocale } = useI18n()
-const { user, session, clear, fetch: refreshSession } = useUserSession()
+const { user, session, fetch: refreshSession } = useUserSession()
 const perms = usePermissions()
 const route = useRoute()
 
-const menuOpen = ref(false)
+const menuOpen = useState('menuOpen', () => false) // the app's back button closes it too
 watch(() => route.fullPath, () => (menuOpen.value = false))
 
 // Unread notifications badge (refreshed every minute and on every navigation)
@@ -55,11 +55,7 @@ async function stopImpersonating() {
   }
 }
 
-async function logout() {
-  await $fetch('/api/auth/logout', { method: 'POST' })
-  await clear()
-  await navigateTo('/login')
-}
+const logout = useLogout()
 </script>
 
 <template>
@@ -76,7 +72,7 @@ async function logout() {
     </div>
 
     <!-- Top bar -->
-    <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+    <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div class="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4">
         <button
           type="button"
@@ -117,7 +113,7 @@ async function logout() {
       <div v-if="menuOpen" class="fixed inset-0 z-40 bg-slate-900/40" @click="menuOpen = false" />
     </Transition>
     <aside
-      class="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl transition-transform duration-200"
+      class="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-xl transition-transform duration-200"
       :class="menuOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'"
       :aria-hidden="!menuOpen"
     >

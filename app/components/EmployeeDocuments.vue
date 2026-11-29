@@ -7,6 +7,7 @@ const props = defineProps<{ userId: number, canEdit?: boolean }>()
 
 const { t } = useI18n()
 const apiError = useApiError()
+const openFile = useOpenFile()
 const route = useRoute()
 
 const { data: docs, refresh } = await useFetch<EmployeeDocumentItem[]>(() => `/api/employees/${props.userId}/documents`, {
@@ -143,7 +144,7 @@ const highlighted = computed(() => Number(route.hash.replace('#d', '')) || null)
         </div>
         <p v-if="d.body" class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700" dir="auto">{{ d.body }}</p>
         <!-- Older ملحقات that were uploaded as a file -->
-        <a v-if="d.file" :href="d.file.url" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:underline">
+        <a v-if="d.file" :href="d.file.url" target="_blank" rel="noopener" @click="openFile($event, d.file.url, d.file.name)" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:underline">
           <AppIcon name="paperclip" :size="16" /><span dir="auto">{{ d.file.name }}</span>
         </a>
       </article>

@@ -11,6 +11,8 @@ export default defineEventHandler(async (event) => {
     where: { id },
     data: { passwordHash: await hashPassword(user.phone), mustChangePassword: true },
   })
+  // His phones stop receiving notifications until he logs in again
+  await prisma.deviceToken.deleteMany({ where: { userId: id } })
   await audit(actor.id, 'password_reset', 'user', id)
   return { ok: true }
 })

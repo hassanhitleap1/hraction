@@ -42,7 +42,6 @@ async function main() {
 
   // Settings (only created if missing — never overwrite what HR changed)
   const settings: Record<string, string> = {
-    annualLeaveDays: String(DEFAULT_SETTINGS.annualLeaveDays),
     sickLeaveDays: String(DEFAULT_SETTINGS.sickLeaveDays),
     hourlyLeaveHoursPerMonth: String(DEFAULT_SETTINGS.hourlyLeaveHoursPerMonth),
     weekendDays: DEFAULT_SETTINGS.weekendDays.join(','),

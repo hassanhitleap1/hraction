@@ -15,6 +15,7 @@
     "from": "From",
     "to": "To",
     "loading": "Loading…",
+    "openFileError": "Could not open the file. Check your connection and try again.",
     "optional": "optional",
     "save": "Save",
     "saved": "Saved",
@@ -192,10 +193,11 @@
   },
   "employees": {
     "add": "Add employee",
+    "daysPerYear": "days/year",
     "daysThisYear": "days this year",
     "availableNow": "Available today (annual)",
     "balancePreview": "Balance due from the hire date",
-    "balancePreviewHint": "Annual: earned day by day (yearly days ÷ 12 months ÷ 30 days). Sick: the full balance. What is left at year end moves to the new year, with the yearly days added on top.",
+    "balancePreviewHint": "Annual: 14 days a year, 21 after more than 5 years of service from the hire date, earned day by day (yearly days ÷ 12 months ÷ 30 days). A departure of 4 hours or more on one day = 1 day; shorter ones add up (8 hours = 1 day). A year's leftover moves to the next year only and is lost if not used during it. Sick: the full balance.",
     "count": "{n} employee(s)",
     "searchPlaceholder": "Search by name, phone or position",
     "department": "Department",
@@ -254,6 +256,11 @@
       "registration_pending": "{name} registered a new account and is waiting for activation",
       "announcement": "New announcement from {by}: {title}",
       "document_added": "{by} added an appendix to your file: {title}"
+    },
+    "push": {
+      "deduction_pending": "A deduction is waiting for your review",
+      "deduction_applied": "A deduction was applied to your salary",
+      "deduction_rejected": "HR rejected a deduction you recorded"
     }
   },
   "payroll": {
@@ -411,5 +418,19 @@
     "empty": "No appendices",
     "delete": "Delete appendix",
     "confirmDelete": "Delete \"{title}\" permanently?"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "HR Action is the internal HR portal of Action Group, used by its employees on the web and in the Android and iPhone app.",
+    "dataTitle": "What is stored",
+    "data": "Your name, phone number, email, position, department, branch, hire date, salary, leave, vacation and salary advance requests, deductions, documents added to your file, announcements you have read, your profile photo if you upload one, and a record of actions taken in the system. Your password is stored only in scrambled (hashed) form.",
+    "phoneTitle": "On your phone",
+    "phone": "A cookie keeps you signed in. If you allow notifications, the app registers your phone with a notification identifier. Files you open are saved temporarily and removed when you log out. The camera and photos are used only when you choose a profile photo. The app does not collect your location or contacts.",
+    "useTitle": "How it is used",
+    "use": "Only to run HR work: handling requests and approvals, payroll, announcements and the notifications about them. HR, management and your department director can see the information their role allows.",
+    "sharingTitle": "Other services",
+    "sharing": "The system runs on a hosting provider. Notifications are delivered through Google Firebase and, on iPhone, Apple. Fonts are loaded from Google Fonts.",
+    "contactTitle": "Questions and corrections",
+    "contact": "Contact the Human Resources department to ask about your data, correct it, or close your account. You can turn notifications off at any time in your phone settings."
   }
 }

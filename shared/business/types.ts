@@ -24,8 +24,6 @@ export interface OrgPerson {
 }
 
 export interface HrSettings {
-  /** Yearly annual-vacation allowance in days */
-  annualLeaveDays: number
   /** Yearly sick-vacation allowance in days */
   sickLeaveDays: number
   /** Hourly leave (مغادرة) allowance per month, in hours */
@@ -37,7 +35,6 @@ export interface HrSettings {
 }
 
 export const DEFAULT_SETTINGS: HrSettings = {
-  annualLeaveDays: 14,
   sickLeaveDays: 14,
   hourlyLeaveHoursPerMonth: 8,
   weekendDays: [5], // Friday

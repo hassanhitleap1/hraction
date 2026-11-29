@@ -136,28 +136,63 @@ export function computeSalary(
   }
 }
 
+// ---------- Annual leave ----------
+
+/** Yearly annual-leave days: 14 for up to 5 years of service, 21 once he has MORE than 5 years since the hire date. */
+export const ANNUAL_LEAVE_DAYS = 14
+export const ANNUAL_LEAVE_DAYS_SENIOR = 21
+export const SENIOR_SERVICE_YEARS = 5
+
+const DAY_MS = 86_400_000
+
+/** First day on which he has more than 5 years of service (the day after the 5th anniversary of the hire date). */
+export function seniorFrom(hireDate: Date): Date {
+  const anniversary = new Date(Date.UTC(hireDate.getUTCFullYear() + SENIOR_SERVICE_YEARS, hireDate.getUTCMonth(), hireDate.getUTCDate()))
+  return new Date(anniversary.getTime() + DAY_MS)
+}
+
+/** Yearly annual-leave days that apply on `on`, from the hire date (no hire date = 14). */
+export function annualLeaveEntitlement(hireDate: Date | null, on: Date): number {
+  return hireDate && on.getTime() >= seniorFrom(hireDate).getTime() ? ANNUAL_LEAVE_DAYS_SENIOR : ANNUAL_LEAVE_DAYS
+}
+
+/** Days from `start` to `end` (inclusive, same year) counted with 30-day months (day 31 counts as day 30). */
+function days360(start: Date, end: Date): number {
+  if (end.getTime() < start.getTime()) return 0
+  const day30 = (d: Date) => Math.min(d.getUTCDate(), 30)
+  const days = (end.getUTCMonth() - start.getUTCMonth()) * 30 + (day30(end) - day30(start)) + 1
+  return Math.min(360, Math.max(0, days))
+}
+
 /**
- * Annual-leave days earned so far this year (accrual).
- * Every day of work earns  yearlyDays / 12 months / 30 days.
- * Counting starts on Jan 1 of `ref`'s year, or on the hire date if he was hired later that year,
- * and runs up to `ref` (inclusive), using 30-day months (day 31 counts as day 30).
- * Example: 14 days/year, counted from Jan 1 to Nov 21 → 321 days × 14/360 = 12.48 days.
+ * Annual-leave days earned so far in `ref`'s year (accrual), calculated — never stored.
+ * Every day of work earns  yearlyDays / 12 months / 30 days, where yearlyDays = 14, or 21 for the days after he
+ * passed 5 years of service. Counting starts on Jan 1 of `ref`'s year, or on the hire date if he was hired later
+ * that year, and runs up to `ref` (inclusive).
+ * Example: 14 days/year, hired 2026-11-21, today 2026-11-25 → 5 days × 14/360 = 0.19 days.
  */
-export function accruedLeaveDays(yearlyDays: number, hireDate: Date | null, ref: Date): number {
+export function accruedLeaveDays(hireDate: Date | null, ref: Date): number {
   const year = ref.getUTCFullYear()
   let start = new Date(Date.UTC(year, 0, 1))
   if (hireDate && hireDate.getTime() > start.getTime()) start = hireDate
   if (start.getTime() > ref.getTime()) return 0
 
-  const day30 = (d: Date) => Math.min(d.getUTCDate(), 30)
-  const days = (ref.getUTCMonth() - start.getUTCMonth()) * 30 + (day30(ref) - day30(start)) + 1
-  const worked = Math.min(360, Math.max(0, days))
-  return Math.round(((yearlyDays / 12 / 30) * worked) * 100) / 100
+  const total = days360(start, ref)
+  let junior = total
+  if (hireDate) {
+    const senior = seniorFrom(hireDate)
+    if (senior.getTime() <= start.getTime()) junior = 0
+    else if (senior.getTime() <= ref.getTime()) junior = days360(start, new Date(senior.getTime() - DAY_MS))
+  }
+  const seniorDays = total - junior
+  return Math.round(((junior * ANNUAL_LEAVE_DAYS + seniorDays * ANNUAL_LEAVE_DAYS_SENIOR) / 360) * 100) / 100
 }
 
 /**
- * Unused leave rolls over: balance carried into `targetYear` after going through every year from `startYear`.
- * Each year: carry = max(0, carry + earned − used). `yearOf(y)` gives that year's earned and used days.
+ * Unused leave of a year moves to the NEXT year only; it is lost if it is not used during that year
+ * (a balance never lasts more than one year after the year it was earned in).
+ * Days taken in a year use the carried-over days first, then that year's own days.
+ * Each year: leftover = max(0, earned − max(0, used − carriedIn)). `yearOf(y)` gives that year's earned and used days.
  */
 export function rollOverInto(
   startYear: number,
@@ -167,18 +202,19 @@ export function rollOverInto(
   let carry = 0
   for (let y = startYear; y < targetYear; y++) {
     const { earned, used } = yearOf(y)
-    carry = Math.max(0, Math.round((carry + earned - used) * 100) / 100)
+    const fromOwn = Math.max(0, used - carry)
+    carry = Math.max(0, Math.round((earned - fromOwn) * 100) / 100)
   }
   return carry
 }
 
 export const HOURS_PER_DAY = 8
 /** Hours taken on the same day from which a personal departure (مغادرة) counts as a full day of leave. */
-export const FULL_DAY_DEPARTURE_HOURS = 3
+export const FULL_DAY_DEPARTURE_HOURS = 4
 
 /**
  * Annual-leave days that a personal departure costs, given ALL his departure hours on one date:
- * 3 hours or more on the same day = one full day; less than that = hours / 8.
+ * 4 hours or more on the same day = one full day; less than that = hours / 8 (every 8 hours add up to a day).
  */
 export function departureLeaveDays(hoursOnDay: number): number {
   if (hoursOnDay <= 0) return 0

@@ -34,7 +34,6 @@ export function serializeUser(u: UserWithOrg) {
     locale: u.locale,
     mustChangePassword: u.mustChangePassword,
     isActive: u.isActive,
-    annualLeaveDays: u.annualLeaveDays,
     sickLeaveDays: u.sickLeaveDays,
     /** His own weekly days off; null = the company setting */
     weekendDays: parseWeekendDays(u.weekendDays),

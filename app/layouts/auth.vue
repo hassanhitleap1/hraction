@@ -1,10 +1,11 @@
 <script setup lang="ts">
 const { locale, setLocale } = useI18n()
+const native = useNativeApp() // the app has no welcome page to go back to
 const toggle = () => setLocale(locale.value === 'ar' ? 'en' : 'ar')
 </script>
 
 <template>
-  <div class="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#0b1118] px-4 py-10">
+  <div class="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#0b1118] px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-[calc(2.5rem+env(safe-area-inset-top))]">
     <!-- Ambient brand glows (same look as the welcome page) -->
     <div aria-hidden="true" class="pointer-events-none absolute inset-0">
       <div class="absolute -top-40 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-[#5e7387]/30 blur-3xl" />
@@ -13,15 +14,16 @@ const toggle = () => setLocale(locale.value === 'ar' ? 'en' : 'ar')
     </div>
 
     <NuxtLink
+      v-if="!native"
       to="/welcome"
-      class="absolute start-4 top-4 z-10 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-sm font-medium text-white hover:bg-white/20"
+      class="absolute start-4 top-[calc(1rem+env(safe-area-inset-top))] z-10 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-sm font-medium text-white hover:bg-white/20"
     >
       <AppIcon name="back" :size="18" class="rtl:rotate-180" />
       {{ $t('common.back') }}
     </NuxtLink>
     <button
       type="button"
-      class="absolute end-4 top-4 z-10 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white/10 px-3 text-sm font-medium text-white hover:bg-white/20"
+      class="absolute end-4 top-[calc(1rem+env(safe-area-inset-top))] z-10 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white/10 px-3 text-sm font-medium text-white hover:bg-white/20"
       @click="toggle"
     >
       <AppIcon name="globe" :size="18" />

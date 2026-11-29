@@ -2,7 +2,6 @@
 import { z } from 'zod'
 
 const schema = z.object({
-  annualLeaveDays: z.number().int().min(0).max(365),
   sickLeaveDays: z.number().int().min(0).max(365),
   hourlyLeaveHoursPerMonth: z.number().int().min(0).max(744),
   weekendDays: z.array(z.number().int().min(0).max(6)).max(6),

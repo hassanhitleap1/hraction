@@ -25,3 +25,14 @@ uploads/*
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# Mobile app
+mobile/www/server.js
+# Firebase and signing keys (copy them in by hand, see docs/mobile.md)
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+*.p8
+*.jks
+*.keystore
+keystore.properties

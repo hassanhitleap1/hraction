@@ -1,4 +1,5 @@
 import { prisma } from './prisma'
+import { sendPush } from './push'
 import type { Prisma } from '@prisma/client'
 
 /**
@@ -36,6 +37,8 @@ export async function notify(
   await prisma.notification.createMany({
     data: unique.map(userId => ({ userId, type, data, link: link ?? null })),
   })
+  // Not awaited: a slow or failing Firebase must never delay or break the HR action itself
+  void sendPush(unique, type, data, link).catch(e => console.error('Push notification failed:', e))
 }
 
 /** Active HR users (they receive HR notifications). */

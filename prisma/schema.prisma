@@ -102,6 +102,7 @@ model User {
   announcementReads   AnnouncementRead[]
   documents           EmployeeDocument[]   @relation("DocumentOwner")
   documentsUploaded   EmployeeDocument[]   @relation("DocumentUploader")
+  deviceTokens        DeviceToken[]
 
   @@index([departmentId])
   @@index([branchId])
@@ -215,6 +216,19 @@ model Notification {
   createdAt DateTime  @default(now())
 
   @@index([userId, readAt])
+}
+
+// A phone that receives push notifications for a user (the Android / iOS app).
+model DeviceToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique @db.VarChar(512) // Firebase Cloud Messaging token
+  platform  String   @db.VarChar(10) // android | ios
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt // refreshed each time the app is opened
+
+  @@index([userId])
 }
 
 model Setting {

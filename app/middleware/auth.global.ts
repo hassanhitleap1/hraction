@@ -5,8 +5,11 @@
 export default defineNuxtRouteMiddleware((to) => {
   const { loggedIn, user } = useUserSession()
 
-  // The landing page is open to everyone (logged in or not)
-  if (to.path === '/welcome') return
+  // The app starts at the sign-in screen and has no self-registration
+  if ((to.path === '/welcome' || to.path === '/register') && useNativeApp()) return navigateTo('/login')
+
+  // The landing page and the privacy policy are open to everyone (logged in or not)
+  if (to.path === '/welcome' || to.path === '/privacy') return
 
   if (to.path === '/login' || to.path === '/register') {
     if (loggedIn.value) return navigateTo(user.value?.mustChangePassword ? '/setup' : '/')

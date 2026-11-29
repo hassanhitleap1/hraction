@@ -2,6 +2,7 @@
 // Announcements (تعاميم). Everyone reads them; HR / IT publish and delete.
 import type { AnnouncementItem, AnnouncementsResponse, LookupsResponse } from '~/composables/types'
 
+const openFile = useOpenFile()
 const { t, locale } = useI18n()
 const perms = usePermissions()
 const apiError = useApiError()
@@ -187,6 +188,7 @@ const highlighted = computed(() => Number(route.hash.replace('#a', '')) || null)
           :href="a.attachment.url"
           target="_blank"
           rel="noopener"
+          @click="openFile($event, a.attachment.url, a.attachment.name)"
           class="mt-4 flex items-center gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200 transition hover:bg-slate-100"
         >
           <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600"><AppIcon name="file" :size="20" /></span>

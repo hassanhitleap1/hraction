@@ -17,7 +17,6 @@ export const employeeSchema = z.object({
   baseSalary: z.number().min(0).max(1_000_000),
   hireDate: z.string().nullable().optional(), // YYYY-MM-DD
   isActive: z.boolean().optional(),
-  annualLeaveDays: z.number().int().min(0).max(365).nullable().optional(),
   sickLeaveDays: z.number().int().min(0).max(365).nullable().optional(),
   // His weekly days off (0 = Sunday … 6 = Saturday). null = company setting, [] = works every day.
   weekendDays: z.array(z.number().int().min(0).max(6)).max(6).nullable().optional(),
@@ -66,7 +65,8 @@ export async function toEmployeeData(input: EmployeeInput, currentId?: number) {
     branchId,
     baseSalary: input.baseSalary,
     hireDate,
-    annualLeaveDays: input.annualLeaveDays ?? null,
+    // Annual leave is always calculated from the hire date — nothing stored
+    annualLeaveDays: null,
     sickLeaveDays: input.sickLeaveDays ?? null,
     // Not sent (e.g. an older client) → leave unchanged
     ...(input.weekendDays !== undefined ? { weekendDays: formatWeekendDays(input.weekendDays) } : {}),

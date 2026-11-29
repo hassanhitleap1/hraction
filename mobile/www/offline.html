@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HR Action</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; padding: 24px; box-sizing: border-box; text-align: center;
+      background: #0f4c5c; color: #fff; font-family: system-ui, sans-serif;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    p { margin: 0; opacity: .85; }
+    button {
+      margin-top: 16px; min-height: 48px; padding: 0 32px; border: 0; border-radius: 12px;
+      background: #fff; color: #0f4c5c; font: inherit; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <h1>لا يمكن الاتصال</h1>
+  <p>تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.</p>
+  <p dir="ltr" lang="en">Can't connect. Check your internet connection and try again.</p>
+  <button type="button" id="retry">إعادة المحاولة · Retry</button>
+  <script src="server.js"></script>
+  <script>
+    document.getElementById('retry').addEventListener('click', function () {
+      window.location.replace(window.HR_APP_URL)
+    })
+  </script>
+</body>
+</html>
