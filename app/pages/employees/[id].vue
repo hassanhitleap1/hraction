@@ -97,6 +97,34 @@ const balancePreview = computed(() => {
   }
 })
 
+// Real balance for the typed hire date: carried over + earned so far − leave already taken (vacations + departures).
+// New employee: nothing taken or carried yet, so it is just what he earned so far.
+const serverPreview = ref<{ annual: Balance } | null>(null)
+let previewTimer: ReturnType<typeof setTimeout> | undefined
+watch(() => form.hireDate, (hireDate) => {
+  clearTimeout(previewTimer)
+  if (isNew || !hireDate || !parseDateOnly(hireDate)) {
+    serverPreview.value = null
+    return
+  }
+  previewTimer = setTimeout(async () => {
+    try {
+      serverPreview.value = await $fetch<{ annual: Balance }>(`/api/employees/${route.params.id}/balance-preview`, { query: { hireDate } })
+    }
+    catch {
+      serverPreview.value = null
+    }
+  }, 300)
+}, { immediate: true })
+const annualAvailable = computed(() => {
+  const p = balancePreview.value
+  if (!p) return null
+  const b = serverPreview.value?.annual
+  return b
+    ? { carryOver: b.carryOver, earned: p.annualNow, used: b.used, remaining: b.remaining }
+    : { carryOver: 0, earned: p.annualNow, used: 0, remaining: p.annualNow }
+})
+
 // Put the calculated balance inside the inputs when the hire date is entered / changed
 watch(() => [form.hireDate, balancePreview.value?.sick] as const, () => {
   const p = balancePreview.value
@@ -331,9 +359,24 @@ async function resetPassword() {
           · <b class="ltr-nums">{{ balancePreview.annualYear }}</b> {{ t('employees.daysThisYear') }}
           · {{ t('subtypes.sick') }}: <b class="ltr-nums">{{ balancePreview.sick }}</b>
         </p>
-        <p class="mt-1 text-slate-700">
-          {{ t('employees.availableNow') }}: <b class="ltr-nums">{{ balancePreview.annualNow }}</b>
-        </p>
+        <div v-if="annualAvailable" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div class="rounded-lg bg-white p-2 ring-1 ring-brand-100">
+            <p class="text-xs text-slate-500">{{ t('employees.carriedOver') }}</p>
+            <p class="font-semibold ltr-nums">{{ annualAvailable.carryOver }}</p>
+          </div>
+          <div class="rounded-lg bg-white p-2 ring-1 ring-brand-100">
+            <p class="text-xs text-slate-500">{{ t('employees.earnedSoFar') }}</p>
+            <p class="font-semibold ltr-nums">{{ annualAvailable.earned }}</p>
+          </div>
+          <div class="rounded-lg bg-white p-2 ring-1 ring-brand-100">
+            <p class="text-xs text-slate-500">{{ t('employees.takenSoFar') }}</p>
+            <p class="font-semibold ltr-nums">{{ annualAvailable.used }}</p>
+          </div>
+          <div class="rounded-lg bg-brand-600 p-2 text-white">
+            <p class="text-xs opacity-90">{{ t('employees.availableNow') }}</p>
+            <p class="text-lg font-bold ltr-nums">{{ annualAvailable.remaining }}</p>
+          </div>
+        </div>
         <p class="mt-1 text-xs text-slate-500">{{ t('employees.balancePreviewHint') }}</p>
       </div>
       <div>

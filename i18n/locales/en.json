@@ -193,9 +193,12 @@
   },
   "employees": {
     "add": "Add employee",
+    "carriedOver": "Carried from last year",
+    "earnedSoFar": "Earned so far",
+    "takenSoFar": "Taken (leave + departures)",
     "daysPerYear": "days/year",
     "daysThisYear": "days this year",
-    "availableNow": "Available today (annual)",
+    "availableNow": "Available now",
     "balancePreview": "Balance due from the hire date",
     "balancePreviewHint": "Annual: 14 days a year, 21 after more than 5 years of service from the hire date, earned day by day (yearly days ÷ 12 months ÷ 30 days). A departure of 4 hours or more on one day = 1 day; shorter ones add up (8 hours = 1 day). A year's leftover moves to the next year only and is lost if not used during it. Sick: the full balance.",
     "count": "{n} employee(s)",
