@@ -317,7 +317,6 @@
     "setup_already_done": "تم إعداد الحساب مسبقاً.",
     "passwords_do_not_match": "كلمتا المرور غير متطابقتين.",
     "weak_password": "كلمة المرور قصيرة: 4 أحرف على الأقل.",
-    "password_same_as_phone": "لا يمكن أن تكون كلمة المرور هي رقم الهاتف.",
     "wrong_current_password": "كلمة المرور الحالية غير صحيحة.",
     "department_required": "اختر القسم.",
     "branch_required": "اختر الفرع.",

@@ -15,7 +15,6 @@ export default defineEventHandler(async (event) => {
   if (!(await verifyPassword(body.currentPassword, user.passwordHash))) fail(400, 'wrong_current_password')
   if (body.newPassword !== body.confirmPassword) fail(400, 'passwords_do_not_match')
   if (!isStrongPassword(body.newPassword)) fail(400, 'weak_password')
-  if (body.newPassword === user.phone) fail(400, 'password_same_as_phone')
 
   await prisma.user.update({
     where: { id: user.id },

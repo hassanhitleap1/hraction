@@ -317,7 +317,6 @@
     "setup_already_done": "Your account is already set up.",
     "passwords_do_not_match": "The passwords don't match.",
     "weak_password": "Password too short: at least 4 characters.",
-    "password_same_as_phone": "Your password can't be your phone number.",
     "wrong_current_password": "Your current password is wrong.",
     "department_required": "Please choose your department.",
     "branch_required": "Please choose your branch.",

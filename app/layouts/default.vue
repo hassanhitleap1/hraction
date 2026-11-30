@@ -7,14 +7,8 @@ const route = useRoute()
 const menuOpen = useState('menuOpen', () => false) // the app's back button closes it too
 watch(() => route.fullPath, () => (menuOpen.value = false))
 
-// Unread notifications badge (refreshed every minute and on every navigation)
-const { data: unread, refresh: refreshUnread } = useFetch<{ unread: number }>('/api/notifications/unread-count', {
-  key: 'unread',
-})
-watch(() => route.fullPath, () => refreshUnread())
-let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => (timer = setInterval(() => refreshUnread(), 60_000)))
-onBeforeUnmount(() => clearInterval(timer))
+// Unread notifications badge — fetched and kept fresh by <LiveNotifications>
+const { data: unread } = useNuxtData<{ unread: number }>('unread')
 
 const nav = computed(() => [
   { to: '/', icon: 'home', label: t('nav.home'), show: true },
@@ -70,6 +64,8 @@ const logout = useLogout()
         </button>
       </div>
     </div>
+
+    <LiveNotifications />
 
     <!-- Top bar -->
     <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur">

@@ -21,7 +21,6 @@ export default defineEventHandler(async (event) => {
   if (!phone) fail(400, 'invalid_phone')
   if (body.password !== body.confirmPassword) fail(400, 'passwords_do_not_match')
   if (!isStrongPassword(body.password)) fail(400, 'weak_password')
-  if (body.password === phone) fail(400, 'password_same_as_phone')
 
   const department = await prisma.department.findUnique({ where: { id: body.departmentId } })
   if (!department) fail(400, 'unknown_department')

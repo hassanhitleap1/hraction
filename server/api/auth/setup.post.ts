@@ -18,7 +18,6 @@ export default defineEventHandler(async (event) => {
   const body = await parseBody(event, schema)
   if (body.newPassword !== body.confirmPassword) fail(400, 'passwords_do_not_match')
   if (!isStrongPassword(body.newPassword)) fail(400, 'weak_password')
-  if (body.newPassword === user.phone) fail(400, 'password_same_as_phone')
 
   // Employees and directors must belong to a department; CEO / HR / IT may skip it
   const needsDepartment = user.role === 'EMPLOYEE' || user.role === 'DIRECTOR'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t, locale } = useI18n()
+const { t } = useI18n()
 useHead({ title: () => t('nav.notifications') })
 
 interface NotificationItem {
@@ -11,28 +11,10 @@ interface NotificationItem {
   createdAt: string
 }
 
-const { data, refresh } = await useFetch<{ unread: number, items: NotificationItem[] }>('/api/notifications')
-
-function text(n: NotificationItem) {
-  const d = n.data ?? {}
-  const kind = typeof d.kind === 'string' ? t(`kinds.${d.kind}`) : ''
-  const amount = typeof d.amount === 'number' ? formatMoney(d.amount, locale.value) : ''
-  return t(`notifications.types.${n.type}`, { ...d, kind, amount })
-}
-
-const ICONS: Record<string, { icon: string, color: string }> = {
-  request_submitted: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
-  request_awaiting_hr: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
-  request_director_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
-  request_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
-  request_rejected: { icon: 'x', color: 'bg-rose-50 text-rose-600' },
-  deduction_pending: { icon: 'deduction', color: 'bg-amber-50 text-amber-600' },
-  deduction_applied: { icon: 'deduction', color: 'bg-rose-50 text-rose-600' },
-  deduction_rejected: { icon: 'x', color: 'bg-slate-100 text-slate-600' },
-  registration_pending: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
-  announcement: { icon: 'megaphone', color: 'bg-violet-50 text-violet-600' },
-  document_added: { icon: 'paperclip', color: 'bg-brand-50 text-brand-600' },
-}
+const { data, refresh } = await useFetch<{ unread: number, items: NotificationItem[] }>('/api/notifications', {
+  key: 'notifications',
+})
+const { text, style } = useNotificationDisplay()
 
 async function open(n: NotificationItem) {
   if (!n.read) await $fetch('/api/notifications/read', { method: 'POST', body: { ids: [n.id] } })
@@ -65,8 +47,8 @@ async function readAll() {
         :class="{ 'bg-brand-50/50': !n.read }"
         @click="open(n)"
       >
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" :class="ICONS[n.type]?.color ?? 'bg-slate-100 text-slate-600'">
-          <AppIcon :name="ICONS[n.type]?.icon ?? 'bell'" :size="20" />
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" :class="style(n.type).color">
+          <AppIcon :name="style(n.type).icon" :size="20" />
         </span>
         <span class="min-w-0 flex-1">
           <span class="block text-sm" :class="n.read ? 'text-slate-600' : 'font-semibold text-slate-900'">{{ text(n) }}</span>

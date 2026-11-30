@@ -81,7 +81,6 @@ export async function toEmployeeData(input: EmployeeInput, currentId?: number) {
 export async function passwordData(input: EmployeeInput, phone: string) {
   if (!input.password) return {}
   if (!isStrongPassword(input.password)) fail(400, 'weak_password')
-  if (input.password === phone) fail(400, 'password_same_as_phone')
   return {
     passwordHash: await hashPassword(input.password),
     mustChangePassword: input.mustChangePassword ?? true,
