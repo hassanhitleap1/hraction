@@ -149,11 +149,28 @@ async function getCarryOver(
   }
 }
 
-/** Salary of a month: base − advance installments − applied deductions. */
+/** The monthly deductions (RecurringDeduction rows) that come off the salary of `month`, with their type names. */
+export async function recurringFor(userIds: number[], month: string) {
+  const rows = await prisma.recurringDeduction.findMany({
+    where: { userId: { in: userIds }, startMonth: { lte: month }, OR: [{ endMonth: null }, { endMonth: { gte: month } }] },
+    include: { type: true },
+    orderBy: [{ type: { sortOrder: 'asc' } }, { typeId: 'asc' }],
+  })
+  return rows.map(r => ({
+    userId: r.userId,
+    typeId: r.typeId,
+    nameAr: r.type.nameAr,
+    nameEn: r.type.nameEn,
+    amount: Number(r.amount),
+  }))
+}
+
+/** Salary of a month: base − advance installments − monthly deductions − applied one-time deductions. */
 export async function getSalary(user: Pick<User, 'id' | 'baseSalary'>, month: string) {
-  const [installments, deductions] = await Promise.all([
+  const [installments, deductions, recurring] = await Promise.all([
     prisma.advanceInstallment.findMany({ where: { userId: user.id, month }, select: { amount: true } }),
     prisma.deduction.findMany({ where: { userId: user.id, month, status: 'APPLIED' }, select: { amount: true } }),
+    recurringFor([user.id], month),
   ])
   return {
     month,
@@ -161,6 +178,9 @@ export async function getSalary(user: Pick<User, 'id' | 'baseSalary'>, month: st
       Number(user.baseSalary),
       installments.map(i => Number(i.amount)),
       deductions.map(d => Number(d.amount)),
+      recurring.map(r => r.amount),
     ),
+    /** What the monthly deductions are made of (for the salary slip) */
+    recurringItems: recurring.map(({ userId: _userId, ...item }) => item),
   }
 }

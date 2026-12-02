@@ -18,7 +18,15 @@ export interface MeResponse {
     locale: string
   }
   balances: { year: number, month: string, annual: Balance, sick: Balance, hourly: Balance, hasPendingAdvance: boolean }
-  salary: { month: string, baseSalary: number, advances: number, deductions: number, net: number }
+  salary: {
+    month: string
+    baseSalary: number
+    advances: number
+    deductions: number
+    recurring: number
+    recurringItems: { typeId: number, nameAr: string, nameEn: string, amount: number }[]
+    net: number
+  }
   unreadNotifications: number
   settings: Pick<HrSettings, 'maxAdvanceInstallments' | 'weekendDays'>
 }

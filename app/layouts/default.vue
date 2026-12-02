@@ -21,6 +21,7 @@ const nav = computed(() => [
   { to: '/employees', icon: 'users', label: t('nav.employees'), show: perms.hasTeam.value },
   { to: '/admin/payroll', icon: 'money', label: t('nav.payroll'), show: perms.hasTeam.value },
   { to: '/admin/import', icon: 'upload', label: t('nav.import'), show: perms.canManage.value },
+  { to: '/admin/deduction-types', icon: 'deduction', label: t('nav.deductionTypes'), show: perms.canViewAll.value },
   { to: '/admin/settings', icon: 'settings', label: t('nav.settings'), show: perms.canViewAll.value },
   { to: '/documents', icon: 'paperclip', label: t('nav.documents'), show: true },
   { to: '/profile', icon: 'user', label: t('nav.profile'), show: true },

@@ -103,6 +103,7 @@ model User {
   documents           EmployeeDocument[]   @relation("DocumentOwner")
   documentsUploaded   EmployeeDocument[]   @relation("DocumentUploader")
   deviceTokens        DeviceToken[]
+  recurringDeductions RecurringDeduction[]
 
   @@index([departmentId])
   @@index([branchId])
@@ -190,6 +191,34 @@ model Deduction {
   @@index([status])
 }
 
+// A kind of monthly deduction taken from every salary: social security, health insurance, cafeteria…
+model DeductionType {
+  id            Int                  @id @default(autoincrement())
+  nameAr        String               @db.VarChar(100)
+  nameEn        String               @db.VarChar(100)
+  defaultAmount Decimal              @default(0) @db.Decimal(12, 3) // offered when added to an employee (JOD)
+  sortOrder     Int                  @default(0)
+  createdAt     DateTime             @default(now())
+  items         RecurringDeduction[]
+}
+
+// One employee's monthly deduction of one type, from startMonth until endMonth (null = until stopped).
+// A change of amount ends the row and starts a new one, so past salaries keep their amount.
+model RecurringDeduction {
+  id         Int           @id @default(autoincrement())
+  userId     Int
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  typeId     Int
+  type       DeductionType @relation(fields: [typeId], references: [id])
+  amount     Decimal       @db.Decimal(12, 3)
+  startMonth String        @db.VarChar(7) // YYYY-MM
+  endMonth   String?       @db.VarChar(7)
+  createdAt  DateTime      @default(now())
+
+  @@index([userId])
+  @@index([typeId])
+}
+
 model SalaryRecord {
   id         Int      @id @default(autoincrement())
   userId     Int
@@ -198,6 +227,7 @@ model SalaryRecord {
   baseSalary Decimal  @db.Decimal(12, 3)
   advances   Decimal  @db.Decimal(12, 3)
   deductions Decimal  @db.Decimal(12, 3)
+  recurring  Decimal  @default(0) @db.Decimal(12, 3) // monthly deductions (RecurringDeduction)
   net        Decimal  @db.Decimal(12, 3)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt

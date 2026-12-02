@@ -18,7 +18,7 @@ if (isNew && !perms.canManage.value) await navigateTo('/employees')
 interface EmployeeDetails {
   user: EmployeeItem
   balances: { annual: Balance, sick: Balance, hourly: Balance }
-  salary: { month: string, baseSalary: number, advances: number, deductions: number, net: number }
+  salary: { month: string, baseSalary: number, advances: number, deductions: number, recurring: number, net: number }
 }
 
 const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups')
@@ -257,6 +257,8 @@ async function resetPassword() {
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('salary.netThisMonth') }}</dt><dd class="ltr-nums font-bold text-brand-700">{{ formatMoney(details.salary.net, locale) }}</dd></div>
       </dl>
 
+      <RecurringDeductions :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
+
       <div class="grid grid-cols-3 gap-3 text-center">
         <div class="card p-3"><p class="text-xs text-slate-500">{{ t('subtypes.annual') }}</p><p class="mt-1 font-bold">{{ details.balances.annual.remaining }}/{{ details.balances.annual.earned }}</p></div>
         <div class="card p-3"><p class="text-xs text-slate-500">{{ t('subtypes.sick') }}</p><p class="mt-1 font-bold">{{ details.balances.sick.remaining }}/{{ details.balances.sick.earned }}</p></div>
@@ -413,5 +415,8 @@ async function resetPassword() {
         <button v-if="!isNew" type="button" class="btn-secondary" @click="editing = false; fillForm()">{{ t('common.cancel') }}</button>
       </div>
     </form>
+
+    <!-- Same card while editing the employee -->
+    <RecurringDeductions v-if="editing && !isNew && details" :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
   </div>
 </template>

@@ -67,6 +67,7 @@ test('net salary', () => {
     baseSalary: 500,
     advances: 150.5,
     deductions: 10.25,
+    recurring: 0,
     net: 339.25,
   })
   assert.equal(computeSalary(0.3, [0.1], [0.2]).net, 0, 'no floating point drift')

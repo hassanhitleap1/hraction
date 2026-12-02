@@ -7,7 +7,7 @@ const apiError = useApiError()
 useHead({ title: () => t('nav.profile') })
 
 const { data: me, refresh } = await useMe()
-const { data: salaries } = await useFetch<{ month: string, baseSalary: number, advances: number, deductions: number, net: number }[]>('/api/me/salaries')
+const { data: salaries } = await useFetch<{ month: string, baseSalary: number, advances: number, deductions: number, recurring: number, net: number }[]>('/api/me/salaries')
 
 // Photo
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -107,6 +107,7 @@ const logout = useLogout()
           <span>{{ formatMonth(s.month, locale) }}</span>
           <span class="text-xs text-slate-500">
             <template v-if="s.advances">− {{ formatMoney(s.advances, locale) }} </template>
+            <template v-if="s.recurring">− {{ formatMoney(s.recurring, locale) }} </template>
             <template v-if="s.deductions">− {{ formatMoney(s.deductions, locale) }}</template>
           </span>
           <span class="ltr-nums font-semibold text-brand-700">{{ formatMoney(s.net, locale) }}</span>

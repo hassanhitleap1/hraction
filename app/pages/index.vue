@@ -143,6 +143,12 @@ const tiles = computed(() => {
       <dl class="space-y-2 text-sm">
         <div class="flex justify-between"><dt class="text-slate-500">{{ t('salary.base') }}</dt><dd class="ltr-nums">{{ formatMoney(me.salary.baseSalary, locale) }}</dd></div>
         <div class="flex justify-between"><dt class="text-slate-500">{{ t('salary.advances') }}</dt><dd class="ltr-nums text-amber-700">− {{ formatMoney(me.salary.advances, locale) }}</dd></div>
+        <template v-if="me.salary.recurring">
+          <div class="flex justify-between"><dt class="text-slate-500">{{ t('salary.recurring') }}</dt><dd class="ltr-nums text-rose-700">− {{ formatMoney(me.salary.recurring, locale) }}</dd></div>
+          <div v-for="item in me.salary.recurringItems" :key="item.typeId" class="flex justify-between ps-4 text-xs text-slate-400">
+            <dt>{{ locale === 'ar' ? item.nameAr : item.nameEn }}</dt><dd class="ltr-nums">{{ formatMoney(item.amount, locale) }}</dd>
+          </div>
+        </template>
         <div class="flex justify-between"><dt class="text-slate-500">{{ t('salary.deductions') }}</dt><dd class="ltr-nums text-rose-700">− {{ formatMoney(me.salary.deductions, locale) }}</dd></div>
         <div class="flex justify-between border-t border-slate-100 pt-2 text-base font-bold"><dt>{{ t('salary.net') }}</dt><dd class="ltr-nums text-brand-700">{{ formatMoney(me.salary.net, locale) }}</dd></div>
       </dl>

@@ -11,6 +11,7 @@ export default defineEventHandler(async (event) => {
     baseSalary: Number(r.baseSalary),
     advances: Number(r.advances),
     deductions: Number(r.deductions),
+    recurring: Number(r.recurring),
     net: Number(r.net),
   }))
 })

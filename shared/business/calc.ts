@@ -116,23 +116,28 @@ export interface SalaryBreakdown {
   baseSalary: number
   advances: number
   deductions: number
+  /** Monthly deductions (social security, insurance, cafeteria…) — see recurring.ts */
+  recurring: number
   net: number
 }
 
-/** Net salary = base − advance installments of the month − applied deductions of the month. */
+/** Net salary = base − advance installments − monthly deductions − applied one-time deductions of the month. */
 export function computeSalary(
   baseSalary: number | string,
   advanceInstallments: Array<number | string>,
   deductions: Array<number | string>,
+  recurring: Array<number | string> = [],
 ): SalaryBreakdown {
   const base = toFils(baseSalary)
   const adv = advanceInstallments.reduce<number>((a, v) => a + toFils(v), 0)
   const ded = deductions.reduce<number>((a, v) => a + toFils(v), 0)
+  const rec = recurring.reduce<number>((a, v) => a + toFils(v), 0)
   return {
     baseSalary: fromFils(base),
     advances: fromFils(adv),
     deductions: fromFils(ded),
-    net: fromFils(base - adv - ded),
+    recurring: fromFils(rec),
+    net: fromFils(base - adv - ded - rec),
   }
 }
 

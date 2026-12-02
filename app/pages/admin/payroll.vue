@@ -10,8 +10,13 @@ const perms = usePermissions()
 const apiError = useApiError()
 useHead({ title: () => t('nav.payroll') })
 
-interface Row { user: UserSummary, baseSalary: number, advances: number, deductions: number, net: number, saved: boolean }
-interface Payroll { month: string, rows: Row[], totals: { baseSalary: number, advances: number, deductions: number, net: number } }
+interface Row { user: UserSummary, baseSalary: number, advances: number, deductions: number, recurring: number, net: number, saved: boolean }
+interface Payroll {
+  month: string
+  rows: Row[]
+  totals: { baseSalary: number, advances: number, deductions: number, recurring: number, net: number }
+  recurringByType: { typeId: number, nameAr: string, nameEn: string, total: number }[]
+}
 
 const month = ref(thisMonth())
 const departmentId = ref('')
@@ -65,22 +70,33 @@ async function generate() {
       </div>
     </div>
 
-    <div v-if="data" class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div v-if="data" class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
       <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.base') }}</p><p class="ltr-nums mt-1 font-bold">{{ formatMoney(data.totals.baseSalary, locale) }}</p></div>
       <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.advances') }}</p><p class="ltr-nums mt-1 font-bold text-amber-700">{{ formatMoney(data.totals.advances, locale) }}</p></div>
+      <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.recurring') }}</p><p class="ltr-nums mt-1 font-bold text-rose-700">{{ formatMoney(data.totals.recurring, locale) }}</p></div>
       <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.deductions') }}</p><p class="ltr-nums mt-1 font-bold text-rose-700">{{ formatMoney(data.totals.deductions, locale) }}</p></div>
       <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.net') }}</p><p class="ltr-nums mt-1 font-bold text-brand-700">{{ formatMoney(data.totals.net, locale) }}</p></div>
+    </div>
+
+    <div v-if="data?.recurringByType.length" class="card mb-4 p-4">
+      <p class="mb-2 text-sm font-semibold text-slate-700">{{ t('recurring.byType') }}</p>
+      <div class="flex flex-wrap gap-2">
+        <span v-for="r in data.recurringByType" :key="r.typeId" class="chip bg-rose-50 text-rose-700">
+          {{ locale === 'ar' ? r.nameAr : r.nameEn }}: <b class="ltr-nums">{{ formatMoney(r.total, locale) }}</b>
+        </span>
+      </div>
     </div>
 
     <div v-if="pending && !data" class="py-10 text-center text-slate-400">{{ t('common.loading') }}</div>
     <EmptyState v-else-if="!data?.rows.length" icon="money" :text="t('employees.empty')" />
     <div v-else class="card overflow-x-auto">
-      <table class="w-full min-w-[640px] text-sm">
+      <table class="w-full min-w-[720px] text-sm">
         <thead class="bg-slate-50 text-xs text-slate-500">
           <tr>
             <th class="p-3 text-start font-semibold">{{ t('deductions.employee') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.base') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.advances') }}</th>
+            <th class="p-3 text-end font-semibold">{{ t('salary.recurring') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.deductions') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.net') }}</th>
           </tr>
@@ -96,6 +112,7 @@ async function generate() {
             </td>
             <td class="ltr-nums p-3 text-end">{{ formatMoney(r.baseSalary, locale) }}</td>
             <td class="ltr-nums p-3 text-end text-amber-700">{{ r.advances ? formatMoney(r.advances, locale) : '—' }}</td>
+            <td class="ltr-nums p-3 text-end text-rose-700">{{ r.recurring ? formatMoney(r.recurring, locale) : '—' }}</td>
             <td class="ltr-nums p-3 text-end text-rose-700">{{ r.deductions ? formatMoney(r.deductions, locale) : '—' }}</td>
             <td class="ltr-nums p-3 text-end font-bold text-brand-700">{{ formatMoney(r.net, locale) }}</td>
           </tr>

@@ -1,7 +1,7 @@
 // Salaries of a month — director: his team; HR / IT / CEO: everyone.
 // Shows the live calculation and whether HR already generated (saved) the month.
 import { z } from 'zod'
-import { computeSalary, isValidMonth, monthKey } from '#shared/business/calc'
+import { computeSalary, isValidMonth, monthKey, sumMoney } from '#shared/business/calc'
 
 const schema = z.object({
   month: z.string().refine(isValidMonth).optional(),
@@ -23,18 +23,28 @@ export default defineEventHandler(async (event) => {
   })
   const ids = users.map(u => u.id)
 
-  const [installments, deductions, records] = await Promise.all([
+  const [installments, deductions, records, recurringItems] = await Promise.all([
     prisma.advanceInstallment.groupBy({ by: ['userId'], where: { month, userId: { in: ids } }, _sum: { amount: true } }),
     prisma.deduction.groupBy({ by: ['userId'], where: { month, status: 'APPLIED', userId: { in: ids } }, _sum: { amount: true } }),
     prisma.salaryRecord.findMany({ where: { month, userId: { in: ids } } }),
+    recurringFor(ids, month),
   ])
   const sumFor = (rows: { userId: number, _sum: { amount: unknown } }[], id: number) =>
     Number(rows.find(r => r.userId === id)?._sum.amount ?? 0)
 
   const rows = users.map((u) => {
-    const salary = computeSalary(Number(u.baseSalary), [sumFor(installments, u.id)], [sumFor(deductions, u.id)])
+    const mine = recurringItems.filter(i => i.userId === u.id)
+    const salary = computeSalary(Number(u.baseSalary), [sumFor(installments, u.id)], [sumFor(deductions, u.id)], mine.map(i => i.amount))
     return { user: userSummary(u), ...salary, saved: records.some(r => r.userId === u.id) }
   })
+
+  // Monthly deductions of the month, added up per type
+  const byType = new Map<number, { typeId: number, nameAr: string, nameEn: string, total: number }>()
+  for (const i of recurringItems) {
+    const entry = byType.get(i.typeId) ?? { typeId: i.typeId, nameAr: i.nameAr, nameEn: i.nameEn, total: 0 }
+    entry.total = sumMoney([entry.total, i.amount])
+    byType.set(i.typeId, entry)
+  }
 
   return {
     month,
@@ -43,6 +53,8 @@ export default defineEventHandler(async (event) => {
       rows.reduce((a, r) => a + r.baseSalary, 0),
       rows.map(r => r.advances),
       rows.map(r => r.deductions),
+      rows.map(r => r.recurring),
     ),
+    recurringByType: [...byType.values()],
   }
 })
