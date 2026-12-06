@@ -30,6 +30,13 @@ export function formatDateTime(value: string | null | undefined): string {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** ISO timestamp → "14:30" (local time) */
+export function formatTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  const d = new Date(value)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 /** "2026-11" → "نوفمبر 2026" / "November 2026" */
 export function formatMonth(value: string | null | undefined, locale: string): string {
   if (!value) return '—'

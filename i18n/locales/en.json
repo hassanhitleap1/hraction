@@ -37,7 +37,9 @@
     "notifications": "Notifications",
     "logout": "Log out",
     "announcements": "Announcements",
-    "documents": "My appendices"
+    "documents": "My appendices",
+    "attendance": "Attendance",
+    "attendanceLocations": "Attendance areas"
   },
   "roles": {
     "EMPLOYEE": "Employee",
@@ -383,7 +385,14 @@
     "not_impersonating": "You are not logged in as another employee.",
     "use_profile_to_change_password": "To change your own password, use your profile page.",
     "invalid_pdf": "The attachment must be a PDF file.",
-    "pdf_too_large": "The PDF is larger than 10 MB."
+    "pdf_too_large": "The PDF is larger than 10 MB.",
+    "attendance_app_only": "Check in and check out from the HR Action mobile app.",
+    "fake_location": "You are trying to check in from a fake location.",
+    "location_inaccurate": "Your location is not precise enough. Turn on GPS, move near a window or outdoors and try again.",
+    "outside_attendance_area": "You are outside your attendance area ({distance} m away).",
+    "already_checked_in": "You are already checked in.",
+    "not_checked_in": "You have not checked in today.",
+    "no_attendance_area_assigned": "No attendance area has been assigned to you. Please contact HR."
   },
   "welcome": {
     "title": "Action Group",
@@ -462,5 +471,66 @@
     "sharing": "The system runs on a hosting provider. Notifications are delivered through Google Firebase and, on iPhone, Apple. Fonts are loaded from Google Fonts.",
     "contactTitle": "Questions and corrections",
     "contact": "Contact the Human Resources department to ask about your data, correct it, or close your account. You can turn notifications off at any time in your phone settings."
+  },
+  "attendance": {
+    "title": "Attendance",
+    "today": "Today",
+    "checkIn": "Check in",
+    "checkOut": "Check out",
+    "checkedInSince": "Checked in since {time}",
+    "notCheckedIn": "You have not checked in",
+    "doneToday": "Checked out at {time}",
+    "locating": "Getting your location…",
+    "checkedInOk": "Check-in recorded at {time}",
+    "checkedOutOk": "Check-out recorded at {time}",
+    "appOnly": "Check in and check out from the HR Action mobile app.",
+    "noLocations": "No attendance area has been assigned to you. Please contact HR.",
+    "fakeTitle": "Fake location detected",
+    "fakeBody": "You are trying to check in from a fake location. Turn off any fake GPS / mock location app and try again. This attempt has been recorded.",
+    "in": "In",
+    "out": "Out",
+    "open": "Still checked in",
+    "duration": "{h} h {m} min",
+    "totalHours": "Total time",
+    "empty": "No attendance records",
+    "searchName": "Employee name",
+    "viewOnMap": "Map",
+    "locationErrors": {
+      "PERMISSION_DENIED": "Allow the app to use your precise location (Settings → Apps → HR Action → Location).",
+      "LOCATION_DISABLED": "Turn on location (GPS) on your phone and try again.",
+      "NO_LOCATION": "Could not get your location. Move near a window or outdoors and try again.",
+      "UPDATE_APP": "Please install the latest version of the app to check in."
+    },
+    "areas": {
+      "title": "Attendance areas",
+      "hint": "Employees can check in and out only inside these areas. Tap the map to set the centre, then choose the radius.",
+      "add": "Add area",
+      "edit": "Edit area",
+      "name": "Area name",
+      "radius": "Radius (metres)",
+      "active": "Active",
+      "inactive": "Off",
+      "useMyLocation": "Use my current location",
+      "tapMap": "Tap the map to place the centre of the area.",
+      "empty": "No areas yet. Add the first one.",
+      "confirmDelete": "Delete this area? Past attendance records stay.",
+      "locationFailed": "Could not get your location.",
+      "employees": "Employees who check in here",
+      "employeesCount": "{n} employees",
+      "searchEmployee": "Search by name",
+      "selectShown": "Select shown",
+      "clearShown": "Clear shown",
+      "noEmployeesYet": "No employees assigned yet: nobody can check in here."
+    },
+    "yourAreas": "Your attendance area: {names}",
+    "employeeAreas": {
+      "title": "Attendance area",
+      "hint": "The employee can check in and out only inside these areas.",
+      "none": "No area assigned: this employee cannot check in.",
+      "noAreasDefined": "No attendance areas exist yet.",
+      "save": "Save areas",
+      "saved": "Attendance areas saved",
+      "inactive": "off"
+    }
   }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AnnouncementsResponse } from '~/composables/types'
+import type { AnnouncementsResponse, AttendanceToday } from '~/composables/types'
 
 const { t, locale } = useI18n()
 const perms = usePermissions()
@@ -17,6 +17,10 @@ const { data: announcements } = await useFetch<AnnouncementsResponse>('/api/anno
   key: 'home-announcements',
   query: { unread: 1, limit: 3 },
 })
+
+// Today's attendance (check in / out is on /attendance)
+const { data: attendance } = await useFetch<AttendanceToday>('/api/attendance/today', { key: 'home-attendance' })
+const openSince = computed(() => attendance.value?.records.find(r => !r.checkOutAt)?.checkInAt ?? null)
 
 const pendingCount = computed(() => (approvals.value?.requests.length ?? 0) + (approvals.value?.deductions.length ?? 0))
 
@@ -84,6 +88,26 @@ const tiles = computed(() => {
       <AppIcon name="inbox" />
       <span class="flex-1 font-semibold">{{ t('home.pendingApprovals', { n: pendingCount }) }}</span>
       <AppIcon name="forward" class="rtl:rotate-180" />
+    </NuxtLink>
+
+    <!-- Attendance -->
+    <NuxtLink to="/attendance" class="card mb-4 flex items-center gap-3 p-4 transition hover:shadow-md">
+      <span
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+        :class="openSince ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'"
+      >
+        <AppIcon name="clock" :size="26" />
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block font-bold text-slate-900">{{ t('nav.attendance') }}</span>
+        <span class="block text-xs text-slate-500">
+          {{ openSince ? t('attendance.checkedInSince', { time: formatTime(openSince) }) : t('attendance.notCheckedIn') }}
+        </span>
+      </span>
+      <span
+        class="rounded-xl px-3 py-2 text-sm font-semibold text-white"
+        :class="openSince ? 'bg-rose-600' : 'bg-emerald-600'"
+      >{{ openSince ? t('attendance.checkOut') : t('attendance.checkIn') }}</span>
     </NuxtLink>
 
     <!-- Latest announcements -->

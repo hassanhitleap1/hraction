@@ -12,6 +12,7 @@ const { data: unread } = useNuxtData<{ unread: number }>('unread')
 
 const nav = computed(() => [
   { to: '/', icon: 'home', label: t('nav.home'), show: true },
+  { to: '/attendance', icon: 'clock', label: t('nav.attendance'), show: true },
   { to: '/announcements', icon: 'megaphone', label: t('nav.announcements'), show: true },
   { to: '/requests/hourly-leave', icon: 'leave', label: t('kinds.HOURLY_LEAVE_plural'), show: true },
   { to: '/requests/vacation', icon: 'vacation', label: t('kinds.VACATION_plural'), show: true },
@@ -22,6 +23,7 @@ const nav = computed(() => [
   { to: '/admin/payroll', icon: 'money', label: t('nav.payroll'), show: perms.hasTeam.value },
   { to: '/admin/import', icon: 'upload', label: t('nav.import'), show: perms.canManage.value },
   { to: '/admin/deduction-types', icon: 'deduction', label: t('nav.deductionTypes'), show: perms.canViewAll.value },
+  { to: '/admin/attendance-locations', icon: 'pin', label: t('nav.attendanceLocations'), show: perms.canManage.value },
   { to: '/admin/settings', icon: 'settings', label: t('nav.settings'), show: perms.canViewAll.value },
   { to: '/documents', icon: 'paperclip', label: t('nav.documents'), show: true },
   { to: '/profile', icon: 'user', label: t('nav.profile'), show: true },

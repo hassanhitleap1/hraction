@@ -112,3 +112,37 @@ export interface EmployeeDocumentItem {
   /** Only older ملحقات that were uploaded as files (protected link) */
   file: { name: string, mimeType: string, url: string } | null
 }
+
+export interface GeoPointItem { latitude: number, longitude: number }
+
+export interface AttendanceItem {
+  id: number
+  date: string
+  user: UserSummary | null
+  checkInAt: string
+  checkInLocation: string | null
+  checkInPoint: GeoPointItem | null
+  checkOutAt: string | null
+  checkOutLocation: string | null
+  checkOutPoint: GeoPointItem | null
+  minutes: number | null
+}
+
+export interface AttendanceToday {
+  date: string
+  checkedIn: boolean
+  /** Names of the active areas he may check in from (empty = none assigned) */
+  areas: string[]
+  records: AttendanceItem[]
+}
+
+export interface AttendanceLocationItem {
+  id: number
+  name: string
+  latitude: number
+  longitude: number
+  radiusMeters: number
+  isActive: boolean
+  /** Employees assigned to this area */
+  userIds: number[]
+}

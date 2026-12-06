@@ -50,6 +50,9 @@ export default defineNuxtConfig({
     uploadDir: './uploads',
     session: {
       maxAge: 60 * 60 * 24 * 30, // 30 days
+      // "Secure" cookies are dropped on plain http (other than localhost), which breaks logging in
+      // from a phone at http://<PC IP>:3000 during development. Production (https) keeps them secure.
+      cookie: { secure: process.env.NODE_ENV === 'production' },
     },
   },
 })

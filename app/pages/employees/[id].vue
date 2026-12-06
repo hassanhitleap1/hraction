@@ -259,6 +259,8 @@ async function resetPassword() {
 
       <RecurringDeductions :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
 
+      <EmployeeAttendanceAreas :employee-id="details.user.id" :can-edit="perms.canManage.value" />
+
       <div class="grid grid-cols-3 gap-3 text-center">
         <div class="card p-3"><p class="text-xs text-slate-500">{{ t('subtypes.annual') }}</p><p class="mt-1 font-bold">{{ details.balances.annual.remaining }}/{{ details.balances.annual.earned }}</p></div>
         <div class="card p-3"><p class="text-xs text-slate-500">{{ t('subtypes.sick') }}</p><p class="mt-1 font-bold">{{ details.balances.sick.remaining }}/{{ details.balances.sick.earned }}</p></div>

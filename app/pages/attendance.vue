@@ -1,0 +1,212 @@
+<script setup lang="ts">
+// Attendance: check in / out from the app (inside an area set by HR), and the records.
+// Employees see theirs; directors their team; HR / IT / CEO everyone.
+import type { AttendanceItem, AttendanceToday } from '~/composables/types'
+
+const route = useRoute()
+const { t, locale } = useI18n()
+const perms = usePermissions()
+const apiError = useApiError()
+const inApp = useNativeApp()
+useHead({ title: () => t('nav.attendance') })
+
+// ── Today: check in / check out ─────────────────────────────────────────────
+const { data: todayData, refresh: refreshToday } = await useFetch<AttendanceToday>('/api/attendance/today')
+const lastOut = computed(() => [...(todayData.value?.records ?? [])].reverse().find(r => r.checkOutAt)?.checkOutAt ?? null)
+const openSince = computed(() => todayData.value?.records.find(r => !r.checkOutAt)?.checkInAt ?? null)
+
+const punching = ref(false)
+const punchError = ref('')
+const fakeLocation = ref(false)
+const punchDone = ref('')
+
+async function punch(action: 'in' | 'out') {
+  punchError.value = ''
+  punchDone.value = ''
+  fakeLocation.value = false
+  punching.value = true
+  try {
+    const position = await phonePosition()
+    const res = await $fetch<{ action: 'in' | 'out', record: AttendanceItem }>('/api/attendance/punch', {
+      method: 'POST',
+      body: { action, ...position },
+    })
+    const time = formatTime(action === 'in' ? res.record.checkInAt : res.record.checkOutAt)
+    punchDone.value = t(action === 'in' ? 'attendance.checkedInOk' : 'attendance.checkedOutOk', { time })
+    await Promise.all([refreshToday(), refresh()])
+  }
+  catch (e) {
+    if (e instanceof PhoneLocationFailure) {
+      punchError.value = t(`attendance.locationErrors.${e.code}`)
+    }
+    else if ((e as { data?: { data?: { code?: string } } })?.data?.data?.code === 'fake_location') {
+      fakeLocation.value = true
+    }
+    else {
+      punchError.value = apiError(e)
+      await refreshToday() // e.g. checked in from another phone meanwhile
+    }
+  }
+  finally {
+    punching.value = false
+  }
+}
+
+// ── Records ─────────────────────────────────────────────────────────────────
+const filters = reactive({
+  scope: (route.query.scope === 'team' && perms.hasTeam.value ? 'team' : 'mine') as 'mine' | 'team',
+  from: `${thisMonth()}-01`,
+  to: today(),
+  search: '',
+})
+const query = computed(() => ({
+  scope: filters.scope,
+  ...(filters.from ? { from: filters.from } : {}),
+  ...(filters.to ? { to: filters.to } : {}),
+}))
+const { data: items, refresh, pending } = await useFetch<AttendanceItem[]>('/api/attendance', { query })
+
+const shown = computed(() => {
+  const q = filters.search.trim().toLowerCase()
+  const list = items.value ?? []
+  return filters.scope === 'team' && q ? list.filter(r => r.user?.name.toLowerCase().includes(q)) : list
+})
+const byDate = computed(() => {
+  const groups = new Map<string, AttendanceItem[]>()
+  for (const r of shown.value) groups.set(r.date, [...(groups.get(r.date) ?? []), r])
+  return [...groups.entries()]
+})
+const totalMinutes = computed(() => shown.value.reduce((a, r) => a + (r.minutes ?? 0), 0))
+
+const duration = (minutes: number | null) =>
+  minutes === null ? '' : t('attendance.duration', { h: Math.floor(minutes / 60), m: minutes % 60 })
+const mapLink = (p: { latitude: number, longitude: number } | null) =>
+  p ? `https://www.google.com/maps?q=${p.latitude},${p.longitude}` : null
+</script>
+
+<template>
+  <div>
+    <PageHeader :title="t('nav.attendance')" back="/" />
+
+    <!-- Today -->
+    <section class="card mb-4 p-5">
+      <div class="mb-4 flex items-center gap-3">
+        <span
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+          :class="todayData?.checkedIn ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'"
+        >
+          <AppIcon name="clock" :size="26" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs text-slate-500">{{ t('attendance.today') }} · <span class="ltr-nums">{{ formatDate(todayData?.date) }}</span></p>
+          <p class="font-semibold text-slate-900">
+            <template v-if="openSince">{{ t('attendance.checkedInSince', { time: formatTime(openSince) }) }}</template>
+            <template v-else-if="lastOut">{{ t('attendance.doneToday', { time: formatTime(lastOut) }) }}</template>
+            <template v-else>{{ t('attendance.notCheckedIn') }}</template>
+          </p>
+        </div>
+      </div>
+
+      <p v-if="todayData?.areas.length" class="-mt-2 mb-4 flex items-center gap-1.5 text-xs text-slate-500">
+        <AppIcon name="pin" :size="14" class="shrink-0 text-teal-600" />{{ t('attendance.yourAreas', { names: todayData.areas.join(locale === 'ar' ? '، ' : ', ') }) }}
+      </p>
+
+      <!-- Fake GPS warning -->
+      <div v-if="fakeLocation" role="alert" class="mb-4 flex gap-3 rounded-xl bg-amber-50 p-4 text-amber-900 ring-1 ring-amber-300">
+        <AppIcon name="warning" :size="26" class="shrink-0 text-amber-600" />
+        <div>
+          <p class="font-bold">{{ t('attendance.fakeTitle') }}</p>
+          <p class="mt-1 text-sm">{{ t('attendance.fakeBody') }}</p>
+        </div>
+      </div>
+      <AlertBox v-if="punchError" class="mb-4">{{ punchError }}</AlertBox>
+      <AlertBox v-if="punchDone" type="success" class="mb-4">{{ punchDone }}</AlertBox>
+
+      <AlertBox v-if="!inApp" type="info">{{ t('attendance.appOnly') }}</AlertBox>
+      <AlertBox v-else-if="todayData && !todayData.areas.length" type="info">{{ t('attendance.noLocations') }}</AlertBox>
+      <button
+        v-else
+        type="button"
+        class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white shadow-sm disabled:opacity-70"
+        :class="todayData?.checkedIn ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'"
+        :disabled="punching || !todayData"
+        @click="punch(todayData?.checkedIn ? 'out' : 'in')"
+      >
+        <AppIcon :name="punching ? 'pin' : todayData?.checkedIn ? 'logout' : 'check'" :class="{ 'animate-pulse': punching }" />
+        <template v-if="punching">{{ t('attendance.locating') }}</template>
+        <template v-else>{{ todayData?.checkedIn ? t('attendance.checkOut') : t('attendance.checkIn') }}</template>
+      </button>
+    </section>
+
+    <!-- Records -->
+    <div v-if="perms.hasTeam.value" class="mb-4 flex gap-1 rounded-xl bg-slate-100 p-1">
+      <button type="button" class="tab" :class="{ 'tab-active': filters.scope === 'mine' }" @click="filters.scope = 'mine'">{{ t('requests.mine') }}</button>
+      <button type="button" class="tab" :class="{ 'tab-active': filters.scope === 'team' }" @click="filters.scope = 'team'">
+        {{ perms.canViewAll.value ? t('requests.everyone') : t('requests.team') }}
+      </button>
+    </div>
+
+    <div class="card mb-4 grid grid-cols-2 gap-3 p-4">
+      <div>
+        <label class="label" for="from">{{ t('common.from') }}</label>
+        <input id="from" v-model="filters.from" type="date" class="input">
+      </div>
+      <div>
+        <label class="label" for="to">{{ t('common.to') }}</label>
+        <input id="to" v-model="filters.to" type="date" class="input">
+      </div>
+      <div v-if="filters.scope === 'team'" class="col-span-2">
+        <label class="label" for="search">{{ t('attendance.searchName') }}</label>
+        <input id="search" v-model="filters.search" type="search" class="input">
+      </div>
+    </div>
+
+    <div v-if="shown.length && filters.scope === 'mine'" class="mb-3 flex items-center justify-between px-1 text-sm">
+      <span class="text-slate-500">{{ t('attendance.totalHours') }}</span>
+      <span class="ltr-nums font-bold text-brand-700">{{ duration(totalMinutes) }}</span>
+    </div>
+
+    <div v-if="pending && !items" class="py-10 text-center text-slate-400">{{ t('common.loading') }}</div>
+    <EmptyState v-else-if="!shown.length" icon="clock" :text="t('attendance.empty')" />
+    <div v-else class="space-y-4">
+      <section v-for="[date, rows] in byDate" :key="date">
+        <h2 class="ltr-nums mb-2 px-1 text-sm font-semibold text-slate-500">{{ formatDate(date) }}</h2>
+        <div class="space-y-2">
+          <div v-for="r in rows" :key="r.id" class="card p-4">
+            <div v-if="filters.scope === 'team' && r.user" class="mb-3 flex items-center gap-3">
+              <UserAvatar :name="r.user.name" :src="r.user.photoUrl" :size="36" />
+              <div class="min-w-0">
+                <p class="truncate font-semibold">{{ r.user.name }}</p>
+                <p class="truncate text-xs text-slate-500">
+                  {{ localName(r.user.department, locale) }}<template v-if="r.user.branch"> · {{ localName(r.user.branch, locale) }}</template>
+                </p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-sm">
+              <div>
+                <p class="text-xs text-slate-500">{{ t('attendance.in') }}</p>
+                <p class="ltr-nums font-bold text-emerald-700">{{ formatTime(r.checkInAt) }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">{{ t('attendance.out') }}</p>
+                <p v-if="r.checkOutAt" class="ltr-nums font-bold text-rose-700">{{ formatTime(r.checkOutAt) }}</p>
+                <p v-else class="text-xs font-semibold text-amber-600">{{ t('attendance.open') }}</p>
+              </div>
+              <div class="text-end">
+                <p class="text-xs text-slate-500">{{ t('attendance.totalHours') }}</p>
+                <p class="ltr-nums font-semibold text-slate-700">{{ duration(r.minutes) || '—' }}</p>
+              </div>
+            </div>
+            <p v-if="r.checkInLocation || filters.scope === 'team'" class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+              <span v-if="r.checkInLocation" class="inline-flex items-center gap-1"><AppIcon name="pin" :size="14" />{{ r.checkInLocation }}</span>
+              <template v-if="filters.scope === 'team'">
+                <a :href="mapLink(r.checkInPoint)!" target="_blank" rel="noopener" class="font-semibold text-brand-600">{{ t('attendance.in') }} · {{ t('attendance.viewOnMap') }}</a>
+                <a v-if="r.checkOutPoint" :href="mapLink(r.checkOutPoint)!" target="_blank" rel="noopener" class="font-semibold text-brand-600">{{ t('attendance.out') }} · {{ t('attendance.viewOnMap') }}</a>
+              </template>
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>

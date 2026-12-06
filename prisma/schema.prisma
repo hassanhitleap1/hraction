@@ -104,6 +104,8 @@ model User {
   documentsUploaded   EmployeeDocument[]   @relation("DocumentUploader")
   deviceTokens        DeviceToken[]
   recurringDeductions RecurringDeduction[]
+  attendance          AttendanceRecord[]
+  attendanceLocations AttendanceLocation[] // the areas he may check in / out from
 
   @@index([departmentId])
   @@index([branchId])
@@ -327,4 +329,43 @@ model EmployeeDocument {
   updatedAt    DateTime @default(now()) @updatedAt
 
   @@index([userId])
+}
+
+// منطقة الحضور: a work place where employees may check in / out (a circle on the map). Set by HR / IT / CEO.
+model AttendanceLocation {
+  id           Int                @id @default(autoincrement())
+  name         String             @db.VarChar(100)
+  latitude     Decimal            @db.Decimal(9, 6)
+  longitude    Decimal            @db.Decimal(9, 6)
+  radiusMeters Int
+  isActive     Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  users        User[] // employees who check in / out here
+  checkIns     AttendanceRecord[] @relation("CheckInLocation")
+  checkOuts    AttendanceRecord[] @relation("CheckOutLocation")
+}
+
+// One work session: a check-in and (later) its check-out. Times are the server's clock.
+model AttendanceRecord {
+  id                 Int                 @id @default(autoincrement())
+  userId             Int
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date               DateTime            @db.Date // the check-in day in the company's time zone (Asia/Amman)
+  checkInAt          DateTime
+  checkInLat         Decimal             @db.Decimal(9, 6)
+  checkInLng         Decimal             @db.Decimal(9, 6)
+  checkInAccuracy    Int? // metres
+  checkInLocationId  Int?
+  checkInLocation    AttendanceLocation? @relation("CheckInLocation", fields: [checkInLocationId], references: [id], onDelete: SetNull)
+  checkOutAt         DateTime?
+  checkOutLat        Decimal?            @db.Decimal(9, 6)
+  checkOutLng        Decimal?            @db.Decimal(9, 6)
+  checkOutAccuracy   Int?
+  checkOutLocationId Int?
+  checkOutLocation   AttendanceLocation? @relation("CheckOutLocation", fields: [checkOutLocationId], references: [id], onDelete: SetNull)
+  createdAt          DateTime            @default(now())
+
+  @@index([userId, date])
+  @@index([date])
 }
