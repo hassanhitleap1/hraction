@@ -124,6 +124,7 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
 
       <AlertBox v-if="!inApp" type="info">{{ t('attendance.appOnly') }}</AlertBox>
       <AlertBox v-else-if="todayData && !todayData.areas.length" type="info">{{ t('attendance.noLocations') }}</AlertBox>
+      <p v-else-if="todayData" class="mb-3 text-center text-xs text-slate-500">{{ t('attendance.locationPermissionHint') }}</p>
       <button
         v-else
         type="button"

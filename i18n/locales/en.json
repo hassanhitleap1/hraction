@@ -484,6 +484,7 @@
     "checkedInOk": "Check-in recorded at {time}",
     "checkedOutOk": "Check-out recorded at {time}",
     "appOnly": "Check in and check out from the HR Action mobile app.",
+    "locationPermissionHint": "When you tap the attendance button, Android will ask for precise location access to verify you are at a work location.",
     "noLocations": "No attendance area has been assigned to you. Please contact HR.",
     "fakeTitle": "Fake location detected",
     "fakeBody": "You are trying to check in from a fake location. Turn off any fake GPS / mock location app and try again. This attempt has been recorded.",
