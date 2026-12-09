@@ -124,9 +124,9 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
 
       <AlertBox v-if="!inApp" type="info">{{ t('attendance.appOnly') }}</AlertBox>
       <AlertBox v-else-if="todayData && !todayData.areas.length" type="info">{{ t('attendance.noLocations') }}</AlertBox>
-      <p v-else-if="todayData" class="mb-3 text-center text-xs text-slate-500">{{ t('attendance.locationPermissionHint') }}</p>
+      <template v-else>
+      <p v-if="todayData" class="mb-3 text-center text-xs text-slate-500">{{ t('attendance.locationPermissionHint') }}</p>
       <button
-        v-else
         type="button"
         class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white shadow-sm disabled:opacity-70"
         :class="todayData?.checkedIn ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'"
@@ -137,6 +137,7 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
         <template v-if="punching">{{ t('attendance.locating') }}</template>
         <template v-else>{{ todayData?.checkedIn ? t('attendance.checkOut') : t('attendance.checkIn') }}</template>
       </button>
+      </template>
     </section>
 
     <!-- Records -->
