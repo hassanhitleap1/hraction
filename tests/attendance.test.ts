@@ -6,6 +6,7 @@ import {
   distanceMeters,
   distanceToNearestArea,
   findWorkArea,
+  MIN_RADIUS_METERS,
   sessionMinutes,
   type PunchInput,
   type WorkArea,
@@ -72,4 +73,12 @@ test('checkPunch: area and accuracy rules', () => {
 test('sessionMinutes', () => {
   assert.equal(sessionMinutes('2026-12-01T06:00:00Z', '2026-12-01T14:30:00Z'), 510)
   assert.equal(sessionMinutes('2026-12-01T06:00:00Z', null), null)
+})
+
+test('a work area can be as small as 5 m', () => {
+  assert.equal(MIN_RADIUS_METERS, 5)
+  // ~4 m from the centre of a 5 m area: inside; ~9 m: outside
+  const tiny: WorkArea = { id: 3, name: 'Desk', latitude: 31.9539, longitude: 35.9106, radiusMeters: 5 }
+  assert.ok(findWorkArea({ latitude: 31.953936, longitude: 35.9106 }, [tiny]))
+  assert.equal(findWorkArea({ latitude: 31.953981, longitude: 35.9106 }, [tiny]), null)
 })

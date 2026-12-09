@@ -161,7 +161,7 @@ async function remove(a: AttendanceLocationItem) {
       </div>
       <div>
         <label class="label" for="aradius">{{ t('attendance.areas.radius') }}: <span class="ltr-nums">{{ form.radiusMeters }}</span></label>
-        <input id="aradius" v-model.number="form.radiusMeters" type="range" :min="MIN_RADIUS_METERS" max="1000" step="10" class="w-full accent-rose-600">
+        <input id="aradius" v-model.number="form.radiusMeters" type="range" :min="MIN_RADIUS_METERS" max="1000" step="5" class="w-full accent-rose-600">
         <input v-model.number="form.radiusMeters" type="number" :min="MIN_RADIUS_METERS" :max="MAX_RADIUS_METERS" class="input mt-2" required>
       </div>
       <label class="flex items-center gap-2 text-sm font-medium text-slate-700">

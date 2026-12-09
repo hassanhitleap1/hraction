@@ -13,7 +13,7 @@ export const COMPANY_TIME_ZONE = 'Asia/Amman'
 /** Readings less precise than this (in metres) are refused: the phone should try again outdoors / with GPS on. */
 export const MAX_ACCURACY_METERS = 100
 
-export const MIN_RADIUS_METERS = 20
+export const MIN_RADIUS_METERS = 5
 export const MAX_RADIUS_METERS = 5000
 
 export interface GeoPoint {
