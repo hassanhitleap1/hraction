@@ -1,9 +1,9 @@
-// The Android / iOS app registers the phone for push notifications (repeated every time it is opened).
+// The Android / iOS app and the web site register this device for push notifications (repeated every time it is opened).
 import { z } from 'zod'
 
 const schema = z.object({
   token: z.string().min(1).max(512),
-  platform: z.enum(['android', 'ios']),
+  platform: z.enum(['android', 'ios', 'web']),
 })
 
 export default defineEventHandler(async (event) => {

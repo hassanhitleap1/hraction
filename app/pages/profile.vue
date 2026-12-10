@@ -65,6 +65,51 @@ async function changeLanguage(next: 'ar' | 'en') {
   await refreshSession()
 }
 
+// Push notifications: which devices receive them, turn on in this browser, send a test
+const native = useNativeApp()
+const { data: push, refresh: refreshDevices } = useFetch<{ pushEnabled: boolean, devices: { id: number, platform: string, updatedAt: string }[] }>('/api/devices', { server: false })
+const browserPermission = ref<NotificationPermission | 'unsupported'>('unsupported')
+const pushMessage = ref('')
+const pushError = ref('')
+const pushBusy = ref(false)
+onMounted(async () => {
+  if (!native && (await webPushSupported())) browserPermission.value = Notification.permission
+})
+async function enableBrowserPush() {
+  pushError.value = ''
+  pushBusy.value = true
+  try {
+    await registerWebPush(true)
+    browserPermission.value = Notification.permission
+    await refreshDevices()
+  }
+  catch (e) {
+    pushError.value = apiError(e)
+  }
+  finally {
+    pushBusy.value = false
+  }
+}
+async function sendTestPush() {
+  pushMessage.value = ''
+  pushError.value = ''
+  pushBusy.value = true
+  try {
+    const r = await $fetch<{ enabled: boolean, devices: number, sent: number, failed: number, errors: string[] }>('/api/devices/test', { method: 'POST' })
+    if (!r.enabled) pushError.value = t('profile.pushServerOff')
+    else if (!r.devices) pushError.value = t('profile.pushNoDevices')
+    else if (!r.sent) pushError.value = t('profile.pushTestFailed', { errors: r.errors.join(', ') })
+    else pushMessage.value = t('profile.pushTestSent', { sent: r.sent, devices: r.devices })
+    await refreshDevices()
+  }
+  catch (e) {
+    pushError.value = apiError(e)
+  }
+  finally {
+    pushBusy.value = false
+  }
+}
+
 const logout = useLogout()
 </script>
 
@@ -122,6 +167,30 @@ const logout = useLogout()
         <button type="button" class="tab" :class="{ 'tab-active': locale === 'ar' }" @click="changeLanguage('ar')">العربية</button>
         <button type="button" class="tab" :class="{ 'tab-active': locale === 'en' }" @click="changeLanguage('en')">English</button>
       </div>
+    </div>
+
+    <!-- Push notifications -->
+    <div v-if="!session?.impersonator" class="card space-y-3 p-4">
+      <h3 class="font-bold text-slate-900">{{ t('nav.notifications') }}</h3>
+      <AlertBox v-if="pushError">{{ pushError }}</AlertBox>
+      <AlertBox v-if="pushMessage" type="success">{{ pushMessage }}</AlertBox>
+      <p v-if="push && !push.pushEnabled" class="text-sm text-slate-500">{{ t('profile.pushServerOff') }}</p>
+      <template v-else-if="push">
+        <p class="text-sm text-slate-600">{{ push.devices.length ? t('profile.pushDevices', { n: push.devices.length }) : t('profile.pushNoDevices') }}</p>
+        <ul v-if="push.devices.length" class="divide-y divide-slate-100 text-sm">
+          <li v-for="d in push.devices" :key="d.id" class="flex justify-between py-2">
+            <span>{{ t(`profile.platforms.${d.platform}`) }}</span>
+            <span class="ltr-nums text-slate-500">{{ formatDate(d.updatedAt) }}</span>
+          </li>
+        </ul>
+      </template>
+      <p v-if="browserPermission === 'denied'" class="text-sm text-amber-700">{{ t('profile.pushBlocked') }}</p>
+      <button v-if="browserPermission === 'default'" type="button" class="btn-primary w-full" :disabled="pushBusy" @click="enableBrowserPush">
+        {{ t('profile.pushEnable') }}
+      </button>
+      <button v-if="push?.pushEnabled" type="button" class="btn w-full bg-slate-100 text-slate-700 hover:bg-slate-200" :disabled="pushBusy" @click="sendTestPush">
+        {{ t('profile.pushTest') }}
+      </button>
     </div>
 
     <!-- Change password -->

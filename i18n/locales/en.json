@@ -247,7 +247,20 @@
     "salaryHistory": "Salary history",
     "changePassword": "Change password",
     "currentPassword": "Current password",
-    "passwordChanged": "Password changed."
+    "passwordChanged": "Password changed.",
+    "pushDevices": "{n} device(s) receive your notifications:",
+    "pushNoDevices": "No device receives your notifications yet. Allow notifications when the app or site asks.",
+    "pushServerOff": "Push notifications are not set up on the server yet.",
+    "pushEnable": "Turn on notifications in this browser",
+    "pushBlocked": "Notifications are blocked in this browser. Allow them from the lock icon next to the address, then reload the page.",
+    "pushTest": "Send a test notification",
+    "pushTestSent": "Test notification sent to {sent} of {devices} device(s).",
+    "pushTestFailed": "The test notification did not reach any device ({errors}).",
+    "platforms": {
+      "android": "Android phone",
+      "ios": "iPhone",
+      "web": "Web browser"
+    }
   },
   "notifications": {
     "empty": "No notifications",
@@ -263,7 +276,8 @@
       "deduction_rejected": "HR rejected the {amount} deduction for {name}",
       "registration_pending": "{name} registered a new account and is waiting for activation",
       "announcement": "New announcement from {by}: {title}",
-      "document_added": "{by} added an appendix to your file: {title}"
+      "document_added": "{by} added an appendix to your file: {title}",
+      "push_test": "Test notification: notifications work on this device"
     },
     "push": {
       "deduction_pending": "A deduction is waiting for your review",

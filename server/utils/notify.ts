@@ -1,6 +1,6 @@
 import { prisma } from './prisma'
-import { sendPush } from './push'
-import type { Prisma } from '@prisma/client'
+import { sendPush, type PushResult } from './push'
+import type { Prisma, Role } from '@prisma/client'
 
 /**
  * Notification types — each one has a translation under `notifications.types.<type>` (ar.json / en.json).
@@ -25,20 +25,60 @@ export type NotificationType =
   | 'registration_pending' // HR: someone registered and waits for activation
   | 'announcement' // everyone in the audience: HR / IT published an announcement (تعميم)
   | 'document_added' // employee: HR / IT attached a document (ملحق) to his file
+  | 'push_test' // the user asked for a test notification on his devices
 
+/**
+ * Saves a notification for each user (the bell in the site) and pushes it to their phones / browsers.
+ * Works for one user or a whole group. The push is not awaited, so a slow or failing Firebase never
+ * delays or breaks the HR action itself — use notifyAndWait when the delivery result is needed.
+ */
 export async function notify(
   userIds: number[],
   type: NotificationType,
   data: Prisma.InputJsonValue,
   link?: string,
 ) {
-  const unique = [...new Set(userIds)]
+  const unique = await saveNotifications(userIds, type, data, link)
   if (!unique.length) return
-  await prisma.notification.createMany({
-    data: unique.map(userId => ({ userId, type, data, link: link ?? null })),
-  })
-  // Not awaited: a slow or failing Firebase must never delay or break the HR action itself
   void sendPush(unique, type, data, link).catch(e => console.error('Push notification failed:', e))
+}
+
+/** Same as notify, but waits for Firebase and returns what happened on the devices. */
+export async function notifyAndWait(
+  userIds: number[],
+  type: NotificationType,
+  data: Prisma.InputJsonValue,
+  link?: string,
+): Promise<PushResult> {
+  const unique = await saveNotifications(userIds, type, data, link)
+  return sendPush(unique, type, data, link)
+}
+
+/** One user. */
+export function notifyUser(userId: number, type: NotificationType, data: Prisma.InputJsonValue, link?: string) {
+  return notify([userId], type, data, link)
+}
+
+/** Every active user with one of these roles (for example ['HR'] or ['HR', 'IT']). */
+export async function notifyRoles(roles: Role[], type: NotificationType, data: Prisma.InputJsonValue, link?: string) {
+  const users = await prisma.user.findMany({ where: { role: { in: roles }, isActive: true }, select: { id: true } })
+  return notify(users.map(u => u.id), type, data, link)
+}
+
+/** Every active user. */
+export async function notifyEveryone(type: NotificationType, data: Prisma.InputJsonValue, link?: string) {
+  const users = await prisma.user.findMany({ where: { isActive: true }, select: { id: true } })
+  return notify(users.map(u => u.id), type, data, link)
+}
+
+async function saveNotifications(userIds: number[], type: NotificationType, data: Prisma.InputJsonValue, link?: string) {
+  const unique = [...new Set(userIds)]
+  if (unique.length) {
+    await prisma.notification.createMany({
+      data: unique.map(userId => ({ userId, type, data, link: link ?? null })),
+    })
+  }
+  return unique
 }
 
 /** Active HR users (they receive HR notifications). */

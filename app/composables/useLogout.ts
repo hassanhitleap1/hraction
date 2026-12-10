@@ -4,7 +4,7 @@ export function useLogout() {
   const native = useNativeApp()
 
   return async () => {
-    const deviceToken = native ? await currentPushToken() : null
+    const deviceToken = native ? await currentPushToken() : await forgetWebPush()
     await $fetch('/api/auth/logout', { method: 'POST', body: deviceToken ? { deviceToken } : {} })
     if (native) await clearOpenedFiles()
     await clear()

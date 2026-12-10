@@ -50,7 +50,7 @@ test('every notification type sent by the server has a push text in both languag
   const source = readFileSync(new URL('../server/utils/notify.ts', import.meta.url), 'utf8')
   const union = source.slice(source.indexOf('export type NotificationType'), source.indexOf('export async function notify'))
   const types = [...union.matchAll(/\|\s*'([a-z_]+)'/g)].map(m => m[1]!)
-  assert.equal(types.length, 11)
+  assert.equal(types.length, 12)
   for (const type of types) {
     for (const locale of ['ar', 'en']) assert.ok(buildPushText(type, {}, locale, messages), `${type} ${locale}`)
   }

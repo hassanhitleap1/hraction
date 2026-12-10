@@ -39,6 +39,19 @@ export default defineNuxtPlugin((nuxtApp) => {
       else App.minimizeApp()
     })
 
+    // Android 8+: a notification's sound comes from its channel. The id must match the server (server/utils/push.ts);
+    // the sound is android/app/src/main/res/raw/notification.wav. Android never changes the sound of an existing
+    // channel, so to use a new sound give the channel a new id here and on the server.
+    if (Capacitor.getPlatform() === 'android') {
+      await FirebaseMessaging.createChannel({
+        id: 'hr_alerts',
+        name: 'HR notifications',
+        importance: 5, // high: sound and pop-up
+        sound: 'notification.wav',
+        vibration: true,
+      }).catch(e => console.warn('Notification channel failed', e))
+    }
+
     const sendToken = (token: string) =>
       $fetch('/api/devices', { method: 'POST', body: { token, platform: Capacitor.getPlatform() } })
 

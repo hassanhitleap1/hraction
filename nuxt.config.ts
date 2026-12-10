@@ -54,5 +54,16 @@ export default defineNuxtConfig({
       // from a phone at http://<PC IP>:3000 during development. Production (https) keeps them secure.
       cookie: { secure: process.env.NODE_ENV === 'production' },
     },
+    public: {
+      // Firebase web app (push notifications in browsers). Set with NUXT_PUBLIC_FIREBASE_API_KEY, …_APP_ID,
+      // …_PROJECT_ID, …_MESSAGING_SENDER_ID and optionally …_VAPID_KEY. These are public, not secrets.
+      firebase: {
+        apiKey: '',
+        appId: '',
+        projectId: '',
+        messagingSenderId: '',
+        vapidKey: '',
+      },
+    },
   },
 })

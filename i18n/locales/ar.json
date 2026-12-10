@@ -247,7 +247,20 @@
     "salaryHistory": "سجل الرواتب",
     "changePassword": "تغيير كلمة المرور",
     "currentPassword": "كلمة المرور الحالية",
-    "passwordChanged": "تم تغيير كلمة المرور."
+    "passwordChanged": "تم تغيير كلمة المرور.",
+    "pushDevices": "عدد الأجهزة التي تستقبل إشعاراتك: {n}",
+    "pushNoDevices": "لا يوجد جهاز يستقبل إشعاراتك بعد. اسمح بالإشعارات عندما يطلب التطبيق أو الموقع ذلك.",
+    "pushServerOff": "إشعارات الهاتف غير مفعّلة على الخادم بعد.",
+    "pushEnable": "تفعيل الإشعارات في هذا المتصفح",
+    "pushBlocked": "الإشعارات محظورة في هذا المتصفح. اسمح بها من أيقونة القفل بجانب العنوان ثم أعد تحميل الصفحة.",
+    "pushTest": "إرسال إشعار تجريبي",
+    "pushTestSent": "تم إرسال الإشعار التجريبي إلى {sent} من أصل {devices} جهاز.",
+    "pushTestFailed": "لم يصل الإشعار التجريبي إلى أي جهاز ({errors}).",
+    "platforms": {
+      "android": "هاتف أندرويد",
+      "ios": "آيفون",
+      "web": "متصفح ويب"
+    }
   },
   "notifications": {
     "empty": "لا توجد إشعارات",
@@ -263,7 +276,8 @@
       "deduction_rejected": "رفضت الموارد البشرية خصم {amount} على {name}",
       "registration_pending": "{name} سجّل حساباً جديداً وينتظر التفعيل",
       "announcement": "تعميم جديد من {by}: {title}",
-      "document_added": "أضاف {by} ملحقاً إلى ملفك: {title}"
+      "document_added": "أضاف {by} ملحقاً إلى ملفك: {title}",
+      "push_test": "إشعار تجريبي: الإشعارات تعمل على هذا الجهاز"
     },
     "push": {
       "deduction_pending": "يوجد خصم بانتظار مراجعتك",
