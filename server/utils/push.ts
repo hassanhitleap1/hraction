@@ -9,7 +9,7 @@ import en from '~~/i18n/locales/en.json'
 import { prisma } from './prisma'
 
 /** Android channel created by the app (app/plugins/native.client.ts) — it carries the custom sound. */
-const PUSH_CHANNEL_ID = 'hr_alerts'
+const PUSH_CHANNEL_ID = 'hr_alarm'
 
 export interface PushResult {
   /** False when Firebase is not set up on this server (nothing was tried). */

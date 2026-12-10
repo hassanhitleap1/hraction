@@ -1,31 +1,30 @@
-// A short two-note chime for a new notification, generated in the browser (no sound file).
+// The alarm played for a new notification while the site is open: public/notification.wav
+// (the same sound the phones play — android/app/src/main/res/raw/notification.wav).
 // Browsers only allow sound after the user has touched the page, so the audio is unlocked on his first tap or key.
 
 let audio: AudioContext | undefined
+let sound: Promise<AudioBuffer | null> | undefined
 
 function unlock() {
   audio ??= new AudioContext()
   if (audio.state === 'suspended') audio.resume().catch(() => {})
+  sound ??= fetch('/notification.wav')
+    .then(r => r.arrayBuffer())
+    .then(data => audio!.decodeAudioData(data))
+    .catch(() => null)
 }
 
-function play() {
-  if (!audio || audio.state !== 'running') return
-  const start = audio.currentTime
-  for (const [i, frequency] of [880, 1318.5].entries()) {
-    const at = start + i * 0.15
-    const note = audio.createOscillator()
-    const volume = audio.createGain()
-    note.frequency.value = frequency
-    volume.gain.setValueAtTime(0.0001, at)
-    volume.gain.exponentialRampToValueAtTime(0.25, at + 0.02)
-    volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.35)
-    note.connect(volume).connect(audio.destination)
-    note.start(at)
-    note.stop(at + 0.36)
-  }
+async function play() {
+  if (!audio || audio.state !== 'running' || !sound) return
+  const buffer = await sound
+  if (!buffer) return
+  const source = audio.createBufferSource()
+  source.buffer = buffer
+  source.connect(audio.destination)
+  source.start()
 }
 
-/** Call from a component's setup: returns the function that plays the chime. */
+/** Call from a component's setup: returns the function that plays the alarm. */
 export function useNotificationSound() {
   // The iPhone app already plays the phone notification's own sound while open — don't play it twice
   const silent = useNativeApp() && import.meta.client && /iPhone|iPad|iPod/.test(navigator.userAgent)
