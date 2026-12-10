@@ -267,6 +267,8 @@ async function resetPassword() {
         <div class="card p-3"><p class="text-xs text-slate-500">{{ t('kinds.HOURLY_LEAVE') }}</p><p class="mt-1 font-bold">{{ details.balances.hourly.remaining }}/{{ details.balances.hourly.allowance }}</p></div>
       </div>
 
+      <LeaveLedger :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
+
       <div class="card divide-y divide-slate-100 text-sm font-medium">
         <NuxtLink v-for="k in (['hourly-leave', 'vacation', 'advance'] as const)" :key="k" :to="`/requests/${k}?scope=team&userId=${details.user.id}`" class="flex items-center justify-between p-4 hover:bg-slate-50">
           {{ t(`kinds.${KIND_BY_SLUG[k]}_plural`) }}<AppIcon name="forward" :size="18" class="text-slate-300 rtl:rotate-180" />

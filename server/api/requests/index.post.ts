@@ -118,6 +118,8 @@ export default defineEventHandler(async (event) => {
     include: requestInclude,
   })
 
+  await reopenForRequest(request) // a request of a closed year changes its carried-over days
+
   // Notify the director(s) and HR
   const payload = { requestId: request.id, kind: request.kind, name: user.name }
   const link = `/request/${request.id}`

@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
   })
   if (count !== 1) fail(409, 'already_decided')
 
+  await reopenForRequest(request) // a request of a closed year changes its carried-over days
   await audit(actor.id, 'request_cancelled', 'request', id)
   const updated = await prisma.request.findUniqueOrThrow({ where: { id }, include: requestInclude })
   return serializeRequest(updated, me)

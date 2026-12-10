@@ -58,6 +58,7 @@ export default defineEventHandler(async (event) => {
     await notify([request.userId], 'request_rejected', payload, link)
   }
 
+  await reopenForRequest(request) // a request of a closed year changes its carried-over days
   await audit(actor.id, `request_${decisionWord}`, 'request', id, { stage: result.stage, status: result.status, comment: comment || null })
 
   const updated = await prisma.request.findUniqueOrThrow({ where: { id }, include: requestInclude })

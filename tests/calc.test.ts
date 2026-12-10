@@ -155,3 +155,36 @@ test('unused leave rolls over into the next year only', async () => {
   // Nothing used for years: never more than one year's days carried
   assert.equal(rollOverInto(2020, 2026, () => ({ earned: 14, used: 0 })), 14)
 })
+
+test('leave ledger: opening days are used first and lost at the end of their year', async () => {
+  const { closeLeaveYears } = await import('../shared/business/calc.ts')
+  // 2026: 5 opening days, earned 14, used 3 → the 3 come from the opening, 2 opening days lost, 14 carried
+  const r = closeLeaveYears(2026, 2027, () => ({ earned: 14, used: 3, opening: 5 }), new Map())
+  assert.equal(r.carry, 14)
+  assert.deepEqual(r.closed, [{ year: 2026, carryOut: 14, expired: 2 }])
+  // Used more than the opening: the rest comes from the year's own days
+  assert.equal(closeLeaveYears(2026, 2027, () => ({ earned: 14, used: 8, opening: 5 }), new Map()).carry, 11)
+})
+
+test('leave ledger: adjustments change the year\'s own days and roll over like them', async () => {
+  const { closeLeaveYears } = await import('../shared/business/calc.ts')
+  assert.equal(closeLeaveYears(2025, 2026, () => ({ earned: 14 + 2, used: 4 }), new Map()).carry, 12)
+  assert.equal(closeLeaveYears(2025, 2026, () => ({ earned: 14 - 3, used: 4 }), new Map()).carry, 7)
+  assert.equal(closeLeaveYears(2025, 2026, () => ({ earned: 2 - 5, used: 0 }), new Map()).carry, 0, 'never below zero')
+})
+
+test('leave ledger: a closed year is taken from the ledger, not recomputed', async () => {
+  const { closeLeaveYears } = await import('../shared/business/calc.ts')
+  const years: Record<number, { earned: number, used: number }> = { 2024: { earned: 14, used: 0 }, 2025: { earned: 14, used: 4 }, 2026: { earned: 14, used: 0 } }
+  // 2026 was closed with 9 carried into 2027 (even though recomputing would give 14 now)
+  const r = closeLeaveYears(2024, 2027, y => years[y]!, new Map([[2025, 14], [2027, 9]]))
+  assert.equal(r.carry, 9)
+  assert.deepEqual(r.closed, [], 'nothing left to compute')
+  // Only 2025 closed: start there with its stored carry, compute 2025 and 2026
+  const r2 = closeLeaveYears(2024, 2027, y => years[y]!, new Map([[2025, 14]]))
+  assert.deepEqual(r2.closed.map(c => c.year), [2025, 2026])
+  assert.equal(r2.closed[0]!.expired, 10, '14 carried in, 4 used → 10 lost')
+  assert.equal(r2.carry, 14)
+  // A frozen value after the target year is ignored
+  assert.equal(closeLeaveYears(2024, 2025, y => years[y]!, new Map([[2027, 1]])).carry, 14)
+})

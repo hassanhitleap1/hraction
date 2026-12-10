@@ -204,13 +204,56 @@ export function rollOverInto(
   targetYear: number,
   yearOf: (year: number) => { earned: number, used: number },
 ): number {
+  return closeLeaveYears(startYear, targetYear, yearOf, new Map()).carry
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+export interface LeaveYearInput {
+  /** The year's own days (adjustments included) */
+  earned: number
+  used: number
+  /** Days carried in from before the system (an OPENING entry): used first, lost at the end of the year */
+  opening?: number
+}
+
+export interface ClosedLeaveYear {
+  year: number
+  /** Days moved into year + 1 */
+  carryOut: number
+  /** Days carried into this year (from the year before, or the opening balance) that were not used and are lost */
+  expired: number
+}
+
+/**
+ * The same roll-over rule as rollOverInto, for the leave ledger: carried-in days (from the year before + the opening
+ * balance) are used first and lost at the end of the year; the year's own unused days move to the next year.
+ * `frozen` maps a year to the days already stored as carried INTO it (a closed year): the calculation starts from the
+ * latest one instead of recomputing older years. Returns the days carried into `targetYear` and the years it computed.
+ */
+export function closeLeaveYears(
+  startYear: number,
+  targetYear: number,
+  yearOf: (year: number) => LeaveYearInput,
+  frozen: Map<number, number>,
+): { carry: number, closed: ClosedLeaveYear[] } {
+  let from = startYear
   let carry = 0
-  for (let y = startYear; y < targetYear; y++) {
-    const { earned, used } = yearOf(y)
-    const fromOwn = Math.max(0, used - carry)
-    carry = Math.max(0, Math.round((earned - fromOwn) * 100) / 100)
+  for (const [year, days] of frozen) {
+    if (year > from && year <= targetYear) {
+      from = year
+      carry = days
+    }
   }
-  return carry
+  const closed: ClosedLeaveYear[] = []
+  for (let y = from; y < targetYear; y++) {
+    const { earned, used, opening = 0 } = yearOf(y)
+    const carriedIn = carry + opening
+    const fromOwn = Math.max(0, used - carriedIn)
+    carry = Math.max(0, round2(earned - fromOwn))
+    closed.push({ year: y, carryOut: carry, expired: Math.max(0, round2(carriedIn - used)) })
+  }
+  return { carry, closed }
 }
 
 export const HOURS_PER_DAY = 8

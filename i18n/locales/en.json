@@ -406,7 +406,9 @@
     "outside_attendance_area": "You are outside your attendance area ({distance} m away).",
     "already_checked_in": "You are already checked in.",
     "not_checked_in": "You have not checked in today.",
-    "no_attendance_area_assigned": "No attendance area has been assigned to you. Please contact HR."
+    "no_attendance_area_assigned": "No attendance area has been assigned to you. Please contact HR.",
+    "leave_ledger_bad_year": "Choose a year from when the employee joined the system up to this year.",
+    "leave_ledger_system_entry": "This entry is written by the system. Use “Recalculate” instead."
   },
   "welcome": {
     "title": "Action Group",
@@ -546,6 +548,32 @@
       "save": "Save areas",
       "saved": "Attendance areas saved",
       "inactive": "off"
+    }
+  },
+  "leaveLedger": {
+    "title": "Leave ledger",
+    "hint": "What was carried over to each year and lost at its end (written automatically when a year ends), and the balances HR entered by hand.",
+    "empty": "Nothing yet. Entries appear when a year ends or when HR adds one.",
+    "recalculate": "Recalculate",
+    "confirmRecalculate": "Calculate all the past years of this employee again from his requests and the current rules?",
+    "recalculated": "The years were calculated again.",
+    "kind": "Entry",
+    "leaveType": "Leave",
+    "year": "Year",
+    "days": "Days",
+    "note": "Reason",
+    "add": "Add",
+    "added": "Entry added.",
+    "delete": "Delete entry",
+    "deleted": "Entry deleted.",
+    "confirmDelete": "Delete this entry? The balance will be calculated again without it.",
+    "openingHint": "Days he had left from before the system: they are used first and lost at the end of this year if not used.",
+    "adjustmentHint": "Days to add (positive) or remove (negative, for example leave taken before the system) for this year.",
+    "kinds": {
+      "OPENING": "Opening balance",
+      "ADJUSTMENT": "Adjustment",
+      "CARRY_IN": "Carried over from last year",
+      "EXPIRED": "Lost at the end of the year"
     }
   }
 }

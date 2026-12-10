@@ -14,6 +14,7 @@ export default defineEventHandler(async (event) => {
   const hireDate = typeof raw === 'string' && raw ? parseDateOnly(raw) : user.hireDate
   if (hireDate === null && typeof raw === 'string' && raw) fail(400, 'invalid_date')
 
-  const balances = await getBalances({ ...user, hireDate }, await getSettings())
+  // A hypothetical hire date: never freeze anything in the leave ledger
+  const balances = await getBalances({ ...user, hireDate }, await getSettings(), new Date(), { persist: false })
   return { annual: balances.annual, sick: balances.sick }
 })

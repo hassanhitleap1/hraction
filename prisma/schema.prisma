@@ -32,6 +32,18 @@ enum RequestStatus {
   CANCELLED
 }
 
+enum LeaveType {
+  ANNUAL
+  SICK
+}
+
+enum LeaveEntryKind {
+  OPENING // HR: days left from before the system, carried INTO the year (used first, lost at the year end)
+  ADJUSTMENT // HR: ± days added to the year's own days (bonus / correction)
+  CARRY_IN // system: days carried into the year, frozen when the year before was closed
+  EXPIRED // system: carried-in days of the year that were not used and were lost at its end
+}
+
 enum DeductionStatus {
   PENDING_HR
   APPLIED
@@ -104,6 +116,8 @@ model User {
   documentsUploaded   EmployeeDocument[]   @relation("DocumentUploader")
   deviceTokens        DeviceToken[]
   recurringDeductions RecurringDeduction[]
+  leaveLedger         LeaveLedger[]        @relation("LeaveLedgerOwner")
+  leaveLedgerCreated  LeaveLedger[]        @relation("LeaveLedgerCreator")
   attendance          AttendanceRecord[]
   attendanceLocations AttendanceLocation[] // the areas he may check in / out from
 
@@ -206,6 +220,25 @@ model DeductionType {
 
 // One employee's monthly deduction of one type, from startMonth until endMonth (null = until stopped).
 // A change of amount ends the row and starts a new one, so past salaries keep their amount.
+// Leave ledger: HR's opening balances / adjustments and the frozen year-end results (see server/utils/balances.ts).
+model LeaveLedger {
+  id          Int            @id @default(autoincrement())
+  userId      Int
+  user        User           @relation("LeaveLedgerOwner", fields: [userId], references: [id], onDelete: Cascade)
+  year        Int
+  leaveType   LeaveType
+  kind        LeaveEntryKind
+  days        Decimal        @db.Decimal(6, 2) // signed: an ADJUSTMENT can be negative
+  note        String?        @db.VarChar(255)
+  createdById Int? // null = written by the system
+  createdBy   User?          @relation("LeaveLedgerCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  systemKey   String?        @unique @db.VarChar(64) // CARRY_IN / EXPIRED only: one row per user, year and type
+  createdAt   DateTime       @default(now())
+
+  @@index([userId, year])
+  @@index([createdById])
+}
+
 model RecurringDeduction {
   id         Int           @id @default(autoincrement())
   userId     Int
