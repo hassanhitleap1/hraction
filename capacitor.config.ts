@@ -34,8 +34,9 @@ const config: CapacitorConfig = {
   experimental: {
     ios: {
       spm: {
-        // Avoids a Swift Package name collision with Firebase (see the plugin's README)
-        packageOptions: { '@capacitor-firebase/messaging': { symlink: true } },
+        // Avoids a Swift Package name collision with Firebase (see the plugin's README). Needed only where the
+        // iOS app is built (macOS); Windows can't create the link without Developer Mode, so it is skipped there.
+        packageOptions: { '@capacitor-firebase/messaging': { symlink: process.platform !== 'win32' } },
       },
     },
   },
