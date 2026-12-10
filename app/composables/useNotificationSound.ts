@@ -1,4 +1,4 @@
-// The alarm played for a new notification while the site is open: public/notification.wav
+// The tone played for a new notification while the site is open: public/notification.wav
 // (the same sound the phones play — android/app/src/main/res/raw/notification.wav).
 // Browsers only allow sound after the user has touched the page, so the audio is unlocked on his first tap or key.
 
@@ -27,7 +27,7 @@ async function play() {
   source.start()
 }
 
-/** Call from a component's setup: returns the function that plays the alarm. */
+/** Call from a component's setup: returns the function that plays the tone. */
 export function useNotificationSound() {
   // The iPhone app already plays the phone notification's own sound while open — don't play it twice
   const silent = useNativeApp() && import.meta.client && /iPhone|iPad|iPod/.test(navigator.userAgent)

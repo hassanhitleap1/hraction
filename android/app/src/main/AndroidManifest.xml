@@ -18,7 +18,7 @@
         <!-- Channel with the custom sound (created in app/plugins/native.client.ts) -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="hr_alarm" />
+            android:value="hr_notify" />
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"

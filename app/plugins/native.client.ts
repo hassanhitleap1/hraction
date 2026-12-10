@@ -43,9 +43,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     // the sound is android/app/src/main/res/raw/notification.wav. Android never changes the sound of an existing
     // channel, so to use a new sound give the channel a new id here and on the server.
     if (Capacitor.getPlatform() === 'android') {
-      await FirebaseMessaging.deleteChannel({ id: 'hr_alerts' }).catch(() => {}) // old channel (soft chime)
+      for (const id of ['hr_alerts', 'hr_alarm']) await FirebaseMessaging.deleteChannel({ id }).catch(() => {}) // old channels
       await FirebaseMessaging.createChannel({
-        id: 'hr_alarm',
+        id: 'hr_notify',
         name: 'HR notifications',
         importance: 5, // high: sound and pop-up
         sound: 'notification.wav',
