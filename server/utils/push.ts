@@ -75,7 +75,16 @@ export async function sendPush(userIds: number[], type: string, data: unknown, l
         // Browsers: a click opens the page the notification is about
         webpush: {
           headers: { Urgency: 'high' },
-          notification: { icon: '/icon-192.png', badge: '/icon-192.png', dir: locale === 'en' ? 'ltr' : 'rtl', lang: locale },
+          // Browsers can't play a custom sound for a closed site: the notification stays on screen until
+          // clicked and vibrates hard (phones) instead
+          notification: {
+            icon: '/icon-192.png',
+            badge: '/icon-192.png',
+            dir: locale === 'en' ? 'ltr' : 'rtl',
+            lang: locale,
+            requireInteraction: true,
+            vibrate: [600, 150, 600, 150, 600, 150, 1200],
+          },
           ...(webLink ? { fcmOptions: { link: webLink } } : {}),
         },
       })

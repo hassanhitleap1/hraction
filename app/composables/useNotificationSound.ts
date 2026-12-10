@@ -15,7 +15,10 @@ function unlock() {
 }
 
 async function play() {
-  if (!audio || audio.state !== 'running' || !sound) return
+  if (!audio || !sound) return
+  // Allowed without a tap in the Android app, and in a browser once the user has used the site
+  if (audio.state === 'suspended') await audio.resume().catch(() => {})
+  if (audio.state !== 'running') return
   const buffer = await sound
   if (!buffer) return
   const source = audio.createBufferSource()
@@ -30,10 +33,13 @@ export function useNotificationSound() {
   const silent = useNativeApp() && import.meta.client && /iPhone|iPad|iPod/.test(navigator.userAgent)
   const events = ['pointerdown', 'keydown'] as const
 
-  onMounted(() => events.forEach(e => window.addEventListener(e, unlock)))
+  onMounted(() => {
+    unlock() // loads the sound now; the browser may still wait for the first tap before playing it
+    events.forEach(e => window.addEventListener(e, unlock))
+  })
   onBeforeUnmount(() => events.forEach(e => window.removeEventListener(e, unlock)))
 
   return () => {
-    if (!silent) play()
+    if (!silent) void play()
   }
 }
