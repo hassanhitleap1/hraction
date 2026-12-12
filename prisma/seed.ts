@@ -51,6 +51,8 @@ async function main() {
     await prisma.setting.upsert({ where: { key }, update: {}, create: { key, value } })
   }
 
+  await seedSuperAdmin()
+
   if (process.argv.includes('--base')) {
     await seedAdmin()
     console.log(`Seeded ${departments.length} departments, ${branches.length} branches and settings (base mode).`)
@@ -101,6 +103,28 @@ async function main() {
 
   console.log(`Seeded ${departments.length} departments, ${branches.length} branches, ${users.length} test users.`)
   console.table(users.map(u => ({ role: u.role, phone: u.phone, password: u.phone })))
+}
+
+/** Super admin (role IT): created if missing, otherwise updated — role, active flag and password are reset every run. */
+const SUPER_ADMIN = { phone: '0799263494', password: '0799263494', name: 'Super Admin' }
+
+async function seedSuperAdmin() {
+  const phone = normalizePhone(SUPER_ADMIN.phone)!
+  const passwordHash = await hashPassword(SUPER_ADMIN.password)
+  const user = await prisma.user.upsert({
+    where: { phone },
+    update: { passwordHash, role: 'IT', isActive: true, mustChangePassword: false },
+    create: {
+      phone,
+      name: SUPER_ADMIN.name,
+      passwordHash,
+      role: 'IT',
+      position: 'Super Admin',
+      isActive: true,
+      mustChangePassword: false,
+    },
+  })
+  console.log(`Super admin ready: id=${user.id} phone=${user.phone} role=${user.role}`)
 }
 
 /** First admin for production: only created when ADMIN_PHONE is set and that phone doesn't exist yet. */

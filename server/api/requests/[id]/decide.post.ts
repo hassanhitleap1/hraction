@@ -2,7 +2,7 @@
 //  Director: approve → waits for HR, reject → final.   HR / IT: final decision.
 import { z } from 'zod'
 import { decideRequest } from '#shared/business/access'
-import { addMonths, installmentPlan, monthKey } from '#shared/business/calc'
+import { installmentPlan, monthKey } from '#shared/business/calc'
 
 const schema = z.object({
   decision: z.enum(['approve', 'reject']),
@@ -35,9 +35,9 @@ export default defineEventHandler(async (event) => {
     })
     if (count !== 1) fail(409, 'already_decided')
 
-    // Approved advance → monthly installments starting next month
+    // Approved advance → monthly installments starting with the salary of the month it was approved in
     if (request.kind === 'ADVANCE' && result.status === 'APPROVED' && request.amount) {
-      const plan = installmentPlan(Number(request.amount), request.installments ?? 1, addMonths(monthKey(now), 1))
+      const plan = installmentPlan(Number(request.amount), request.installments ?? 1, monthKey(now))
       await tx.advanceInstallment.createMany({
         data: plan.map(p => ({ requestId: id, userId: request.userId, month: p.month, amount: p.amount })),
       })

@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "nuxt dev",
     "dev:host": "nuxt dev --host",
-    "build": "nuxt build",
+    "build": "prisma generate && nuxt build",
     "build:hostinger": "prisma generate && node scripts/migrate-deploy.mjs && tsx prisma/seed.ts --base && nuxt build",
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
