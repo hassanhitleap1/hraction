@@ -19,7 +19,15 @@ export default defineEventHandler(async (event) => {
     if (salary?.payment) fail(409, 'payroll_already_paid')
     if (!salary) {
       salary = await tx.salaryRecord.create({
-        data: { userId, month, ...calculated },
+        data: {
+          userId,
+          month,
+          baseSalary: calculated.baseSalary,
+          advances: calculated.advances,
+          deductions: calculated.deductions,
+          recurring: calculated.recurring,
+          net: calculated.net,
+        },
         include: { payment: true },
       })
     }
