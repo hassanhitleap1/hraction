@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Salaries of a month: base − advance installments − deductions = net.
-// Directors see their team; HR / IT / CEO see everyone; HR / IT save the month.
+// Directors see their team; HR / IT / CEO see everyone and can pay each employee individually.
 import type { LookupsResponse, UserSummary } from '~/composables/types'
 
 definePageMeta({ roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
@@ -10,7 +10,7 @@ const perms = usePermissions()
 const apiError = useApiError()
 useHead({ title: () => t('nav.payroll') })
 
-interface Row { user: UserSummary, baseSalary: number, advances: number, deductions: number, recurring: number, net: number, saved: boolean, paid: boolean, paidAt: string | null, paymentAmount: number | null }
+interface Row { user: UserSummary, baseSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }
 interface Payroll {
   month: string
   rows: Row[]
@@ -34,25 +34,7 @@ const { data: history, refresh: refreshHistory, pending: historyPending } = awai
 
 const error = ref('')
 const message = ref('')
-const generating = ref(false)
 const paying = ref<number | null>(null)
-async function generate() {
-  if (!confirm(t('payroll.confirmGenerate', { month: formatMonth(month.value, locale.value) }))) return
-  error.value = ''
-  message.value = ''
-  generating.value = true
-  try {
-    const res = await $fetch<{ count: number }>('/api/payroll/generate', { method: 'POST', body: { month: month.value } })
-    message.value = t('payroll.generated', { n: res.count })
-    await refresh()
-  }
-  catch (e) {
-    error.value = apiError(e)
-  }
-  finally {
-    generating.value = false
-  }
-}
 async function pay(row: Row) {
   if (!confirm(t('payroll.confirmPay', { name: row.user.name, month: formatMonth(month.value, locale.value), amount: formatMoney(row.net, locale.value) }))) return
   error.value = ''
@@ -74,7 +56,7 @@ async function pay(row: Row) {
     <AlertBox v-if="error" class="mb-4">{{ error }}</AlertBox>
     <AlertBox v-if="message" type="success" class="mb-4">{{ message }}</AlertBox>
 
-    <div class="card mb-4 grid gap-3 p-4 sm:grid-cols-3">
+    <div class="card mb-4 grid gap-3 p-4 sm:grid-cols-2">
       <div>
         <label class="label" for="month">{{ t('deductions.month') }}</label>
         <input id="month" v-model="month" type="month" class="input">
@@ -85,9 +67,6 @@ async function pay(row: Row) {
           <option value="">{{ t('employees.allDepartments') }}</option>
           <option v-for="d in lookups?.departments" :key="d.id" :value="String(d.id)">{{ localName(d, locale) }}</option>
         </select>
-      </div>
-      <div v-if="perms.canManage.value" class="flex items-end">
-        <button type="button" class="btn-primary w-full" :disabled="generating" @click="generate">{{ t('payroll.generate') }}</button>
       </div>
     </div>
 
@@ -129,7 +108,6 @@ async function pay(row: Row) {
               <NuxtLink :to="`/employees/${r.user.id}`" class="flex items-center gap-2 font-medium text-slate-900">
                 <UserAvatar :name="r.user.name" :src="r.user.photoUrl" :size="30" />
                 <span>{{ r.user.name }}</span>
-                <span v-if="r.saved" class="chip bg-emerald-50 text-emerald-700" :title="t('payroll.saved')">✓</span>
               </NuxtLink>
             </td>
             <td class="ltr-nums p-3 text-end">{{ formatMoney(r.baseSalary, locale) }}</td>
@@ -142,10 +120,10 @@ async function pay(row: Row) {
                 <span class="chip bg-emerald-50 text-emerald-700">{{ t('payroll.paid') }}</span>
                 <div class="mt-1 text-xs text-slate-500">{{ formatDateTime(r.paidAt) }} · <span class="ltr-nums">{{ formatMoney(r.paymentAmount ?? 0, locale) }}</span></div>
               </template>
-              <template v-else-if="perms.canManage.value && r.saved">
+              <template v-else-if="perms.canManage.value">
                 <button type="button" class="btn-secondary px-3 py-1.5" :disabled="paying === r.user.id" @click="pay(r)">{{ paying === r.user.id ? t('common.loading') : t('payroll.markPaid') }}</button>
               </template>
-              <span v-else class="chip" :class="r.saved ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-600'">{{ r.saved ? t('payroll.unpaid') : t('payroll.notCalculated') }}</span>
+              <span v-else class="chip bg-amber-50 text-amber-800">{{ t('payroll.unpaid') }}</span>
             </td>
           </tr>
         </tbody>

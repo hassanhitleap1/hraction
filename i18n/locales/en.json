@@ -294,7 +294,7 @@
     "paid": "Paid",
     "unpaid": "Due · unpaid",
     "notCalculated": "Not saved",
-    "markPaid": "Record payment",
+    "markPaid": "Pay",
     "confirmPay": "Confirm payment of {amount} to {name} for {month}? This will be recorded as a negative expense.",
     "paidSuccess": "Salary payment recorded for {name}.",
     "notSaved": "Save this month's payroll before recording payment.",

@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
   const rows = users.map((u) => {
     const mine = recurringItems.filter(i => i.userId === u.id)
     const record = records.find(r => r.userId === u.id)
-    const salary = record?.payment
+    const salary = record
       ? {
           baseSalary: Number(record.baseSalary), advances: Number(record.advances),
           deductions: Number(record.deductions), recurring: Number(record.recurring), net: Number(record.net),
