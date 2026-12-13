@@ -1,5 +1,5 @@
 // The phone's location for check in / check out, from the app's own Android plugin
-// (android/app/src/main/java/com/actiongroup/jo/HrLocationPlugin.java). Never used in a browser.
+// (android/app/src/main/java/com/actiongroup/hr/HrLocationPlugin.java). Never used in a browser.
 
 export interface PhonePosition {
   latitude: number

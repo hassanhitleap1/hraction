@@ -20,7 +20,7 @@ HR Action is a Nuxt 4 full-stack web app (Arabic and English, mobile-first, cook
 ## Needed from you
 
 1. **The live HTTPS address** of the HR site (not found in the project).
-2. **App ID**: Use `com.actiongroup.jo`. It cannot change after publishing.
+2. **App ID**: Use `com.actiongroup.hr`. It cannot change after publishing.
 3. **Firebase project** (free): add an Android and an iOS app, download `google-services.json` and `GoogleService-Info.plist`, upload an Apple push key (`.p8`) to Firebase, create a service account key. I will write these steps into `docs/mobile.md`.
 4. **Deploy** the server changes to Hostinger and add the env var `FIREBASE_SERVICE_ACCOUNT_BASE64`.
 

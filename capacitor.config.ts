@@ -13,7 +13,7 @@ if (!url || !/^https?:\/\/[^/]+$/.test(url)) {
 writeFileSync('mobile/www/server.js', `window.HR_APP_URL = ${JSON.stringify(url)}\n`)
 
 const config: CapacitorConfig = {
-  appId: 'com.actiongroup.jo', // permanent once the app is published
+  appId: 'com.actiongroup.hr', // permanent once the app is published
   appName: 'HR Action',
   webDir: 'mobile/www',
   // Lets the server and pages know they are inside the app (shared/business/native.ts)
