@@ -17,6 +17,10 @@ interface Payroll {
   totals: { baseSalary: number, advances: number, deductions: number, recurring: number, net: number }
   recurringByType: { typeId: number, nameAr: string, nameEn: string, total: number }[]
 }
+interface PaymentHistory {
+  rows: { id: number, userId: number, name: string, department: { nameAr: string, nameEn: string } | null, branch: { nameAr: string, nameEn: string } | null, month: string, amount: number, paidAt: string, paidBy: string | null }[]
+  total: number
+}
 
 const month = ref(thisMonth())
 const departmentId = ref('')
@@ -24,6 +28,9 @@ const query = computed(() => ({ month: month.value, ...(departmentId.value ? { d
 
 const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups')
 const { data, refresh, pending } = await useFetch<Payroll>('/api/payroll', { query })
+const { data: history, refresh: refreshHistory, pending: historyPending } = await useFetch<PaymentHistory>('/api/payroll/payments', {
+  query: computed(() => (perms.canViewAll.value && departmentId.value ? { departmentId: departmentId.value } : {})),
+})
 
 const error = ref('')
 const message = ref('')
@@ -54,7 +61,7 @@ async function pay(row: Row) {
   try {
     await $fetch('/api/payroll/pay', { method: 'POST', body: { userId: row.user.id, month: month.value } })
     message.value = t('payroll.paidSuccess', { name: row.user.name })
-    await refresh()
+    await Promise.all([refresh(), refreshHistory()])
   }
   catch (e) { error.value = apiError(e) }
   finally { paying.value = null }
@@ -133,7 +140,7 @@ async function pay(row: Row) {
             <td class="p-3 text-end">
               <template v-if="r.paid">
                 <span class="chip bg-emerald-50 text-emerald-700">{{ t('payroll.paid') }}</span>
-                <div class="mt-1 text-xs text-slate-500">{{ formatDate(r.paidAt) }} · <span class="ltr-nums">{{ formatMoney(r.paymentAmount ?? 0, locale) }}</span></div>
+                <div class="mt-1 text-xs text-slate-500">{{ formatDateTime(r.paidAt) }} · <span class="ltr-nums">{{ formatMoney(r.paymentAmount ?? 0, locale) }}</span></div>
               </template>
               <template v-else-if="perms.canManage.value && r.saved">
                 <button type="button" class="btn-secondary px-3 py-1.5" :disabled="paying === r.user.id" @click="pay(r)">{{ paying === r.user.id ? t('common.loading') : t('payroll.markPaid') }}</button>
@@ -144,5 +151,41 @@ async function pay(row: Row) {
         </tbody>
       </table>
     </div>
+
+    <section class="mt-8">
+      <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">{{ t('payroll.paymentHistory') }}</h2>
+          <p class="text-sm text-slate-500">{{ t('payroll.paymentHistoryHint') }}</p>
+        </div>
+        <p v-if="history" class="font-bold text-brand-700">{{ t('payroll.totalPaid') }}: {{ formatMoney(history.total, locale) }}</p>
+      </div>
+      <div v-if="historyPending && !history" class="py-8 text-center text-slate-400">{{ t('common.loading') }}</div>
+      <EmptyState v-else-if="!history?.rows.length" icon="money" :text="t('payroll.noPayments')" />
+      <div v-else class="card overflow-x-auto">
+        <table class="w-full min-w-[720px] text-sm">
+          <thead class="bg-slate-50 text-xs text-slate-500">
+            <tr>
+              <th class="p-3 text-start font-semibold">{{ t('deductions.employee') }}</th>
+              <th class="p-3 text-start font-semibold">{{ t('employees.department') }}</th>
+              <th class="p-3 text-start font-semibold">{{ t('deductions.month') }}</th>
+              <th class="p-3 text-end font-semibold">{{ t('salary.net') }}</th>
+              <th class="p-3 text-start font-semibold">{{ t('payroll.paidAt') }}</th>
+              <th class="p-3 text-start font-semibold">{{ t('payroll.recordedBy') }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-for="p in history.rows" :key="p.id" class="hover:bg-slate-50">
+              <td class="p-3"><NuxtLink :to="`/employees/${p.userId}`" class="font-medium text-slate-900 hover:text-brand-700">{{ p.name }}</NuxtLink></td>
+              <td class="p-3 text-slate-600">{{ localName(p.department, locale) }}<template v-if="p.branch"> · {{ localName(p.branch, locale) }}</template></td>
+              <td class="p-3">{{ formatMonth(p.month, locale) }}</td>
+              <td class="ltr-nums p-3 text-end font-semibold text-brand-700">{{ formatMoney(p.amount, locale) }}</td>
+              <td class="ltr-nums p-3">{{ formatDateTime(p.paidAt) }}</td>
+              <td class="p-3 text-slate-600">{{ p.paidBy || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </template>

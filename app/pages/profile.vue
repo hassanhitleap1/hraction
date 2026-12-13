@@ -156,7 +156,10 @@ const logout = useLogout()
             <template v-if="s.deductions">− {{ formatMoney(s.deductions, locale) }}</template>
           </span>
           <span class="ltr-nums font-semibold text-brand-700">{{ formatMoney(s.net, locale) }}</span>
-          <span :class="s.paid ? 'text-emerald-700' : 'text-amber-700'">{{ s.paid ? t('payroll.paid') : t('payroll.unpaid') }}</span>
+          <span class="text-end">
+            <span :class="s.paid ? 'text-emerald-700' : 'text-amber-700'">{{ s.paid ? t('payroll.paid') : t('payroll.unpaid') }}</span>
+            <span v-if="s.paidAt" class="block text-xs text-slate-500">{{ formatDateTime(s.paidAt) }}</span>
+          </span>
         </div>
       </div>
     </div>

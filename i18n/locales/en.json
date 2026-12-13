@@ -298,7 +298,13 @@
     "confirmPay": "Confirm payment of {amount} to {name} for {month}? This will be recorded as a negative expense.",
     "paidSuccess": "Salary payment recorded for {name}.",
     "notSaved": "Save this month's payroll before recording payment.",
-    "alreadyPaid": "This month's salary payment has already been recorded."
+    "alreadyPaid": "This month's salary payment has already been recorded.",
+    "paymentHistory": "All salary payments",
+    "paymentHistoryHint": "Every recorded salary payment, newest first.",
+    "totalPaid": "Total paid",
+    "noPayments": "No salary payments have been recorded yet.",
+    "paidAt": "Payment date and time",
+    "recordedBy": "Recorded by"
   },
   "recurring": {
     "title": "Monthly deductions",
