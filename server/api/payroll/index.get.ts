@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
   const [installments, deductions, records, recurringItems] = await Promise.all([
     prisma.advanceInstallment.groupBy({ by: ['userId'], where: { month, userId: { in: ids } }, _sum: { amount: true } }),
     prisma.deduction.groupBy({ by: ['userId'], where: { month, status: 'APPLIED', userId: { in: ids } }, _sum: { amount: true } }),
-    prisma.salaryRecord.findMany({ where: { month, userId: { in: ids } } }),
+    prisma.salaryRecord.findMany({ where: { month, userId: { in: ids } }, include: { payment: true } }),
     recurringFor(ids, month),
   ])
   const sumFor = (rows: { userId: number, _sum: { amount: unknown } }[], id: number) =>
@@ -34,8 +34,18 @@ export default defineEventHandler(async (event) => {
 
   const rows = users.map((u) => {
     const mine = recurringItems.filter(i => i.userId === u.id)
-    const salary = computeSalary(Number(u.baseSalary), [sumFor(installments, u.id)], [sumFor(deductions, u.id)], mine.map(i => i.amount))
-    return { user: userSummary(u), ...salary, saved: records.some(r => r.userId === u.id) }
+    const record = records.find(r => r.userId === u.id)
+    const salary = record?.payment
+      ? {
+          baseSalary: Number(record.baseSalary), advances: Number(record.advances),
+          deductions: Number(record.deductions), recurring: Number(record.recurring), net: Number(record.net),
+        }
+      : computeSalary(Number(u.baseSalary), [sumFor(installments, u.id)], [sumFor(deductions, u.id)], mine.map(i => i.amount))
+    return {
+      user: userSummary(u), ...salary, saved: Boolean(record),
+      paid: Boolean(record?.payment), paidAt: record?.payment?.paidAt ?? null,
+      paymentAmount: record?.payment ? Number(record.payment.amount) : null,
+    }
   })
 
   // Monthly deductions of the month, added up per type

@@ -3,6 +3,7 @@ export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const records = await prisma.salaryRecord.findMany({
     where: { userId: user.id },
+    include: { payment: true },
     orderBy: { month: 'desc' },
     take: 24,
   })
@@ -13,5 +14,8 @@ export default defineEventHandler(async (event) => {
     deductions: Number(r.deductions),
     recurring: Number(r.recurring),
     net: Number(r.net),
+    paid: Boolean(r.payment),
+    paidAt: r.payment?.paidAt ?? null,
+    paymentAmount: r.payment ? Number(r.payment.amount) : null,
   }))
 })

@@ -108,6 +108,8 @@ model User {
   deductionsReviewed  Deduction[]          @relation("DeductionReviewer")
   advanceInstallments AdvanceInstallment[]
   salaryRecords       SalaryRecord[]
+  payrollPayments     PayrollPayment[]     @relation("PayrollPaymentOwner")
+  payrollPaymentsMade PayrollPayment[]     @relation("PayrollPaymentActor")
   notifications       Notification[]
   auditLogs           AuditLog[]
   announcements       Announcement[]
@@ -266,8 +268,26 @@ model SalaryRecord {
   net        Decimal  @db.Decimal(12, 3)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  payment    PayrollPayment?
 
   @@unique([userId, month])
+}
+
+// A signed expense entry created when HR pays a month's salary. Amount is negative.
+model PayrollPayment {
+  id             Int         @id @default(autoincrement())
+  salaryRecordId Int         @unique
+  salaryRecord   SalaryRecord @relation(fields: [salaryRecordId], references: [id])
+  userId         Int
+  user           User        @relation("PayrollPaymentOwner", fields: [userId], references: [id])
+  paidById       Int?
+  paidBy         User?       @relation("PayrollPaymentActor", fields: [paidById], references: [id], onDelete: SetNull)
+  month          String      @db.VarChar(7)
+  amount         Decimal     @db.Decimal(12, 3) // negative expense
+  paidAt         DateTime    @default(now())
+
+  @@index([userId, month])
+  @@index([paidById])
 }
 
 model Notification {

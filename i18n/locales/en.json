@@ -289,7 +289,16 @@
     "generate": "Save this month's salaries",
     "confirmGenerate": "Save the salaries of {month} for all active employees?",
     "generated": "Saved the salaries of {n} employee(s).",
-    "saved": "Saved"
+    "saved": "Saved",
+    "paymentStatus": "Payment status",
+    "paid": "Paid",
+    "unpaid": "Due · unpaid",
+    "notCalculated": "Not saved",
+    "markPaid": "Record payment",
+    "confirmPay": "Confirm payment of {amount} to {name} for {month}? This will be recorded as a negative expense.",
+    "paidSuccess": "Salary payment recorded for {name}.",
+    "notSaved": "Save this month's payroll before recording payment.",
+    "alreadyPaid": "This month's salary payment has already been recorded."
   },
   "recurring": {
     "title": "Monthly deductions",
@@ -348,6 +357,8 @@
     "generic": "Something went wrong. Please try again.",
     "unauthorized": "Your session expired. Please log in again.",
     "forbidden": "You don't have permission to do this.",
+    "payroll_not_saved": "Save this month's payroll before recording payment.",
+    "payroll_already_paid": "This month's salary payment has already been recorded.",
     "not_found": "Page or item not found.",
     "validation_error": "Please check the information you entered.",
     "deduction_type_in_use": "This type cannot be deleted because employees have it.",

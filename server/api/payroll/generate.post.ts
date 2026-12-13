@@ -11,6 +11,11 @@ export default defineEventHandler(async (event) => {
   const users = await prisma.user.findMany({ where: { isActive: true } })
   for (const u of users) {
     const s = await getSalary(u, month)
+    const existing = await prisma.salaryRecord.findUnique({
+      where: { userId_month: { userId: u.id, month } },
+      include: { payment: true },
+    })
+    if (existing?.payment) continue // keep the paid amount as an immutable payment record
     await prisma.salaryRecord.upsert({
       where: { userId_month: { userId: u.id, month } },
       update: { baseSalary: s.baseSalary, advances: s.advances, deductions: s.deductions, recurring: s.recurring, net: s.net },

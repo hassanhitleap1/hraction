@@ -7,7 +7,7 @@ const apiError = useApiError()
 useHead({ title: () => t('nav.profile') })
 
 const { data: me, refresh } = await useMe()
-const { data: salaries } = await useFetch<{ month: string, baseSalary: number, advances: number, deductions: number, recurring: number, net: number }[]>('/api/me/salaries')
+const { data: salaries } = await useFetch<{ month: string, baseSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }[]>('/api/me/salaries')
 
 // Photo
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -156,6 +156,7 @@ const logout = useLogout()
             <template v-if="s.deductions">− {{ formatMoney(s.deductions, locale) }}</template>
           </span>
           <span class="ltr-nums font-semibold text-brand-700">{{ formatMoney(s.net, locale) }}</span>
+          <span :class="s.paid ? 'text-emerald-700' : 'text-amber-700'">{{ s.paid ? t('payroll.paid') : t('payroll.unpaid') }}</span>
         </div>
       </div>
     </div>

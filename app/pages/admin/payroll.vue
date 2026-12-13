@@ -10,7 +10,7 @@ const perms = usePermissions()
 const apiError = useApiError()
 useHead({ title: () => t('nav.payroll') })
 
-interface Row { user: UserSummary, baseSalary: number, advances: number, deductions: number, recurring: number, net: number, saved: boolean }
+interface Row { user: UserSummary, baseSalary: number, advances: number, deductions: number, recurring: number, net: number, saved: boolean, paid: boolean, paidAt: string | null, paymentAmount: number | null }
 interface Payroll {
   month: string
   rows: Row[]
@@ -28,6 +28,7 @@ const { data, refresh, pending } = await useFetch<Payroll>('/api/payroll', { que
 const error = ref('')
 const message = ref('')
 const generating = ref(false)
+const paying = ref<number | null>(null)
 async function generate() {
   if (!confirm(t('payroll.confirmGenerate', { month: formatMonth(month.value, locale.value) }))) return
   error.value = ''
@@ -44,6 +45,19 @@ async function generate() {
   finally {
     generating.value = false
   }
+}
+async function pay(row: Row) {
+  if (!confirm(t('payroll.confirmPay', { name: row.user.name, month: formatMonth(month.value, locale.value), amount: formatMoney(row.net, locale.value) }))) return
+  error.value = ''
+  message.value = ''
+  paying.value = row.user.id
+  try {
+    await $fetch('/api/payroll/pay', { method: 'POST', body: { userId: row.user.id, month: month.value } })
+    message.value = t('payroll.paidSuccess', { name: row.user.name })
+    await refresh()
+  }
+  catch (e) { error.value = apiError(e) }
+  finally { paying.value = null }
 }
 </script>
 
@@ -99,6 +113,7 @@ async function generate() {
             <th class="p-3 text-end font-semibold">{{ t('salary.recurring') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.deductions') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.net') }}</th>
+            <th class="p-3 text-end font-semibold">{{ t('payroll.paymentStatus') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
@@ -115,6 +130,16 @@ async function generate() {
             <td class="ltr-nums p-3 text-end text-rose-700">{{ r.recurring ? formatMoney(r.recurring, locale) : '—' }}</td>
             <td class="ltr-nums p-3 text-end text-rose-700">{{ r.deductions ? formatMoney(r.deductions, locale) : '—' }}</td>
             <td class="ltr-nums p-3 text-end font-bold text-brand-700">{{ formatMoney(r.net, locale) }}</td>
+            <td class="p-3 text-end">
+              <template v-if="r.paid">
+                <span class="chip bg-emerald-50 text-emerald-700">{{ t('payroll.paid') }}</span>
+                <div class="mt-1 text-xs text-slate-500">{{ formatDate(r.paidAt) }} · <span class="ltr-nums">{{ formatMoney(r.paymentAmount ?? 0, locale) }}</span></div>
+              </template>
+              <template v-else-if="perms.canManage.value && r.saved">
+                <button type="button" class="btn-secondary px-3 py-1.5" :disabled="paying === r.user.id" @click="pay(r)">{{ paying === r.user.id ? t('common.loading') : t('payroll.markPaid') }}</button>
+              </template>
+              <span v-else class="chip" :class="r.saved ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-600'">{{ r.saved ? t('payroll.unpaid') : t('payroll.notCalculated') }}</span>
+            </td>
           </tr>
         </tbody>
       </table>
