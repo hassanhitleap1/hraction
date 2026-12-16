@@ -14,6 +14,7 @@ const nav = computed(() => [
   { to: '/', icon: 'home', label: t('nav.home'), show: true },
   { to: '/attendance', icon: 'clock', label: t('nav.attendance'), show: true },
   { to: '/announcements', icon: 'megaphone', label: t('nav.announcements'), show: true },
+  { to: '/assistant', icon: 'mic', label: t('nav.assistant'), show: true },
   { to: '/requests/hourly-leave', icon: 'leave', label: t('kinds.HOURLY_LEAVE_plural'), show: true },
   { to: '/requests/vacation', icon: 'vacation', label: t('kinds.VACATION_plural'), show: true },
   { to: '/requests/advance', icon: 'advance', label: t('kinds.ADVANCE_plural'), show: true },

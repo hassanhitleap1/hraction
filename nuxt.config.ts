@@ -46,6 +46,12 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    openAiApiKey: process.env.OPENAI_API_KEY || '',
+    openAiModel: 'gpt-4o-mini',
+    openRouterApiKey: process.env.OPENROUTER_API_KEY || '',
+    openRouterModel: 'openai/gpt-4o-mini',
+    // Local Chatterbox TTS server (tts-server/server.py). Override with NUXT_LOCAL_TTS_URL.
+    localTtsUrl: 'http://127.0.0.1:8020',
     // Folder where uploaded profile photos are stored (outside the build output)
     uploadDir: './uploads',
     session: {

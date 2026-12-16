@@ -25,6 +25,7 @@ uploads/*
 .vscode/*
 !.vscode/extensions.json
 *.log
+public/tts/
 
 # Mobile app
 mobile/www/server.js

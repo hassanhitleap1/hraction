@@ -77,6 +77,10 @@ const tiles = computed(() => {
       <p v-if="me" class="mt-0.5 text-sm text-slate-500">
         {{ t(`roles.${me.user.role}`) }}<template v-if="me.user.department"> · {{ localName(me.user.department, locale) }}</template><template v-if="me.user.branch"> · {{ localName(me.user.branch, locale) }}</template>
       </p>
+      <NuxtLink to="/assistant" class="btn-primary mt-4">
+        <AppIcon name="mic" :size="19" />
+        {{ t('nav.assistant') }}
+      </NuxtLink>
     </div>
 
     <!-- Approvals waiting for me -->
