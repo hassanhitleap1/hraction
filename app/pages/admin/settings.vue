@@ -9,7 +9,7 @@ const perms = usePermissions()
 const apiError = useApiError()
 useHead({ title: () => t('nav.settings') })
 
-const { data } = await useFetch<HrSettings>('/api/settings')
+const { data } = await useFetch<HrSettings>('/api/settings', { key: 'hr-settings' })
 const form = reactive<HrSettings>({
   sickLeaveDays: 14,
   hourlyLeaveHoursPerMonth: 8,
@@ -41,6 +41,7 @@ async function save() {
         maxAdvanceInstallments: Number(form.maxAdvanceInstallments),
       },
     })
+    await refreshNuxtData('lookups')
     saved.value = true
   }
   catch (e) {

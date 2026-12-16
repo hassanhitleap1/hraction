@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
-import { canViewPerson } from '#shared/business/access'
-import { isValidMonth, monthKey, parseDateOnly } from '#shared/business/calc'
+import { canManage, canRecordDeductionFor, canRecordDeductions, canViewPerson } from '#shared/business/access'
+import { isValidMonth, isValidTime, monthKey, parseDateOnly } from '#shared/business/calc'
 import { toOrgPerson, teamWhere } from '../../utils/auth'
 import { requestInclude, serializeRequest } from '../../utils/serialize'
 import { getSalary } from '../../utils/balances'
@@ -14,19 +14,18 @@ const schema = z.object({
   locale: z.enum(['ar', 'en']).default('ar'),
 })
 
-const vacationRequestSchema = z.object({
-  kind: z.literal('VACATION'),
-  subtype: z.enum(['annual', 'sick']),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  reason: z.string().max(1000).nullable().optional(),
-})
+const assistantActionSchema = z.union([
+  z.object({ type: z.literal('request'), kind: z.literal('VACATION'), subtype: z.enum(['annual', 'sick']), startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => !!parseDateOnly(value)), endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => !!parseDateOnly(value)), reason: z.string().max(1000).nullable().optional() }),
+  z.object({ type: z.literal('request'), kind: z.literal('HOURLY_LEAVE'), subtype: z.enum(['personal', 'work']), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => !!parseDateOnly(value)), fromTime: z.string().refine(isValidTime), toTime: z.string().refine(isValidTime), reason: z.string().max(1000).nullable().optional() }),
+  z.object({ type: z.literal('request'), kind: z.literal('ADVANCE'), amount: z.number().positive().max(1_000_000), installments: z.number().int().min(1).max(120), reason: z.string().max(1000).nullable().optional() }),
+  z.object({ type: z.literal('deduction'), userId: z.number().int().positive(), amount: z.number().positive().max(1_000_000), month: z.string().refine(isValidMonth), reason: z.string().trim().min(1).max(1000) }),
+  z.object({ type: z.literal('announcement'), title: z.string().trim().min(1).max(200), body: z.string().trim().min(1).max(5000), departmentId: z.number().int().positive().nullable() }),
+])
 
 const responseSchema = z.object({
   reply: z.string().min(1).max(1500),
-  // Providers sometimes emit an incomplete action object even for a normal reply.
-  // Validate it separately so malformed actions don't take down the conversation.
-  request: z.unknown().optional().nullable(),
+  // Actions are proposals only; users confirm before the client calls a write API.
+  action: z.unknown().optional().nullable(),
 })
 
 const toolSchemas = {
@@ -50,6 +49,7 @@ const toolSchemas = {
     employeeId: z.number().int().positive().optional(),
     month: z.string().refine(isValidMonth).optional(),
   }),
+  list_departments: z.object({}),
 }
 
 const assistantTools = [
@@ -108,6 +108,14 @@ const assistantTools = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'list_departments',
+      description: 'List department IDs and names. Only HR, IT, or CEO may use this when preparing an announcement.',
+      parameters: { type: 'object', additionalProperties: false, properties: {} },
+    },
+  },
 ]
 
 type AssistantToolCall = { id: string, type: 'function', function: { name: string, arguments: string } }
@@ -124,6 +132,11 @@ async function executeAssistantTool(name: string, rawArgs: string, actor: Awaite
   catch { return { error: 'Tool arguments were not valid JSON.' } }
 
   const person = toOrgPerson(actor)
+
+  if (name === 'list_departments') {
+    if (!canManage(actor.role)) return { error: 'Only HR, IT, or CEO can list departments for announcements.' }
+    return prisma.department.findMany({ select: { id: true, nameAr: true, nameEn: true }, orderBy: { nameEn: 'asc' } })
+  }
 
   if (name === 'search_requests') {
     const args = toolSchemas.search_requests.safeParse(input)
@@ -266,7 +279,10 @@ export default defineEventHandler(async (event) => {
     timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(new Date())
   const language = body.locale === 'ar' ? 'Arabic' : 'English'
-  const system = `You are the HR Action assistant. Reply in ${language}. Today in Asia/Amman is ${today}. Answer questions using the read-only database tools when they require employee, request, leave-balance, or salary facts; never guess database facts. For salary questions, call get_salary and clearly state the month and currency/amount fields returned; do not invent a currency if the database does not specify one. The tools enforce the logged-in user's permissions: employees see their own records, directors see their department and assigned branch, and HR/IT/CEO may see all. Never ask for or expose passwords, password hashes, API keys, or unrestricted database data. Help create annual or sick vacation requests only: ask follow-up questions when type/dates are unclear, and put a request in the final JSON only when all fields are certain. A single requested date means a one-day vacation. Do not claim a request was submitted or approved; the user must confirm it in the app. Return the final answer as JSON with a required reply string and optional request object containing kind VACATION, subtype annual or sick, ISO startDate and endDate, and optional reason.`
+  const currentMonth = monthKey(new Date())
+  const system = `You are the HR Action assistant. Reply in ${language}. Today in Asia/Amman is ${today}; current month is ${currentMonth}. The logged-in user's role is ${actor.role}. This role may record deductions: ${canRecordDeductions(actor.role)}. This role may create announcements: ${canManage(actor.role)}. Use read-only database tools for HR facts and never guess database facts. Never expose passwords, API keys, or unrestricted records. Respect the logged-in user's role, department, and branch. Employees can request only for themselves; directors can record deductions only for employees they are authorized to manage; HR, IT, and CEO can create announcements and record deductions for authorized employees. The server rechecks every target and the write APIs enforce permissions.
+
+You may prepare one action proposal for a salary advance (ADVANCE: amount required; installments default 1), hourly departure (HOURLY_LEAVE: subtype personal/work, date, fromTime, toTime required), annual or sick vacation (VACATION: subtype and dates required; a single date means one day), deduction (employee, amount, reason required; month defaults to ${currentMonth}), or announcement (title and body required; departmentId null means everyone). Ask follow-up questions for any missing or ambiguous required field. For a deduction, use list_team_members to resolve the named employee and never invent an ID. For a department announcement, use list_departments. Do not propose actions that this role cannot create. Never say an action was sent, approved, or published before confirmation. Return JSON with required reply and optional action object. An action object must include type request/deduction/announcement and all fields needed by that action; omit it until the proposal is complete.`
 
   const providerMessages: Record<string, unknown>[] = [
     { role: 'system', content: system },
@@ -357,9 +373,33 @@ export default defineEventHandler(async (event) => {
       .slice(0, 300)
     fail(502, 'assistant_invalid_response', { details: `Provider response fields were invalid: ${details}` })
   }
-  const vacationRequest = vacationRequestSchema.safeParse(response.data.request)
+  const parsedAction = assistantActionSchema.safeParse(response.data.action)
+  const action = parsedAction.success ? parsedAction.data : null
+
+  if (action?.type === 'deduction') {
+    if (!canRecordDeductions(actor.role)) {
+      return { reply: body.locale === 'ar' ? 'حسب صلاحيتك الحالية، ما بتقدر تسجّل خصم.' : 'Your current role cannot record deductions.' }
+    }
+    const employee = await prisma.user.findUnique({ where: { id: action.userId } })
+    if (!employee || !employee.isActive || !canRecordDeductionFor(toOrgPerson(actor), toOrgPerson(employee))) {
+      return { reply: body.locale === 'ar' ? 'ما لقيت موظفًا ضمن نطاق صلاحيتك. أعطني اسم موظف مسموح لك بإدارته.' : 'I could not find an employee within your authorized scope. Please give me the name of an employee you can manage.' }
+    }
+    return { reply: response.data.reply, action: { ...action, employeeName: employee.name } }
+  }
+
+  if (action?.type === 'announcement') {
+    if (!canManage(actor.role)) {
+      return { reply: body.locale === 'ar' ? 'إنشاء التعميم متاح فقط لـ HR وIT وCEO.' : 'Only HR, IT, and CEO can create announcements.' }
+    }
+    if (action.departmentId !== null) {
+      const department = await prisma.department.findUnique({ where: { id: action.departmentId }, select: { id: true, nameAr: true, nameEn: true } })
+      if (!department) return { reply: body.locale === 'ar' ? 'ما قدرت أحدد القسم المطلوب. اذكر اسم القسم مرة ثانية.' : 'I could not identify that department. Please say its name again.' }
+      return { reply: response.data.reply, action: { ...action, departmentName: body.locale === 'ar' ? department.nameAr : department.nameEn } }
+    }
+  }
+
   return {
     reply: response.data.reply,
-    ...(vacationRequest.success ? { request: vacationRequest.data } : {}),
+    ...(action ? { action } : {}),
   }
 })

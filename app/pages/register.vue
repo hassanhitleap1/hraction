@@ -9,7 +9,7 @@ const apiError = useApiError()
 
 useHead({ title: () => t('register.title') })
 
-const { data: options } = await useFetch<Pick<LookupsResponse, 'departments'>>('/api/auth/register-options')
+const { data: options } = await useFetch<Pick<LookupsResponse, 'departments'>>('/api/auth/register-options', { key: 'register-options' })
 
 const form = reactive({
   name: '',
@@ -112,7 +112,8 @@ async function submit() {
     </div>
 
     <button type="submit" class="btn-primary w-full" :disabled="loading">
-      {{ loading ? t('common.loading') : t('register.submit') }}
+      <LoadingLabel v-if="loading" :label="t('common.loading')" />
+      <span v-else>{{ t('register.submit') }}</span>
     </button>
 
     <p class="text-center text-sm text-slate-500">

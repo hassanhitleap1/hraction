@@ -8,6 +8,7 @@ export function useLogout() {
     await $fetch('/api/auth/logout', { method: 'POST', body: deviceToken ? { deviceToken } : {} })
     if (native) await clearOpenedFiles()
     await clear()
+    clearNuxtData()
     await navigateTo('/login')
   }
 }

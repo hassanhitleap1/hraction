@@ -103,7 +103,8 @@ const highlighted = computed(() => Number(route.hash.replace('#d', '')) || null)
       </div>
       <div class="flex gap-2">
         <button type="submit" class="btn-primary flex-1" :disabled="saving">
-          {{ saving ? t('common.loading') : editingId ? t('common.save') : t('documents.save') }}
+          <LoadingLabel v-if="saving" :label="t('common.loading')" />
+          <template v-else>{{ editingId ? t('common.save') : t('documents.save') }}</template>
         </button>
         <button type="button" class="btn-secondary" :disabled="saving" @click="closeForm">{{ t('common.cancel') }}</button>
       </div>

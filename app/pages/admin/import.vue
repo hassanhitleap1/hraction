@@ -69,7 +69,8 @@ async function upload() {
       </label>
 
       <button type="button" class="btn-primary w-full" :disabled="!file || loading" @click="upload">
-        {{ loading ? t('common.loading') : t('import.start') }}
+        <LoadingLabel v-if="loading" :label="t('common.loading')" />
+        <span v-else>{{ t('import.start') }}</span>
       </button>
     </div>
 

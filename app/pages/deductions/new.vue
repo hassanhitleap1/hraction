@@ -77,7 +77,8 @@ async function submit() {
       </div>
 
       <button type="submit" class="btn-danger w-full" :disabled="loading">
-        {{ loading ? t('common.loading') : t('deductions.save') }}
+        <LoadingLabel v-if="loading" :label="t('common.loading')" />
+        <span v-else>{{ t('deductions.save') }}</span>
       </button>
     </form>
   </div>

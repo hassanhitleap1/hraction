@@ -3,13 +3,12 @@ import type { RequestItem } from '~/composables/types'
 
 const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 
-type VacationDraft = {
-  kind: 'VACATION'
-  subtype: 'annual' | 'sick'
-  startDate: string
-  endDate: string
-  reason?: string | null
-}
+type AssistantAction =
+  | { type: 'request', kind: 'VACATION', subtype: 'annual' | 'sick', startDate: string, endDate: string, reason?: string | null }
+  | { type: 'request', kind: 'HOURLY_LEAVE', subtype: 'personal' | 'work', date: string, fromTime: string, toTime: string, reason?: string | null }
+  | { type: 'request', kind: 'ADVANCE', amount: number, installments: number, reason?: string | null }
+  | { type: 'deduction', userId: number, employeeName: string, amount: number, month: string, reason: string }
+  | { type: 'announcement', title: string, body: string, departmentId: number | null, departmentName?: string }
 type ChatMessage = { role: 'user' | 'assistant', content: string }
 type Recognition = {
   lang: string
@@ -28,7 +27,7 @@ const apiError = useApiError()
 useHead({ title: () => t('assistant.title') })
 
 const messages = ref<ChatMessage[]>([])
-const draft = ref<VacationDraft | null>(null)
+const draft = ref<AssistantAction | null>(null)
 const transcript = ref('')
 const interim = ref('')
 const textInput = ref('')
@@ -37,7 +36,7 @@ const active = ref(false)
 const error = ref('')
 const voiceProgress = ref(0)
 const voiceLoading = ref(false)
-const sentRequest = ref<RequestItem | null>(null)
+const sentResult = ref<{ message: string, href: string } | null>(null)
 const chatLog = ref<HTMLElement | null>(null)
 let recognition: Recognition | null = null
 let finalTranscript = ''
@@ -237,12 +236,12 @@ async function sendMessage(text: string): Promise<boolean> {
   busy.value = true
   error.value = ''
   try {
-    const response = await $fetch<{ reply: string, request?: VacationDraft }>('/api/assistant/chat', {
+    const response = await $fetch<{ reply: string, action?: AssistantAction }>('/api/assistant/chat', {
       method: 'POST',
       body: { messages: messages.value.slice(-12), locale: locale.value === 'ar' ? 'ar' : 'en' },
     })
     messages.value.push({ role: 'assistant', content: response.reply })
-    draft.value = response.request ?? null
+    draft.value = response.action ?? null
     if (draft.value) {
       active.value = false
       stopListening()
@@ -299,11 +298,39 @@ async function confirmRequest() {
   busy.value = true
   error.value = ''
   try {
-    const created = await $fetch<RequestItem>('/api/requests', { method: 'POST', body: draft.value })
-    sentRequest.value = created
+    const action = draft.value
+    let successMessage = ''
+    let href = ''
+    if (action.type === 'request') {
+      const { type: _type, ...requestBody } = action
+      const created = await $fetch<RequestItem>('/api/requests', { method: 'POST', body: requestBody })
+      successMessage = t('assistant.requestSent')
+      href = `/request/${created.id}`
+    }
+    else if (action.type === 'deduction') {
+      const created = await $fetch<{ status: 'PENDING_HR' | 'APPLIED' }>('/api/deductions', {
+        method: 'POST',
+        body: { userId: action.userId, amount: action.amount, month: action.month, reason: action.reason },
+      })
+      successMessage = created.status === 'PENDING_HR'
+        ? t('assistant.deductionPending', { name: action.employeeName })
+        : t('assistant.deductionSent', { name: action.employeeName })
+      href = '/deductions?scope=team'
+    }
+    else {
+      const form = new FormData()
+      form.append('title', action.title)
+      form.append('body', action.body)
+      if (action.departmentId !== null) form.append('departmentId', String(action.departmentId))
+      const result = await $fetch<{ id: number, recipients: number }>('/api/announcements', { method: 'POST', body: form })
+      successMessage = t('assistant.announcementSent', { count: result.recipients })
+      href = `/announcements#a${result.id}`
+    }
+
+    sentResult.value = { message: successMessage, href }
     draft.value = null
-    messages.value.push({ role: 'assistant', content: t('assistant.sent') })
-    speak(t('assistant.sent'))
+    messages.value.push({ role: 'assistant', content: successMessage })
+    speak(successMessage)
     await refreshNuxtData('me')
   }
   catch (e) {
@@ -420,21 +447,49 @@ onBeforeUnmount(() => {
         </div>
       </form>
 
-      <div v-if="draft" class="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <div v-if="draft" class="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
         <p class="font-semibold text-amber-950">{{ t('assistant.confirmTitle') }}</p>
-        <dl class="grid grid-cols-2 gap-2 text-sm text-slate-700">
-          <dt>{{ t('requests.typeOf.VACATION') }}</dt><dd>{{ t(`subtypes.${draft.subtype}`) }}</dd>
-          <dt>{{ t('common.from') }}</dt><dd dir="ltr">{{ draft.startDate }}</dd>
-          <dt>{{ t('common.to') }}</dt><dd dir="ltr">{{ draft.endDate }}</dd>
-          <template v-if="draft.reason"><dt>{{ t('requests.reason') }}</dt><dd>{{ draft.reason }}</dd></template>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm text-slate-700">
+          <template v-if="draft.type === 'request' && draft.kind === 'VACATION'">
+            <dt>{{ t('requests.typeOf.VACATION') }}</dt><dd>{{ t(`subtypes.${draft.subtype}`) }}</dd>
+            <dt>{{ t('common.from') }}</dt><dd dir="ltr">{{ draft.startDate }}</dd>
+            <dt>{{ t('common.to') }}</dt><dd dir="ltr">{{ draft.endDate }}</dd>
+            <template v-if="draft.reason"><dt>{{ t('requests.reason') }}</dt><dd>{{ draft.reason }}</dd></template>
+          </template>
+          <template v-else-if="draft.type === 'request' && draft.kind === 'HOURLY_LEAVE'">
+            <dt>{{ t('requests.typeOf.HOURLY_LEAVE') }}</dt><dd>{{ t(`subtypes.${draft.subtype}`) }}</dd>
+            <dt>{{ t('requests.date') }}</dt><dd dir="ltr">{{ draft.date }}</dd>
+            <dt>{{ t('requests.fromTime') }}</dt><dd dir="ltr">{{ draft.fromTime }}</dd>
+            <dt>{{ t('requests.toTime') }}</dt><dd dir="ltr">{{ draft.toTime }}</dd>
+            <template v-if="draft.reason"><dt>{{ t('requests.reason') }}</dt><dd>{{ draft.reason }}</dd></template>
+          </template>
+          <template v-else-if="draft.type === 'request' && draft.kind === 'ADVANCE'">
+            <dt>{{ t('requests.typeOf.ADVANCE') }}</dt><dd>{{ t('requests.amount') }}: {{ draft.amount }}</dd>
+            <dt>{{ t('requests.installments') }}</dt><dd>{{ draft.installments }}</dd>
+            <template v-if="draft.reason"><dt>{{ t('requests.reason') }}</dt><dd>{{ draft.reason }}</dd></template>
+          </template>
+          <template v-else-if="draft.type === 'deduction'">
+            <dt>{{ t('deductions.employee') }}</dt><dd>{{ draft.employeeName }}</dd>
+            <dt>{{ t('requests.amount') }}</dt><dd>{{ draft.amount }}</dd>
+            <dt>{{ t('deductions.month') }}</dt><dd dir="ltr">{{ draft.month }}</dd>
+            <dt>{{ t('requests.reason') }}</dt><dd>{{ draft.reason }}</dd>
+          </template>
+          <template v-else>
+            <dt>{{ t('announcements.subject') }}</dt><dd>{{ draft.title }}</dd>
+            <dt>{{ t('announcements.body') }}</dt><dd class="max-h-24 overflow-y-auto whitespace-pre-wrap">{{ draft.body }}</dd>
+            <dt>{{ t('announcements.audience') }}</dt><dd>{{ draft.departmentName || t('announcements.everyone') }}</dd>
+          </template>
         </dl>
         <div class="flex flex-wrap gap-2">
-          <button type="button" class="btn-primary" :disabled="busy" @click="confirmRequest">{{ busy ? t('common.loading') : t('assistant.confirm') }}</button>
+          <button type="button" class="btn-primary" :disabled="busy" @click="confirmRequest">
+            <LoadingLabel v-if="busy" :label="t('common.loading')" />
+            <span v-else>{{ t('assistant.confirmAction') }}</span>
+          </button>
           <button type="button" class="btn-secondary" :disabled="busy" @click="cancelDraft">{{ t('common.cancel') }}</button>
         </div>
       </div>
 
-      <NuxtLink v-if="sentRequest" :to="`/request/${sentRequest.id}`" class="btn-primary block text-center">{{ t('assistant.openRequest') }}</NuxtLink>
+      <NuxtLink v-if="sentResult" :to="sentResult.href" class="btn-primary block text-center">{{ sentResult.message }}</NuxtLink>
       <p class="text-center text-xs text-slate-400">{{ t('assistant.fastVoiceNote') }}</p>
     </section>
   </div>

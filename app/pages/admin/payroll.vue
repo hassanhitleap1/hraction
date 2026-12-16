@@ -26,7 +26,7 @@ const month = ref(thisMonth())
 const departmentId = ref('')
 const query = computed(() => ({ month: month.value, ...(departmentId.value ? { departmentId: departmentId.value } : {}) }))
 
-const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups')
+const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups', { key: 'lookups' })
 const { data, refresh, pending } = await useFetch<Payroll>('/api/payroll', { query })
 const { data: history, refresh: refreshHistory, pending: historyPending } = await useFetch<PaymentHistory>('/api/payroll/payments', {
   query: computed(() => (perms.canViewAll.value && departmentId.value ? { departmentId: departmentId.value } : {})),
@@ -121,7 +121,10 @@ async function pay(row: Row) {
                 <div class="mt-1 text-xs text-slate-500">{{ formatDateTime(r.paidAt) }} · <span class="ltr-nums">{{ formatMoney(r.paymentAmount ?? 0, locale) }}</span></div>
               </template>
               <template v-else-if="perms.canManage.value">
-                <button type="button" class="btn-secondary px-3 py-1.5" :disabled="paying === r.user.id" @click="pay(r)">{{ paying === r.user.id ? t('common.loading') : t('payroll.markPaid') }}</button>
+                <button type="button" class="btn-secondary px-3 py-1.5" :disabled="paying === r.user.id" @click="pay(r)">
+                  <LoadingLabel v-if="paying === r.user.id" :label="t('common.loading')" />
+                  <span v-else>{{ t('payroll.markPaid') }}</span>
+                </button>
               </template>
               <span v-else class="chip bg-amber-50 text-amber-800">{{ t('payroll.unpaid') }}</span>
             </td>

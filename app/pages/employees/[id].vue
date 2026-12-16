@@ -21,7 +21,7 @@ interface EmployeeDetails {
   salary: { month: string, baseSalary: number, advances: number, deductions: number, recurring: number, net: number }
 }
 
-const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups')
+const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups', { key: 'lookups' })
 const { data: details, refresh, error: loadError } = await useFetch<EmployeeDetails>(`/api/employees/${route.params.id}`, {
   immediate: !isNew,
 })
@@ -281,7 +281,8 @@ async function resetPassword() {
       <EmployeeDocuments v-if="perms.canManage.value" :user-id="details.user.id" can-edit />
 
       <button v-if="canLoginAs" type="button" class="btn-primary w-full" :disabled="loggingInAs" @click="loginAs">
-        <AppIcon name="user" :size="18" />{{ loggingInAs ? t('common.loading') : t('impersonate.button') }}
+        <LoadingLabel v-if="loggingInAs" :label="t('common.loading')" />
+        <template v-else><AppIcon name="user" :size="18" />{{ t('impersonate.button') }}</template>
       </button>
 
       <button v-if="perms.canManage.value" type="button" class="btn-secondary w-full" @click="resetPassword">
@@ -415,7 +416,10 @@ async function resetPassword() {
         {{ t('employees.active') }}
       </label>
       <div class="flex gap-3 sm:col-span-2">
-        <button type="submit" class="btn-primary flex-1" :disabled="saving">{{ saving ? t('common.loading') : t('common.save') }}</button>
+        <button type="submit" class="btn-primary flex-1" :disabled="saving">
+          <LoadingLabel v-if="saving" :label="t('common.loading')" />
+          <template v-else>{{ t('common.save') }}</template>
+        </button>
         <button v-if="!isNew" type="button" class="btn-secondary" @click="editing = false; fillForm()">{{ t('common.cancel') }}</button>
       </div>
     </form>

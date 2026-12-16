@@ -126,7 +126,7 @@ const logout = useLogout()
         </span>
       </button>
       <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="uploadPhoto">
-      <p v-if="uploading" class="mt-2 text-xs text-slate-500">{{ t('common.loading') }}</p>
+      <p v-if="uploading" class="mt-2 text-xs text-slate-500"><LoadingLabel :label="t('common.loading')" /></p>
       <AlertBox v-if="photoError" class="mt-3 w-full">{{ photoError }}</AlertBox>
       <h2 class="mt-3 text-xl font-bold text-slate-900">{{ me.user.name }}</h2>
       <p class="text-sm text-slate-500">{{ t(`roles.${me.user.role}`) }}</p>

@@ -78,7 +78,8 @@ async function submit() {
     </div>
 
     <button type="submit" class="btn-primary w-full" :disabled="loading">
-      {{ loading ? t('common.loading') : t('login.submit') }}
+      <LoadingLabel v-if="loading" :label="t('common.loading')" />
+      <span v-else>{{ t('login.submit') }}</span>
     </button>
 
     <template v-if="!native">

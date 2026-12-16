@@ -10,7 +10,7 @@ const apiError = useApiError()
 
 useHead({ title: () => t('setup.title') })
 
-const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups')
+const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups', { key: 'lookups' })
 
 const form = reactive({
   newPassword: '',
@@ -96,7 +96,8 @@ async function submit() {
     </div>
 
     <button type="submit" class="btn-primary w-full" :disabled="loading">
-      {{ loading ? t('common.loading') : t('setup.submit') }}
+      <LoadingLabel v-if="loading" :label="t('common.loading')" />
+      <span v-else>{{ t('setup.submit') }}</span>
     </button>
   </form>
 </template>

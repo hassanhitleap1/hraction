@@ -18,7 +18,7 @@ const query = computed(() => ({
   active: filters.active,
 }))
 
-const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups')
+const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups', { key: 'lookups' })
 const { data: employees, pending } = await useFetch<EmployeeItem[]>('/api/employees', { query })
 
 const branches = computed(() => lookups.value?.departments.find(d => String(d.id) === filters.departmentId)?.branches ?? [])

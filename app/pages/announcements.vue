@@ -23,7 +23,7 @@ async function markRead() {
 }
 onMounted(markRead)
 watch(items, markRead)
-const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups', { immediate: perms.canManage.value })
+const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups', { key: 'lookups', immediate: perms.canManage.value })
 
 const showForm = ref(false)
 const form = reactive({ title: '', body: '', departmentId: null as number | null })
@@ -144,7 +144,8 @@ const highlighted = computed(() => Number(route.hash.replace('#a', '')) || null)
       </div>
       <div class="flex gap-3">
         <button type="submit" class="btn-primary flex-1" :disabled="saving">
-          <AppIcon name="megaphone" :size="18" />{{ saving ? t('common.loading') : t('announcements.publish') }}
+          <LoadingLabel v-if="saving" :label="t('common.loading')" />
+          <template v-else><AppIcon name="megaphone" :size="18" />{{ t('announcements.publish') }}</template>
         </button>
         <button type="button" class="btn-secondary" @click="showForm = false">{{ t('common.cancel') }}</button>
       </div>
