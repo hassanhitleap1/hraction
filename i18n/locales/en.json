@@ -152,7 +152,8 @@
     "openRequest": "Open submitted request",
     "localVoiceNote": "Arabic speech is generated locally on your device with Piper after the model is downloaded once. Only text is sent to the AI service.",
     "voiceLoading": "Preparing the local Arabic voice... {progress}%",
-    "localVoiceFailed": "The local Jordanian voice could not start. Using a device voice if available."
+    "localVoiceFailed": "The local Jordanian voice could not start. Using a device voice if available.",
+    "updateApp": "Update the app to the latest version to use the voice assistant on your phone."
   },
   "salary": {
     "base": "Base salary",

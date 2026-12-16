@@ -76,9 +76,14 @@ function reportJordanianVoiceFailure(reason?: unknown) {
   resumeAfterSpeech()
 }
 
-const supported = computed(() => import.meta.client && Boolean(
-  (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition,
-))
+// web: the browser's SpeechRecognition. native: the Android app's HrSpeech plugin (the WebView's
+// own recognizer always fails). oldApp: an app installed before HrSpeech existed.
+const speechMode = ref<'web' | 'native' | 'oldApp' | 'none'>('none')
+const supported = computed(() => speechMode.value === 'web' || speechMode.value === 'native')
+onMounted(async () => {
+  if (await isNativeApp()) speechMode.value = await hasNativeSpeech() ? 'native' : 'oldApp'
+  else if ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) speechMode.value = 'web'
+})
 const displayMessages = computed(() => messages.value.map((m, i) => ({ ...m, key: i })))
 
 function explainError(error: unknown): string {
@@ -158,9 +163,11 @@ function stopListening() {
 
 function startListening() {
   if (!active.value || busy.value || draft.value || disposed) return
-  const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+  const SpeechRecognition = speechMode.value === 'native'
+    ? NativeRecognition
+    : speechMode.value === 'web' ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null
   if (!SpeechRecognition) {
-    error.value = t('assistant.unsupported')
+    error.value = unsupportedMessage()
     active.value = false
     return
   }
@@ -246,9 +253,13 @@ async function submitText() {
   if (await sendMessage(text)) textInput.value = ''
 }
 
+function unsupportedMessage() {
+  return speechMode.value === 'oldApp' ? t('assistant.updateApp') : t('assistant.unsupported')
+}
+
 function startConversation() {
   if (!supported.value) {
-    error.value = t('assistant.unsupported')
+    error.value = unsupportedMessage()
     return
   }
   error.value = ''
