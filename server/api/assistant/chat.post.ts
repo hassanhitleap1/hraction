@@ -217,6 +217,38 @@ async function executeAssistantTool(name: string, rawArgs: string, actor: Awaite
 export default defineEventHandler(async (event) => {
   const actor = await requireUser(event)
   const body = await parseBody(event, schema)
+
+  // Common factual voice commands should not pay for a model round trip.
+  // These high-confidence patterns go directly to the same permission-checked
+  // read tools used by the AI assistant.
+  const question = body.messages.at(-1)?.content ?? ''
+  const asksLeaveBalance = /رصيد|رصيدي|المتبقي من الإجاز|كم.*إجاز|how many.*(leave|vacation)|remaining.*(leave|vacation)|leave balance|vacation balance/i.test(question)
+  if (asksLeaveBalance) {
+    const result = await executeAssistantTool('get_leave_balance', '{}', actor) as {
+      employee?: { name: string }, year?: number,
+      annual?: { remaining: number }, sick?: { remaining: number }, hourly?: { remaining: number }, error?: string,
+    }
+    if (result.error || !result.annual || !result.sick || !result.hourly) fail(500, 'assistant_fast_command_failed')
+    const n = (value: number) => new Intl.NumberFormat(body.locale === 'ar' ? 'ar-JO' : 'en-US', { maximumFractionDigits: 2 }).format(value)
+    const reply = body.locale === 'ar'
+      ? `رصيدك المتبقي لعام ${result.year}: ${n(result.annual.remaining)} يوم سنوي، ${n(result.sick.remaining)} يوم مرضي، و${n(result.hourly.remaining)} ساعة مغادرة.`
+      : `Your remaining balance for ${result.year}: ${n(result.annual.remaining)} annual days, ${n(result.sick.remaining)} sick days, and ${n(result.hourly.remaining)} departure hours.`
+    return { reply }
+  }
+
+  const asksSalary = /راتبي|صافي راتبي|كم.*راتب|\bmy salary\b|\bnet salary\b|\bsalary this month\b|\bpaycheck\b/i.test(question)
+  if (asksSalary) {
+    const result = await executeAssistantTool('get_salary', '{}', actor) as {
+      month?: string, net?: number, baseSalary?: number, advances?: number, deductions?: number, recurring?: number, error?: string,
+    }
+    if (result.error || typeof result.net !== 'number' || !result.month) fail(500, 'assistant_fast_command_failed')
+    const n = (value: number) => new Intl.NumberFormat(body.locale === 'ar' ? 'ar-JO' : 'en-US', { maximumFractionDigits: 2 }).format(value)
+    const reply = body.locale === 'ar'
+      ? `صافي راتبك لشهر ${result.month}: ${n(result.net)}. هذا المبلغ بعد خصم السلف والخصومات والاقتطاعات الشهرية.`
+      : `Your net salary for ${result.month} is ${n(result.net)}, after advances and monthly and one-time deductions.`
+    return { reply }
+  }
+
   const config = useRuntimeConfig(event)
   const openRouterKey = config.openRouterApiKey || process.env.OPENROUTER_API_KEY
   const openAiKey = config.openAiApiKey || process.env.OPENAI_API_KEY

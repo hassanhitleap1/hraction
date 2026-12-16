@@ -8,7 +8,17 @@ const { t, locale, setLocale } = useI18n()
 const { loggedIn } = useUserSession()
 const toggleLocale = () => setLocale(locale.value === 'ar' ? 'en' : 'ar')
 
-useHead({ title: () => t('welcome.title') })
+const homeDescription = 'بوابة Action Group للموظفين لإدارة طلبات الإجازات والمغادرات والسلف والرواتب.'
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': 'https://hr.actionmobileb2b.io/#organization', name: 'Action Group', url: 'https://hr.actionmobileb2b.io/', description: homeDescription, contactPoint: { '@type': 'ContactPoint', contactType: 'Human Resources', url: 'https://hr.actionmobileb2b.io/contact' } },
+    { '@type': 'WebSite', '@id': 'https://hr.actionmobileb2b.io/#website', name: 'Action Group Employee Portal', url: 'https://hr.actionmobileb2b.io/', inLanguage: ['ar-JO', 'en-US'], publisher: { '@id': 'https://hr.actionmobileb2b.io/#organization' } },
+    { '@type': 'WebPage', '@id': 'https://hr.actionmobileb2b.io/#webpage', name: 'Action Group Employee Portal', url: 'https://hr.actionmobileb2b.io/', description: homeDescription, isPartOf: { '@id': 'https://hr.actionmobileb2b.io/#website' }, about: { '@id': 'https://hr.actionmobileb2b.io/#organization' } },
+  ],
+}
+
+useHead({ title: () => t('welcome.title'), meta: [{ name: 'description', content: homeDescription }], link: [{ rel: 'canonical', href: 'https://hr.actionmobileb2b.io/' }], script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(homeJsonLd) }] })
 
 const companies = [
   { name: 'express', label: 'Action Express', color: '#cf1f2f' },
@@ -165,6 +175,12 @@ const year = new Date().getFullYear()
     </main>
 
     <footer class="relative z-10 border-t border-white/10 py-6 text-center text-xs text-slate-500">
+      <nav aria-label="Company information" class="mb-3 flex justify-center gap-4 text-sm text-slate-300">
+        <NuxtLink to="/about" class="hover:text-white">About</NuxtLink>
+        <NuxtLink to="/contact" class="hover:text-white">Contact</NuxtLink>
+        <NuxtLink to="/terms" class="hover:text-white">Terms</NuxtLink>
+        <NuxtLink to="/privacy" class="hover:text-white">Privacy</NuxtLink>
+      </nav>
       © <span class="ltr-nums">{{ year }}</span> Action Group · {{ t('welcome.rights') }}
     </footer>
   </div>

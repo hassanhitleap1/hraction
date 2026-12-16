@@ -130,6 +130,7 @@
     "salaryThisMonth": "This month's salary"
   },
   "assistant": {
+    "fastVoiceNote": "To keep voice commands fast, answers appear as text and listening resumes right away. Typed chats can be read aloud.",
     "title": "Voice assistant",
     "intro": "Speak to the assistant in Arabic or type a message. Piper generates Arabic replies locally on your device; the voice model may need to download the first time.",
     "writeMessage": "Or type a message",

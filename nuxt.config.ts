@@ -18,6 +18,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#0f4c5c' },
+        { name: 'description', content: 'بوابة Action Group للموظفين لإدارة طلبات الإجازات والمغادرات والسلف والرواتب.' },
       ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

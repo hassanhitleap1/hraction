@@ -3,9 +3,14 @@ const { t, locale, setLocale } = useI18n()
 const { user, session, fetch: refreshSession } = useUserSession()
 const perms = usePermissions()
 const route = useRoute()
+const assistantOpen = useState('voiceAssistantOpen', () => false)
+const isAssistantPage = computed(() => route.path === '/assistant')
 
 const menuOpen = useState('menuOpen', () => false) // the app's back button closes it too
-watch(() => route.fullPath, () => (menuOpen.value = false))
+watch(() => route.fullPath, () => {
+  menuOpen.value = false
+  assistantOpen.value = false
+})
 
 // Unread notifications badge — fetched and kept fresh by <LiveNotifications>
 const { data: unread } = useNuxtData<{ unread: number }>('unread')
@@ -156,5 +161,54 @@ const logout = useLogout()
     <main class="mx-auto max-w-5xl px-4 py-5" :class="{ 'pb-24': impersonator }">
       <slot />
     </main>
+
+    <button
+      v-if="!isAssistantPage && !menuOpen"
+      type="button"
+      class="fixed end-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-[0_8px_28px_rgba(12,62,75,.35)] ring-1 ring-white/40 transition hover:scale-105 hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200 active:scale-95"
+      :class="impersonator ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'"
+      :aria-label="t('assistant.title')"
+      :aria-expanded="assistantOpen"
+      @click="assistantOpen = true"
+    >
+      <AppIcon name="mic" :size="24" />
+      <span class="absolute -inset-1 -z-10 rounded-full bg-brand-500/20 blur-md" />
+    </button>
+
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="translate-y-4 opacity-0 md:translate-y-2"
+        leave-active-class="transition duration-150 ease-in"
+        leave-to-class="translate-y-3 opacity-0"
+      >
+        <div v-if="assistantOpen && !isAssistantPage" class="fixed inset-0 z-[60]">
+          <button type="button" class="absolute inset-0 h-full w-full bg-slate-950/45 backdrop-blur-[2px]" :aria-label="t('common.close')" @click="assistantOpen = false" />
+          <section
+            class="absolute inset-x-0 bottom-0 flex h-[min(52rem,94dvh)] max-h-[94dvh] flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-2xl pb-[env(safe-area-inset-bottom)] md:inset-auto md:bottom-6 md:end-6 md:h-[min(48rem,calc(100dvh-3rem))] md:max-h-[calc(100dvh-3rem)] md:w-[min(30rem,calc(100vw-3rem))] md:rounded-[1.75rem] md:pb-0"
+            role="dialog"
+            aria-modal="true"
+            :aria-label="t('assistant.title')"
+          >
+            <header class="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
+              <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-700"><AppIcon name="mic" :size="18" /></span>
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900">{{ t('assistant.title') }}</h2>
+                  <p class="text-xs text-slate-500">{{ t('assistant.fastVoiceNote') }}</p>
+                </div>
+              </div>
+              <button type="button" class="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900" :aria-label="t('common.close')" @click="assistantOpen = false">
+                <AppIcon name="close" :size="20" />
+              </button>
+            </header>
+            <Suspense>
+              <LazyVoiceAssistantPanel compact />
+              <template #fallback><LoadingState :label="t('common.loading')" /></template>
+            </Suspense>
+          </section>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>

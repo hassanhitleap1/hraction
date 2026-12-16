@@ -104,7 +104,7 @@ function clearFilters() {
       </div>
     </div>
 
-    <div v-if="pending && !items" class="py-10 text-center text-slate-400">{{ t('common.loading') }}</div>
+    <LoadingState v-if="pending && !items" :label="t('common.loading')" />
     <EmptyState v-else-if="!items?.length" :icon="kind === 'HOURLY_LEAVE' ? 'leave' : kind === 'VACATION' ? 'vacation' : 'advance'" :text="t('requests.empty')" />
     <div v-else class="space-y-3">
       <RequestCard v-for="item in items" :key="item.id" :request="item" :show-user="filters.scope === 'team'" />

@@ -87,7 +87,7 @@ async function pay(row: Row) {
       </div>
     </div>
 
-    <div v-if="pending && !data" class="py-10 text-center text-slate-400">{{ t('common.loading') }}</div>
+    <LoadingState v-if="pending && !data" :label="t('common.loading')" />
     <EmptyState v-else-if="!data?.rows.length" icon="money" :text="t('employees.empty')" />
     <div v-else class="card overflow-x-auto">
       <table class="w-full min-w-[720px] text-sm">
@@ -138,7 +138,7 @@ async function pay(row: Row) {
         </div>
         <p v-if="history" class="font-bold text-brand-700">{{ t('payroll.totalPaid') }}: {{ formatMoney(history.total, locale) }}</p>
       </div>
-      <div v-if="historyPending && !history" class="py-8 text-center text-slate-400">{{ t('common.loading') }}</div>
+      <LoadingState v-if="historyPending && !history" :label="t('common.loading')" />
       <EmptyState v-else-if="!history?.rows.length" icon="money" :text="t('payroll.noPayments')" />
       <div v-else class="card overflow-x-auto">
         <table class="w-full min-w-[720px] text-sm">

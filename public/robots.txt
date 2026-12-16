@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /employees/
+Disallow: /requests/
+Disallow: /request/
+Disallow: /profile
+Disallow: /documents
+Disallow: /attendance
+Disallow: /approvals
+Disallow: /deductions
+Disallow: /notifications
+Disallow: /assistant
+Content-Signal: search=yes, ai-train=no
+Sitemap: https://hr.actionmobileb2b.io/sitemap.xml

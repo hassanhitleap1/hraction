@@ -13,6 +13,7 @@ useHead({
 </script>
 
 <template>
+  <NuxtLoadingIndicator color="#0f4c5c" error-color="#dc2626" :height="3" :duration="250" :throttle="120" />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>

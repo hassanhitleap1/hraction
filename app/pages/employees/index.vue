@@ -65,7 +65,7 @@ function refDebounced<T>(source: Ref<T>, ms: number) {
       </select>
     </div>
 
-    <div v-if="pending && !employees" class="py-10 text-center text-slate-400">{{ t('common.loading') }}</div>
+    <LoadingState v-if="pending && !employees" :label="t('common.loading')" />
     <EmptyState v-else-if="!employees?.length" icon="users" :text="t('employees.empty')" />
     <div v-else class="card divide-y divide-slate-100">
       <NuxtLink

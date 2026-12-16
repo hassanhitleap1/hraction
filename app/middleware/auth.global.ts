@@ -5,11 +5,15 @@
 export default defineNuxtRouteMiddleware((to) => {
   const { loggedIn, user } = useUserSession()
 
+  // Let Nuxt's error page handle unknown routes so anonymous visitors get HTTP 404,
+  // instead of being redirected to the public landing page with a misleading 200.
+  if (to.matched.length === 0) return
+
   // The app starts at the sign-in screen and has no self-registration
   if ((to.path === '/welcome' || to.path === '/register') && useNativeApp()) return navigateTo('/login')
 
   // The landing page and the privacy policy are open to everyone (logged in or not)
-  if (to.path === '/welcome' || to.path === '/privacy') return
+  if (['/welcome', '/privacy', '/about', '/contact', '/terms'].includes(to.path)) return
 
   if (to.path === '/login' || to.path === '/register') {
     if (loggedIn.value) return navigateTo(user.value?.mustChangePassword ? '/setup' : '/')

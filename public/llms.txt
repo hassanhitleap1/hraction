@@ -1,0 +1,12 @@
+# Action Group Employee Portal
+
+> Official employee portal for Action Group. Employees can manage leave, vacation, salary advance, attendance, payroll details, and announcements.
+
+## Public pages
+- [Home](https://hr.actionmobileb2b.io/)
+- [About Action Group](https://hr.actionmobileb2b.io/about)
+- [Contact](https://hr.actionmobileb2b.io/contact)
+- [Privacy policy](https://hr.actionmobileb2b.io/privacy)
+- [Terms of use](https://hr.actionmobileb2b.io/terms)
+- [Employee login](https://hr.actionmobileb2b.io/login)
+- [Registration](https://hr.actionmobileb2b.io/register)

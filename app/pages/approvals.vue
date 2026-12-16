@@ -50,7 +50,7 @@ async function decide(type: 'request' | 'deduction', id: number, decision: 'appr
       </button>
     </div>
 
-    <div v-if="pending && !data" class="py-10 text-center text-slate-400">{{ t('common.loading') }}</div>
+    <LoadingState v-if="pending && !data" :label="t('common.loading')" />
     <EmptyState v-else-if="!requests.length && !data?.deductions.length" icon="check" :text="t('approvals.empty')" />
 
     <div class="space-y-3">

@@ -72,7 +72,7 @@ async function review(id: number, decision: 'approve' | 'reject') {
       <span class="ltr-nums font-bold text-rose-700">{{ formatMoney(total, locale) }}</span>
     </div>
 
-    <div v-if="pending && !items" class="py-10 text-center text-slate-400">{{ t('common.loading') }}</div>
+    <LoadingState v-if="pending && !items" :label="t('common.loading')" />
     <EmptyState v-else-if="!items?.length" icon="deduction" :text="t('deductions.empty')" />
     <div v-else class="space-y-3">
       <div v-for="d in items" :key="d.id" class="card p-4">

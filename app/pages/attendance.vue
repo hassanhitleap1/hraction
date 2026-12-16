@@ -168,7 +168,7 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
       <span class="ltr-nums font-bold text-brand-700">{{ duration(totalMinutes) }}</span>
     </div>
 
-    <div v-if="pending && !items" class="py-10 text-center text-slate-400">{{ t('common.loading') }}</div>
+    <LoadingState v-if="pending && !items" :label="t('common.loading')" />
     <EmptyState v-else-if="!shown.length" icon="clock" :text="t('attendance.empty')" />
     <div v-else class="space-y-4">
       <section v-for="[date, rows] in byDate" :key="date">

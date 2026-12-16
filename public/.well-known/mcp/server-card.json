@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "action-group-employee-portal",
+    "title": "Action Group Employee Portal",
+    "version": "1.0.0"
+  },
+  "description": "Read public information about Action Group and its employee portal.",
+  "transport": { "type": "streamable-http", "endpoint": "/api/mcp" },
+  "capabilities": { "resources": {} },
+  "resources": [
+    {
+      "name": "agent-guide",
+      "title": "Agent guide",
+      "uri": "https://hr.actionmobileb2b.io/llms.txt",
+      "description": "Public pages and a summary of the Action Group employee portal.",
+      "mimeType": "text/plain"
+    }
+  ],
+  "tools": [],
+  "prompts": []
+}
