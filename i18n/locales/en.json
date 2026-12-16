@@ -139,6 +139,7 @@
     "start": "Start speaking",
     "stop": "Stop listening",
     "listening": "Listening… speak now",
+    "preparing": "One moment, preparing your message…",
     "thinking": "Thinking…",
     "youSaid": "I heard",
     "you": "You",

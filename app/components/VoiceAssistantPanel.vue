@@ -33,6 +33,7 @@ const interim = ref('')
 const textInput = ref('')
 const busy = ref(false)
 const active = ref(false)
+const voicePending = ref(false)
 const error = ref('')
 const voiceProgress = ref(0)
 const voiceLoading = ref(false)
@@ -41,6 +42,7 @@ const chatLog = ref<HTMLElement | null>(null)
 let recognition: Recognition | null = null
 let finalTranscript = ''
 let disposed = false
+let voiceSubmitTimer: ReturnType<typeof setTimeout> | null = null
 let localAudio: HTMLAudioElement | null = null
 let localAudioUrl: string | null = null
 
@@ -162,6 +164,9 @@ async function speak(text: string) {
 }
 
 function stopListening() {
+  if (voiceSubmitTimer) clearTimeout(voiceSubmitTimer)
+  voiceSubmitTimer = null
+  voicePending.value = false
   try { recognition?.abort() }
   catch { /* recognition may have already stopped */ }
   recognition = null
@@ -182,9 +187,11 @@ function startListening() {
   const instance = new SpeechRecognition() as Recognition
   recognition = instance
   finalTranscript = ''
-  let sentFinal = false
+  let submitScheduled = false
   instance.lang = locale.value === 'ar' ? 'ar-JO' : 'en-US'
-  instance.continuous = false
+  // Keep recognition open across natural pauses so the speaker can finish a
+  // thought before the quiet-period timer submits it.
+  instance.continuous = true
   instance.interimResults = true
   instance.onresult = (event) => {
     let finalText = ''
@@ -196,13 +203,24 @@ function startListening() {
     }
     finalTranscript += finalText
     interim.value = partialText
-    // Submit as soon as recognition finalizes the utterance instead of waiting
-    // for the browser's extra end-of-speech timeout.
-    if (finalText && active.value && !sentFinal) {
-      sentFinal = true
-      try { instance.stop() }
-      catch { /* the recognizer may already be ending */ }
-      void sendMessage(finalTranscript.trim())
+    if (partialText) {
+      if (voiceSubmitTimer) clearTimeout(voiceSubmitTimer)
+      voiceSubmitTimer = null
+      voicePending.value = false
+      submitScheduled = false
+    }
+    if (finalText && active.value) {
+      submitScheduled = true
+      voicePending.value = true
+      voiceSubmitTimer = setTimeout(() => {
+        voiceSubmitTimer = null
+        voicePending.value = false
+        const completeText = finalTranscript.trim() || interim.value.trim()
+        if (completeText && active.value && !disposed) {
+          stopListening()
+          void sendMessage(completeText)
+        }
+      }, 1200)
     }
   }
   instance.onerror = (event) => {
@@ -214,10 +232,20 @@ function startListening() {
   instance.onend = () => {
     if (recognition !== instance) return
     recognition = null
+    const text = finalTranscript.trim() || interim.value.trim()
     interim.value = ''
-    const text = finalTranscript.trim()
-    if (text && active.value && !sentFinal) void sendMessage(text)
-    else if (active.value && !busy.value && !draft.value) startListening()
+    if (text && active.value) {
+      if (voiceSubmitTimer) clearTimeout(voiceSubmitTimer)
+      submitScheduled = true
+      voicePending.value = true
+      voiceSubmitTimer = setTimeout(() => {
+        voiceSubmitTimer = null
+        voicePending.value = false
+        const completeText = finalTranscript.trim() || text
+        if (completeText && active.value && !disposed) void sendMessage(completeText)
+      }, 1200)
+    }
+    else if (active.value && !busy.value && !draft.value && !submitScheduled) startListening()
   }
   try {
     instance.start()
@@ -362,7 +390,7 @@ onBeforeUnmount(() => {
         <p class="min-w-0 flex-1 text-sm leading-6 text-slate-600">{{ t('assistant.intro') }}</p>
         <div class="flex shrink-0 items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200" role="status" aria-live="polite">
           <span class="h-2 w-2 rounded-full" :class="busy ? 'animate-pulse bg-amber-500' : active ? 'animate-pulse bg-rose-500' : 'bg-slate-300'" />
-          {{ voiceLoading ? t('assistant.voiceLoading', { progress: voiceProgress }) : busy ? t('assistant.thinking') : active ? t('assistant.listening') : t('assistant.start') }}
+          {{ voiceLoading ? t('assistant.voiceLoading', { progress: voiceProgress }) : busy ? t('assistant.thinking') : voicePending ? t('assistant.preparing') : active ? t('assistant.listening') : t('assistant.start') }}
         </div>
       </div>
 

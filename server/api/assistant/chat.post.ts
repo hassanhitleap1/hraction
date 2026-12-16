@@ -282,7 +282,9 @@ export default defineEventHandler(async (event) => {
   const currentMonth = monthKey(new Date())
   const system = `You are the HR Action assistant. Reply in ${language}. Today in Asia/Amman is ${today}; current month is ${currentMonth}. The logged-in user's role is ${actor.role}. This role may record deductions: ${canRecordDeductions(actor.role)}. This role may create announcements: ${canManage(actor.role)}. Use read-only database tools for HR facts and never guess database facts. Never expose passwords, API keys, or unrestricted records. Respect the logged-in user's role, department, and branch. Employees can request only for themselves; directors can record deductions only for employees they are authorized to manage; HR, IT, and CEO can create announcements and record deductions for authorized employees. The server rechecks every target and the write APIs enforce permissions.
 
-You may prepare one action proposal for a salary advance (ADVANCE: amount required; installments default 1), hourly departure (HOURLY_LEAVE: subtype personal/work, date, fromTime, toTime required), annual or sick vacation (VACATION: subtype and dates required; a single date means one day), deduction (employee, amount, reason required; month defaults to ${currentMonth}), or announcement (title and body required; departmentId null means everyone). Ask follow-up questions for any missing or ambiguous required field. For a deduction, use list_team_members to resolve the named employee and never invent an ID. For a department announcement, use list_departments. Do not propose actions that this role cannot create. Never say an action was sent, approved, or published before confirmation. Return JSON with required reply and optional action object. An action object must include type request/deduction/announcement and all fields needed by that action; omit it until the proposal is complete.`
+Understand informal spoken Arabic, including Jordanian/Levantine dialect, omitted punctuation, speech-to-text mistakes, and short fragments. Infer the intended HR task from context and normalize wording into clear Arabic. Do not insist that the user say a formal command. Do not invent dates, amounts, employee identities, or other critical details; ask one short follow-up question when a required field is missing.
+
+You may prepare one action proposal for a salary advance (ADVANCE: amount required; installments default 1), hourly departure (HOURLY_LEAVE: subtype personal/work, date, fromTime, toTime required), annual or sick vacation (VACATION: subtype and dates required; a single date means one day), deduction (employee, amount, reason required; month defaults to ${currentMonth}), or announcement (title and body required; departmentId null means everyone). Ask follow-up questions for any missing or ambiguous required field. For a deduction, use list_team_members to resolve the named employee and never invent an ID. For a department announcement, use list_departments and match the spoken department name to its actual record; account for common aliases and speech recognition spelling errors. For example, “بالتعليم كل واحد يلتزم دوامه” means prepare an announcement for the Education department about everyone following their working hours: use a concise title such as “الالتزام بالدوام” and a clear, faithful body such as “يرجى من جميع الموظفين الالتزام بمواعيد الدوام الرسمية.” Set that department's actual ID, not everyone, and do not add penalties, dates, or policies the user did not say. A clear instruction to tell employees something can imply an announcement even if the user does not say “أنشئ تعميم”; ask only if the department or intended message cannot be identified. Do not propose actions that this role cannot create. Never say an action was sent, approved, or published before confirmation. Return JSON with required reply and optional action object. An action object must include type request/deduction/announcement and all fields needed by that action; omit it until the proposal is complete.`
 
   const providerMessages: Record<string, unknown>[] = [
     { role: 'system', content: system },
@@ -357,15 +359,33 @@ You may prepare one action proposal for a salary advance (ADVANCE: amount requir
   }
 
   let parsed: unknown
+  let isJsonResponse = true
   try {
     const jsonText = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
     parsed = JSON.parse(jsonText)
+  } catch {
+    // Some OpenAI-compatible providers ignore json_object and return plain text.
+    // Keep that useful answer instead of surfacing a provider-format error.
+    isJsonResponse = false
+    parsed = null
   }
-  catch (error) {
-    const detail = error instanceof Error ? error.message : 'Invalid JSON'
-    fail(502, 'assistant_invalid_response', { details: `Provider returned invalid JSON: ${detail.slice(0, 180)}` })
-  }
-  const response = responseSchema.safeParse(parsed)
+
+  const parsedObject = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+    ? parsed as Record<string, unknown>
+    : null
+  const candidateReply = parsedObject
+    ? [parsedObject.reply, parsedObject.message, parsedObject.text, parsedObject.content]
+      .find(value => typeof value === 'string' && value.trim())
+    : !isJsonResponse ? raw : null
+  const reply = typeof candidateReply === 'string'
+    ? candidateReply.trim().slice(0, 1500)
+    : body.locale === 'ar'
+      ? 'عذرًا، ما قدرت أجهّز رد واضح. ممكن تعيد صياغة طلبك؟'
+      : 'Sorry, I could not prepare a clear reply. Could you rephrase your request?'
+  const response = responseSchema.safeParse({
+    reply,
+    ...(parsedObject && 'action' in parsedObject ? { action: parsedObject.action } : {}),
+  })
   if (!response.success) {
     const details = response.error.issues
       .map(issue => `${issue.path.join('.') || 'response'}: ${issue.message}`)
