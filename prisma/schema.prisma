@@ -122,10 +122,36 @@ model User {
   leaveLedgerCreated  LeaveLedger[]        @relation("LeaveLedgerCreator")
   attendance          AttendanceRecord[]
   attendanceLocations AttendanceLocation[] // the areas he may check in / out from
+  assignedTasks       Task[] @relation("TaskAssignee")
+  managedTasks        Task[] @relation("TaskManager")
 
   @@index([departmentId])
   @@index([branchId])
   @@index([role])
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String     @db.VarChar(180)
+  description String?    @db.Text
+  status      TaskStatus @default(TODO)
+  dueDate     DateTime?  @db.Date
+  estimatedHours Decimal? @db.Decimal(6, 2)
+  assigneeId  Int
+  assignee    User       @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  managerId   Int
+  manager     User       @relation("TaskManager", fields: [managerId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([assigneeId, status])
+  @@index([managerId])
 }
 
 // One table for the three request types that share the approval workflow:

@@ -18,6 +18,7 @@ const ICONS: Record<string, { icon: string, color: string }> = {
   registration_pending: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
   announcement: { icon: 'megaphone', color: 'bg-violet-50 text-violet-600' },
   document_added: { icon: 'paperclip', color: 'bg-brand-50 text-brand-600' },
+  task_assigned: { icon: 'check', color: 'bg-sky-50 text-sky-600' },
 }
 
 export function useNotificationDisplay() {

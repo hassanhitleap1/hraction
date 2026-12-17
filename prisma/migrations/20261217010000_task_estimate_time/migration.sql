@@ -1,0 +1,1 @@
+ALTER TABLE `Task` ADD COLUMN `estimatedHours` DECIMAL(6, 2) NULL;

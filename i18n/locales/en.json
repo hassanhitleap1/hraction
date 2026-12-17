@@ -37,6 +37,7 @@
     "notifications": "Notifications",
     "logout": "Log out",
     "announcements": "Announcements",
+    "tasks": "Tasks",
     "documents": "My appendices",
     "attendance": "Attendance",
     "assistant": "Voice assistant",
@@ -311,12 +312,14 @@
       "registration_pending": "{name} registered a new account and is waiting for activation",
       "announcement": "New announcement from {by}: {title}",
       "document_added": "{by} added an appendix to your file: {title}",
+      "task_assigned": "{by} assigned you a new task: {title}",
       "push_test": "Test notification: notifications work on this device"
     },
     "push": {
       "deduction_pending": "A deduction is waiting for your review",
       "deduction_applied": "A deduction was applied to your salary",
-      "deduction_rejected": "HR rejected a deduction you recorded"
+      "deduction_rejected": "HR rejected a deduction you recorded",
+      "task_assigned": "You have a new assigned task"
     }
   },
   "payroll": {
@@ -518,6 +521,31 @@
     "unreadCount": "{n} unread",
     "allRead": "Nothing new",
     "new_badge": "New"
+  },
+  "tasks": {
+    "title": "Task board",
+    "homeHint": "View my tasks",
+    "add": "Add task",
+    "newTask": "New task",
+    "taskName": "Task title",
+    "description": "Details",
+    "assignee": "Assigned to",
+    "manager": "Task manager",
+    "dueDate": "Due date",
+    "estimateTime": "Estimated time",
+    "estimatePlaceholder": "e.g. 2.5",
+    "hoursUnit": "hours",
+    "noEstimate": "Not set",
+    "me": "me",
+    "searchTasks": "Search tasks",
+    "searchPlaceholder": "Task title or person…",
+    "allAssignees": "All assignees",
+    "noDueDate": "No due date",
+    "statusLabel": "Task status",
+    "empty": "No tasks in this status",
+    "noEmployees": "There are no active employees to assign this task to.",
+    "confirmDelete": "Delete this task?",
+    "status": { "TODO": "To do", "IN_PROGRESS": "In progress", "DONE": "Done" }
   },
   "documents": {
     "title": "Appendices",

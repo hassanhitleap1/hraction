@@ -37,6 +37,7 @@
     "notifications": "الإشعارات",
     "logout": "تسجيل الخروج",
     "announcements": "التعاميم",
+    "tasks": "المهام",
     "documents": "ملحقاتي",
     "attendance": "الحضور والانصراف",
     "assistant": "المساعد الصوتي",
@@ -311,12 +312,14 @@
       "registration_pending": "{name} سجّل حساباً جديداً وينتظر التفعيل",
       "announcement": "تعميم جديد من {by}: {title}",
       "document_added": "أضاف {by} ملحقاً إلى ملفك: {title}",
+      "task_assigned": "أسند إليك {by} مهمة جديدة: {title}",
       "push_test": "إشعار تجريبي: الإشعارات تعمل على هذا الجهاز"
     },
     "push": {
       "deduction_pending": "يوجد خصم بانتظار مراجعتك",
       "deduction_applied": "تم تسجيل خصم على راتبك",
-      "deduction_rejected": "رفضت الموارد البشرية خصماً سجّلته"
+      "deduction_rejected": "رفضت الموارد البشرية خصماً سجّلته",
+      "task_assigned": "تم إسناد مهمة جديدة إليك"
     }
   },
   "payroll": {
@@ -518,6 +521,31 @@
     "unreadCount": "{n} تعميم غير مقروء",
     "allRead": "لا يوجد جديد",
     "new_badge": "جديد"
+  },
+  "tasks": {
+    "title": "لوحة المهام",
+    "homeHint": "عرض مهامي",
+    "add": "إضافة مهمة",
+    "newTask": "مهمة جديدة",
+    "taskName": "عنوان المهمة",
+    "description": "التفاصيل",
+    "assignee": "الموظف المكلّف",
+    "manager": "مدير المهمة",
+    "dueDate": "موعد التسليم",
+    "estimateTime": "الوقت التقديري",
+    "estimatePlaceholder": "مثال: 2.5",
+    "hoursUnit": "ساعة",
+    "noEstimate": "غير محدد",
+    "me": "أنا",
+    "searchTasks": "ابحث في المهام",
+    "searchPlaceholder": "عنوان المهمة أو الشخص…",
+    "allAssignees": "كل الموظفين المكلّفين",
+    "noDueDate": "بدون موعد محدد",
+    "statusLabel": "حالة المهمة",
+    "empty": "لا توجد مهام بهذه الحالة",
+    "noEmployees": "لا يوجد موظفون نشطون لإسناد المهمة إليهم.",
+    "confirmDelete": "هل تريد حذف هذه المهمة؟",
+    "status": { "TODO": "قيد الانتظار", "IN_PROGRESS": "قيد التنفيذ", "DONE": "مكتملة" }
   },
   "documents": {
     "title": "الملحقات",
