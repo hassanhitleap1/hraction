@@ -113,7 +113,7 @@ function clearFilters() {
     <!-- New request button -->
     <NuxtLink
       :to="`/requests/${slug}/new`"
-      class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] end-5 z-20 inline-flex h-14 items-center gap-2 rounded-full bg-brand-600 px-5 font-semibold text-white shadow-lg hover:bg-brand-700"
+      class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] start-5 z-20 inline-flex h-14 items-center gap-2 rounded-full bg-brand-600 px-5 font-semibold text-white shadow-lg hover:bg-brand-700"
     >
       <AppIcon name="plus" />
       {{ t(`requests.new.${kind}`) }}

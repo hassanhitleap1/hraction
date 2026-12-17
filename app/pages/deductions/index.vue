@@ -101,7 +101,7 @@ async function review(id: number, decision: 'approve' | 'reject') {
     <template v-if="perms.canRecordDeductions.value">
       <NuxtLink
         to="/deductions/new"
-        class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] end-5 z-20 inline-flex h-14 items-center gap-2 rounded-full bg-rose-600 px-5 font-semibold text-white shadow-lg hover:bg-rose-700"
+        class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] start-5 z-20 inline-flex h-14 items-center gap-2 rounded-full bg-rose-600 px-5 font-semibold text-white shadow-lg hover:bg-rose-700"
       >
         <AppIcon name="plus" />
         {{ t('deductions.new') }}

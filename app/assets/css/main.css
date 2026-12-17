@@ -21,11 +21,32 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --surface-page: #f5f8f9;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply bg-slate-50 text-slate-800 antialiased;
+    background: linear-gradient(180deg, #f8fafb 0%, var(--surface-page) 48%, #f8fafb 100%);
+    min-height: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-brand-100 text-brand-900;
+  }
+
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-brand-500) 42%, transparent);
+    outline-offset: 2px;
   }
   /* Numbers, phones and dates read left-to-right even inside Arabic text */
   .ltr-nums {
@@ -37,7 +58,7 @@
 /* Reusable building blocks (Tailwind v4 custom utilities, usable with @apply and variants) */
 
 @utility card {
-  @apply rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70;
+  @apply rounded-3xl bg-white shadow-[0_8px_28px_rgba(12,62,75,0.055)] ring-1 ring-slate-200/80;
 }
 
 @utility label {
@@ -45,7 +66,7 @@
 }
 
 @utility input {
-  @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/15 disabled:bg-slate-100 disabled:text-slate-500;
+  @apply block w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 shadow-sm outline-none transition duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 disabled:bg-slate-100 disabled:text-slate-500;
 }
 
 @utility btn {
@@ -53,11 +74,11 @@
 }
 
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800;
+  @apply btn bg-gradient-to-br from-brand-600 to-brand-700 text-white shadow-sm shadow-brand-900/15 hover:-translate-y-0.5 hover:from-brand-500 hover:to-brand-700 hover:shadow-md active:translate-y-0 active:from-brand-700 active:to-brand-800;
 }
 
 @utility btn-secondary {
-  @apply btn bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50;
+  @apply btn bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-md active:translate-y-0;
 }
 
 @utility btn-danger {

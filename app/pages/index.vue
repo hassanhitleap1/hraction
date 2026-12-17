@@ -78,23 +78,29 @@ const tiles = computed(() => {
 
 <template>
   <div>
-    <div class="mb-5">
-      <p class="text-sm text-slate-500">{{ t('home.welcome') }}</p>
-      <h1 class="text-2xl font-bold text-slate-900">{{ me?.user.name }}</h1>
-      <p v-if="me" class="mt-0.5 text-sm text-slate-500">
-        {{ t(`roles.${me.user.role}`) }}<template v-if="me.user.department"> · {{ localName(me.user.department, locale) }}</template><template v-if="me.user.branch"> · {{ localName(me.user.branch, locale) }}</template>
-      </p>
-      <NuxtLink to="/assistant" class="btn-primary mt-4">
-        <AppIcon name="mic" :size="19" />
-        {{ t('nav.assistant') }}
-      </NuxtLink>
-    </div>
+    <section class="relative mb-5 overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-700 via-brand-800 to-[#082c35] px-5 py-6 text-white shadow-[0_18px_45px_rgba(7,48,58,0.2)] sm:mb-6 sm:px-7 sm:py-7">
+      <div aria-hidden="true" class="pointer-events-none absolute -end-12 -top-24 h-64 w-64 rounded-full border-[28px] border-white/5" />
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 start-1/3 h-52 w-52 rounded-full bg-brand-400/15 blur-3xl" />
+      <div class="relative flex flex-wrap items-end justify-between gap-5">
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-brand-100/80">{{ t('home.welcome') }}</p>
+          <h1 class="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{{ me?.user.name }}</h1>
+          <p v-if="me" class="mt-2 text-sm text-brand-100/75">
+            {{ t(`roles.${me.user.role}`) }}<template v-if="me.user.department"> · {{ localName(me.user.department, locale) }}</template><template v-if="me.user.branch"> · {{ localName(me.user.branch, locale) }}</template>
+          </p>
+        </div>
+        <NuxtLink to="/assistant" class="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-bold text-brand-800 shadow-md shadow-black/10 transition hover:-translate-y-0.5 hover:bg-brand-50">
+          <AppIcon name="mic" :size="19" />
+          {{ t('nav.assistant') }}
+        </NuxtLink>
+      </div>
+    </section>
 
     <!-- Approvals waiting for me -->
     <NuxtLink
       v-if="perms.isApprover.value && pendingCount > 0"
       to="/approvals"
-      class="mb-4 flex items-center gap-3 rounded-2xl bg-accent-500 p-4 text-white shadow-sm hover:bg-accent-600"
+      class="mb-4 flex items-center gap-3 rounded-3xl bg-gradient-to-r from-accent-500 to-orange-600 p-4 text-white shadow-lg shadow-orange-900/10 transition hover:-translate-y-0.5 hover:shadow-xl"
     >
       <AppIcon name="inbox" />
       <span class="flex-1 font-semibold">{{ t('home.pendingApprovals', { n: pendingCount }) }}</span>
@@ -102,7 +108,7 @@ const tiles = computed(() => {
     </NuxtLink>
 
     <!-- Attendance -->
-    <NuxtLink to="/attendance" class="card mb-4 flex items-center gap-3 p-4 transition hover:shadow-md">
+    <NuxtLink to="/attendance" class="card group mb-4 flex items-center gap-3 p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
       <span
         class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
         :class="openSince ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'"
@@ -152,11 +158,11 @@ const tiles = computed(() => {
         v-for="tile in tiles"
         :key="tile.to"
         :to="tile.to"
-        class="card relative flex flex-col justify-between p-4 transition hover:-translate-y-0.5 hover:shadow-md sm:aspect-auto sm:min-h-36"
+        class="card group relative flex flex-col justify-between p-4 transition duration-200 hover:-translate-y-1 hover:shadow-lg sm:aspect-auto sm:min-h-36"
         :class="tile.wide ? 'col-span-2 min-h-28 lg:col-span-1' : 'aspect-square'"
       >
-        <span class="flex h-12 w-12 items-center justify-center rounded-2xl" :class="tile.color">
-          <AppIcon :name="tile.icon" :size="26" />
+        <span class="flex h-12 w-12 items-center justify-center rounded-2xl transition duration-200 group-hover:scale-105" :class="tile.color">
+          <AppIcon :name="tile.icon" :size="25" />
         </span>
         <span
           v-if="tile.badge"

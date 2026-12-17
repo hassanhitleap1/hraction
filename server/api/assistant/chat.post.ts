@@ -262,6 +262,64 @@ export default defineEventHandler(async (event) => {
     return { reply }
   }
 
+  // Handle common annual/sick leave requests deterministically. This avoids
+  // model drift between annual leave and hourly departure, and resolves dates
+  // such as "today" using the organization's Amman timezone.
+  const userMessages = body.messages.filter(message => message.role === 'user').map(message => message.content)
+  const latestUserText = userMessages.at(-1) ?? ''
+  const lower = (value: string) => value.toLocaleLowerCase()
+  const hasLeaveIntent = (value: string) => /بدي|اريد|أريد|حاب|عايز|اطلب|أطلب|طلب|قدم|قدّم|تقديم|need|want|request|apply/i.test(value)
+  const hasVacationWord = (value: string) => /إجاز|اجاز|vacation|annual leave|sick leave/i.test(value)
+  const latestAssistantText = body.messages.filter(message => message.role === 'assistant').at(-1)?.content ?? ''
+  const assistantAskedLeaveDetail = /تاريخ.{0,20}(?:إجاز|اجاز)|(?:إجاز|اجاز).{0,20}تاريخ|أي تاريخ|سنوية.{0,12}مرضية|annual.{0,18}sick|which date|what date/i.test(latestAssistantText)
+  const freshVacationRequest = hasLeaveIntent(latestUserText) && hasVacationWord(latestUserText)
+  const requestAnchor = userMessages.slice(0, -1).findLastIndex(text => hasLeaveIntent(text) && hasVacationWord(text))
+  const isVacationFollowup = assistantAskedLeaveDetail && requestAnchor >= 0
+  const vacationConversation = freshVacationRequest
+    ? latestUserText
+    : isVacationFollowup ? userMessages.slice(requestAnchor).join(' ') : ''
+  const conversation = lower(vacationConversation)
+  const hasHourlyWord = /مغادرة|مغادره|ساع(?:ة|ات)|استئذان|مشوار|hourly|departure/i.test(conversation)
+  if (vacationConversation && !hasHourlyWord) {
+    const normalized = conversation.replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
+    const yearToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Amman', year: 'numeric' }).format(new Date())
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+    const addDays = (date: string, days: number) => {
+      const value = new Date(`${date}T12:00:00.000Z`)
+      value.setUTCDate(value.getUTCDate() + days)
+      return value.toISOString().slice(0, 10)
+    }
+    const dates: string[] = []
+    if (/اليوم|هاليوم|today/i.test(normalized)) dates.push(today)
+    if (/بعد\s*بكر|day after tomorrow/i.test(normalized)) dates.push(addDays(today, 2))
+    else if (/بكرة|بكرا|غدا|غداً|tomorrow/i.test(normalized)) dates.push(addDays(today, 1))
+    for (const match of normalized.matchAll(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g)) {
+      const iso = `${match[1]}-${String(match[2]).padStart(2, '0')}-${String(match[3]).padStart(2, '0')}`
+      if (parseDateOnly(iso)) dates.push(iso)
+    }
+    for (const match of normalized.matchAll(/\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}))?\b/g)) {
+      const day = Number(match[1]), month = Number(match[2]), year = Number(match[3] ?? yearToday)
+      const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+      if (parseDateOnly(iso)) dates.push(iso)
+    }
+    const uniqueDates = [...new Set(dates)]
+    const subtype = /مرض|مرضيه|مرضية|sick/i.test(normalized) ? 'sick'
+      : /سنوي|سنوية|سنويه|عادي|اعتيادي|annual|normal/i.test(normalized) ? 'annual'
+        : null
+    if (!subtype) {
+      return { reply: body.locale === 'ar' ? 'أكيد. تقصد إجازة سنوية ولا مرضية؟' : 'Sure. Is this annual leave or sick leave?' }
+    }
+    if (!uniqueDates.length) {
+      return { reply: body.locale === 'ar' ? 'تمام، إجازة سنوية. لأي تاريخ؟ اكتب التاريخ أو قل اليوم أو بكرة.' : 'Sure. What date should I use? You can give me a date or say today or tomorrow.' }
+    }
+    const startDate = uniqueDates[0]!
+    const endDate = uniqueDates[1] ?? startDate
+    const reply = body.locale === 'ar'
+      ? `جهزت طلب الإجازة ${subtype === 'annual' ? 'السنوية' : 'المرضية'} من ${startDate} إلى ${endDate}. راجع التفاصيل واضغط تأكيد وإرسال.`
+      : `I prepared your ${subtype} leave from ${startDate} to ${endDate}. Review the details and confirm to send it.`
+    return { reply, action: { type: 'request', kind: 'VACATION', subtype, startDate, endDate } }
+  }
+
   const config = useRuntimeConfig(event)
   const openRouterKey = config.openRouterApiKey || process.env.OPENROUTER_API_KEY
   const openAiKey = config.openAiApiKey || process.env.OPENAI_API_KEY

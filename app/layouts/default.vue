@@ -78,22 +78,22 @@ const logout = useLogout()
     <LiveNotifications />
 
     <!-- Top bar -->
-    <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur">
-      <div class="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4">
+    <header class="sticky top-0 z-30 border-b border-white/80 bg-white/85 pt-[env(safe-area-inset-top)] shadow-[0_4px_20px_rgba(15,50,60,0.035)] backdrop-blur-xl">
+      <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
         <button
           type="button"
-          class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
           :aria-label="t('nav.menu')"
           @click="menuOpen = true"
         >
           <AppIcon name="menu" />
         </button>
 
-        <NuxtLink to="/" class="flex-1 truncate text-lg font-bold text-brand-700">{{ t('app.name') }}</NuxtLink>
+        <NuxtLink to="/" class="flex-1 truncate text-lg font-bold tracking-tight text-brand-800">{{ t('app.name') }}</NuxtLink>
 
         <NuxtLink
           to="/notifications"
-          class="relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100"
+          class="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
           :aria-label="t('nav.notifications')"
         >
           <AppIcon name="bell" />
@@ -119,11 +119,11 @@ const logout = useLogout()
       <div v-if="menuOpen" class="fixed inset-0 z-40 bg-slate-900/40" @click="menuOpen = false" />
     </Transition>
     <aside
-      class="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-xl transition-transform duration-200"
+      class="fixed inset-y-0 start-0 z-50 flex w-80 max-w-[88vw] flex-col bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[0_20px_70px_rgba(15,40,50,0.18)] transition-transform duration-200"
       :class="menuOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'"
       :aria-hidden="!menuOpen"
     >
-      <div class="flex items-center gap-3 border-b border-slate-100 p-4">
+      <div class="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-br from-brand-50 to-white p-5">
         <UserAvatar :name="user?.name" :src="user?.photoUrl" :size="44" />
         <div class="min-w-0 flex-1">
           <p class="truncate font-semibold text-slate-900">{{ user?.name }}</p>
@@ -139,8 +139,8 @@ const logout = useLogout()
           v-for="item in nav"
           :key="item.to"
           :to="item.to"
-          class="mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
-          :class="isActive(item.to) ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-50'"
+          class="mb-1 flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold transition-colors"
+          :class="isActive(item.to) ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-100' : 'text-slate-600 hover:bg-slate-50 hover:text-brand-700'"
         >
           <AppIcon :name="item.icon" :size="20" />
           {{ item.label }}
@@ -159,7 +159,7 @@ const logout = useLogout()
       </div>
     </aside>
 
-    <main class="mx-auto max-w-5xl px-4 py-5" :class="{ 'pb-24': impersonator }">
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8" :class="{ 'pb-24': impersonator }">
       <slot />
     </main>
 
