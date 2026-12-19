@@ -10,6 +10,8 @@ export default defineEventHandler(async (event) => {
   return records.map(r => ({
     month: r.month,
     baseSalary: Number(r.baseSalary),
+    allowances: Number(r.allowances),
+    grossSalary: Number(r.baseSalary) + Number(r.allowances),
     advances: Number(r.advances),
     deductions: Number(r.deductions),
     recurring: Number(r.recurring),

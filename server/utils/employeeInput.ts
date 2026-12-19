@@ -15,6 +15,7 @@ export const employeeSchema = z.object({
   departmentId: z.number().int().positive().nullable().optional(),
   branchId: z.number().int().positive().nullable().optional(),
   baseSalary: z.number().min(0).max(1_000_000),
+  allowances: z.array(z.object({ typeId: z.number().int().positive(), amount: z.number().positive().max(1_000_000) })).max(50).optional(),
   hireDate: z.string().nullable().optional(), // YYYY-MM-DD
   isActive: z.boolean().optional(),
   sickLeaveDays: z.number().int().min(0).max(365).nullable().optional(),

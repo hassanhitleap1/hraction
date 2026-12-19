@@ -14,6 +14,9 @@ export interface MeResponse {
     department: { id: number, code: string, nameAr: string, nameEn: string, hasBranches: boolean } | null
     branch: { id: number, code: string, nameAr: string, nameEn: string } | null
     baseSalary: number
+    allowances: number
+    grossSalary: number
+    allowanceItems: { id: number, typeId: number, nameAr: string, nameEn: string, amount: number }[]
     hireDate: string | null
     locale: string
     showAnnualBalance: boolean

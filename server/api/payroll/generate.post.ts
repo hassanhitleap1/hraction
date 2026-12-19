@@ -18,8 +18,8 @@ export default defineEventHandler(async (event) => {
     if (existing?.payment) continue // keep the paid amount as an immutable payment record
     await prisma.salaryRecord.upsert({
       where: { userId_month: { userId: u.id, month } },
-      update: { baseSalary: s.baseSalary, advances: s.advances, deductions: s.deductions, recurring: s.recurring, net: s.net },
-      create: { userId: u.id, month, baseSalary: s.baseSalary, advances: s.advances, deductions: s.deductions, recurring: s.recurring, net: s.net },
+      update: { baseSalary: s.baseSalary, allowances: s.allowances, advances: s.advances, deductions: s.deductions, recurring: s.recurring, net: s.net },
+      create: { userId: u.id, month, baseSalary: s.baseSalary, allowances: s.allowances, advances: s.advances, deductions: s.deductions, recurring: s.recurring, net: s.net },
     })
   }
   await audit(actor.id, 'payroll_generated', 'payroll', null, { month, count: users.length })

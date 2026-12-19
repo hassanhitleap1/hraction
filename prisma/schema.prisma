@@ -77,59 +77,60 @@ model Branch {
 }
 
 model User {
-  id                 Int         @id @default(autoincrement())
-  name               String      @db.VarChar(150)
-  phone              String      @unique @db.VarChar(20) // stored as 07XXXXXXXX
-  passwordHash       String      @db.VarChar(255)
-  email              String?     @db.VarChar(150)
-  position           String?     @db.VarChar(150)
-  photoUrl           String?     @db.VarChar(255)
-  role               Role        @default(EMPLOYEE)
-  departmentId       Int?
-  department         Department? @relation(fields: [departmentId], references: [id])
-  branchId           Int?
-  branch             Branch?     @relation(fields: [branchId], references: [id])
-  baseSalary         Decimal     @default(0) @db.Decimal(12, 3) // JOD
-  hireDate           DateTime?   @db.Date
-  locale             String      @default("ar") @db.VarChar(5)
-  mustChangePassword Boolean     @default(true)
-  isActive           Boolean     @default(true)
+  id                   Int         @id @default(autoincrement())
+  name                 String      @db.VarChar(150)
+  phone                String      @unique @db.VarChar(20) // stored as 07XXXXXXXX
+  passwordHash         String      @db.VarChar(255)
+  email                String?     @db.VarChar(150)
+  position             String?     @db.VarChar(150)
+  photoUrl             String?     @db.VarChar(255)
+  role                 Role        @default(EMPLOYEE)
+  departmentId         Int?
+  department           Department? @relation(fields: [departmentId], references: [id])
+  branchId             Int?
+  branch               Branch?     @relation(fields: [branchId], references: [id])
+  baseSalary           Decimal     @default(0) @db.Decimal(12, 3) // JOD
+  hireDate             DateTime?   @db.Date
+  locale               String      @default("ar") @db.VarChar(5)
+  mustChangePassword   Boolean     @default(true)
+  isActive             Boolean     @default(true)
   // Per-employee overrides of the yearly allowances (null = use settings)
-  annualLeaveDays    Int?
-  sickLeaveDays      Int?
-  showAnnualBalance  Boolean     @default(true)
-  showDepartureBalance Boolean   @default(true)
-  weekendDays        String?     @db.VarChar(20) // his weekly days off, e.g. "5,6" (0 = Sunday … 6 = Saturday); null = company setting
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
+  annualLeaveDays      Int?
+  sickLeaveDays        Int?
+  showAnnualBalance    Boolean     @default(true)
+  showDepartureBalance Boolean     @default(true)
+  weekendDays          String?     @db.VarChar(20) // his weekly days off, e.g. "5,6" (0 = Sunday … 6 = Saturday); null = company setting
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
 
-  requests            Request[]            @relation("RequestOwner")
-  directorDecisions   Request[]            @relation("RequestDirector")
-  hrDecisions         Request[]            @relation("RequestHr")
-  ceoDecisions        Request[]            @relation("RequestCeo")
-  deductions          Deduction[]          @relation("DeductionOwner")
-  deductionsCreated   Deduction[]          @relation("DeductionCreator")
-  deductionsReviewed  Deduction[]          @relation("DeductionReviewer")
-  advanceInstallments AdvanceInstallment[]
-  salaryRecords       SalaryRecord[]
-  payrollPayments     PayrollPayment[]     @relation("PayrollPaymentOwner")
-  payrollPaymentsMade PayrollPayment[]     @relation("PayrollPaymentActor")
-  notifications       Notification[]
-  auditLogs           AuditLog[]
-  announcements       Announcement[]
-  announcementReads   AnnouncementRead[]
-  documents           EmployeeDocument[]   @relation("DocumentOwner")
-  documentsUploaded   EmployeeDocument[]   @relation("DocumentUploader")
-  deviceTokens        DeviceToken[]
-  recurringDeductions RecurringDeduction[]
-  leaveLedger         LeaveLedger[]        @relation("LeaveLedgerOwner")
-  leaveLedgerCreated  LeaveLedger[]        @relation("LeaveLedgerCreator")
-  departureLedger     DepartureLedger[]    @relation("DepartureLedgerOwner")
-  departureLedgerCreated DepartureLedger[] @relation("DepartureLedgerCreator")
-  attendance          AttendanceRecord[]
-  attendanceLocations AttendanceLocation[] // the areas he may check in / out from
-  assignedTasks       Task[] @relation("TaskAssignee")
-  managedTasks        Task[] @relation("TaskManager")
+  requests               Request[]            @relation("RequestOwner")
+  directorDecisions      Request[]            @relation("RequestDirector")
+  hrDecisions            Request[]            @relation("RequestHr")
+  ceoDecisions           Request[]            @relation("RequestCeo")
+  deductions             Deduction[]          @relation("DeductionOwner")
+  deductionsCreated      Deduction[]          @relation("DeductionCreator")
+  deductionsReviewed     Deduction[]          @relation("DeductionReviewer")
+  advanceInstallments    AdvanceInstallment[]
+  salaryRecords          SalaryRecord[]
+  payrollPayments        PayrollPayment[]     @relation("PayrollPaymentOwner")
+  payrollPaymentsMade    PayrollPayment[]     @relation("PayrollPaymentActor")
+  notifications          Notification[]
+  auditLogs              AuditLog[]
+  announcements          Announcement[]
+  announcementReads      AnnouncementRead[]
+  documents              EmployeeDocument[]   @relation("DocumentOwner")
+  documentsUploaded      EmployeeDocument[]   @relation("DocumentUploader")
+  deviceTokens           DeviceToken[]
+  recurringDeductions    RecurringDeduction[]
+  allowances             EmployeeAllowance[]
+  leaveLedger            LeaveLedger[]        @relation("LeaveLedgerOwner")
+  leaveLedgerCreated     LeaveLedger[]        @relation("LeaveLedgerCreator")
+  departureLedger        DepartureLedger[]    @relation("DepartureLedgerOwner")
+  departureLedgerCreated DepartureLedger[]    @relation("DepartureLedgerCreator")
+  attendance             AttendanceRecord[]
+  attendanceLocations    AttendanceLocation[] // the areas he may check in / out from
+  assignedTasks          Task[]               @relation("TaskAssignee")
+  managedTasks           Task[]               @relation("TaskManager")
 
   @@index([departmentId])
   @@index([branchId])
@@ -143,18 +144,18 @@ enum TaskStatus {
 }
 
 model Task {
-  id          Int        @id @default(autoincrement())
-  title       String     @db.VarChar(180)
-  description String?    @db.Text
-  status      TaskStatus @default(TODO)
-  dueDate     DateTime?  @db.Date
-  estimatedHours Decimal? @db.Decimal(6, 2)
-  assigneeId  Int
-  assignee    User       @relation("TaskAssignee", fields: [assigneeId], references: [id])
-  managerId   Int
-  manager     User       @relation("TaskManager", fields: [managerId], references: [id])
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id             Int        @id @default(autoincrement())
+  title          String     @db.VarChar(180)
+  description    String?    @db.Text
+  status         TaskStatus @default(TODO)
+  dueDate        DateTime?  @db.Date
+  estimatedHours Decimal?   @db.Decimal(6, 2)
+  assigneeId     Int
+  assignee       User       @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  managerId      Int
+  manager        User       @relation("TaskManager", fields: [managerId], references: [id])
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 
   @@index([assigneeId, status])
   @@index([managerId])
@@ -258,6 +259,17 @@ model DeductionType {
   items         RecurringDeduction[]
 }
 
+// A reusable monthly allowance name, selected when assigning an allowance to an employee.
+model AllowanceType {
+  id            Int                 @id @default(autoincrement())
+  nameAr        String              @db.VarChar(100)
+  nameEn        String              @db.VarChar(100)
+  defaultAmount Decimal             @default(0) @db.Decimal(12, 3)
+  sortOrder     Int                 @default(0)
+  createdAt     DateTime            @default(now())
+  items         EmployeeAllowance[]
+}
+
 // One employee's monthly deduction of one type, from startMonth until endMonth (null = until stopped).
 // A change of amount ends the row and starts a new one, so past salaries keep their amount.
 // Leave ledger: HR's opening balances / adjustments and the frozen year-end results (see server/utils/balances.ts).
@@ -309,18 +321,33 @@ model RecurringDeduction {
   @@index([typeId])
 }
 
-model SalaryRecord {
-  id         Int      @id @default(autoincrement())
+model EmployeeAllowance {
+  id         Int           @id @default(autoincrement())
   userId     Int
-  user       User     @relation(fields: [userId], references: [id])
-  month      String   @db.VarChar(7)
-  baseSalary Decimal  @db.Decimal(12, 3)
-  advances   Decimal  @db.Decimal(12, 3)
-  deductions Decimal  @db.Decimal(12, 3)
-  recurring  Decimal  @default(0) @db.Decimal(12, 3) // monthly deductions (RecurringDeduction)
-  net        Decimal  @db.Decimal(12, 3)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  typeId     Int
+  type       AllowanceType @relation(fields: [typeId], references: [id])
+  amount     Decimal       @db.Decimal(12, 3)
+  startMonth String        @db.VarChar(7)
+  endMonth   String?       @db.VarChar(7)
+  createdAt  DateTime      @default(now())
+
+  @@index([userId, startMonth, endMonth])
+}
+
+model SalaryRecord {
+  id         Int             @id @default(autoincrement())
+  userId     Int
+  user       User            @relation(fields: [userId], references: [id])
+  month      String          @db.VarChar(7)
+  baseSalary Decimal         @db.Decimal(12, 3)
+  allowances Decimal         @default(0) @db.Decimal(12, 3)
+  advances   Decimal         @db.Decimal(12, 3)
+  deductions Decimal         @db.Decimal(12, 3)
+  recurring  Decimal         @default(0) @db.Decimal(12, 3) // monthly deductions (RecurringDeduction)
+  net        Decimal         @db.Decimal(12, 3)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
   payment    PayrollPayment?
 
   @@unique([userId, month])
@@ -328,16 +355,16 @@ model SalaryRecord {
 
 // A signed expense entry created when HR pays a month's salary. Amount is negative.
 model PayrollPayment {
-  id             Int         @id @default(autoincrement())
-  salaryRecordId Int         @unique
+  id             Int          @id @default(autoincrement())
+  salaryRecordId Int          @unique
   salaryRecord   SalaryRecord @relation(fields: [salaryRecordId], references: [id])
   userId         Int
-  user           User        @relation("PayrollPaymentOwner", fields: [userId], references: [id])
+  user           User         @relation("PayrollPaymentOwner", fields: [userId], references: [id])
   paidById       Int?
-  paidBy         User?       @relation("PayrollPaymentActor", fields: [paidById], references: [id], onDelete: SetNull)
-  month          String      @db.VarChar(7)
-  amount         Decimal     @db.Decimal(12, 3) // negative expense
-  paidAt         DateTime    @default(now())
+  paidBy         User?        @relation("PayrollPaymentActor", fields: [paidById], references: [id], onDelete: SetNull)
+  month          String       @db.VarChar(7)
+  amount         Decimal      @db.Decimal(12, 3) // negative expense
+  paidAt         DateTime     @default(now())
 
   @@index([userId, month])
   @@index([paidById])

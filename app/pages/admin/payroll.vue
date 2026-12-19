@@ -10,11 +10,11 @@ const perms = usePermissions()
 const apiError = useApiError()
 useHead({ title: () => t('nav.payroll') })
 
-interface Row { user: UserSummary, baseSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }
+interface Row { user: UserSummary, baseSalary: number, allowances: number, grossSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }
 interface Payroll {
   month: string
   rows: Row[]
-  totals: { baseSalary: number, advances: number, deductions: number, recurring: number, net: number }
+  totals: { baseSalary: number, allowances: number, grossSalary: number, advances: number, deductions: number, recurring: number, net: number }
   recurringByType: { typeId: number, nameAr: string, nameEn: string, total: number }[]
 }
 interface PaymentHistory {
@@ -70,8 +70,10 @@ async function pay(row: Row) {
       </div>
     </div>
 
-    <div v-if="data" class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+    <div v-if="data" class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-6">
       <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.base') }}</p><p class="ltr-nums mt-1 font-bold">{{ formatMoney(data.totals.baseSalary, locale) }}</p></div>
+      <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.allowances') }}</p><p class="ltr-nums mt-1 font-bold text-emerald-700">{{ formatMoney(data.totals.allowances, locale) }}</p></div>
+      <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.gross') }}</p><p class="ltr-nums mt-1 font-bold">{{ formatMoney(data.totals.grossSalary, locale) }}</p></div>
       <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.advances') }}</p><p class="ltr-nums mt-1 font-bold text-amber-700">{{ formatMoney(data.totals.advances, locale) }}</p></div>
       <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.recurring') }}</p><p class="ltr-nums mt-1 font-bold text-rose-700">{{ formatMoney(data.totals.recurring, locale) }}</p></div>
       <div class="card p-4"><p class="text-xs text-slate-500">{{ t('salary.deductions') }}</p><p class="ltr-nums mt-1 font-bold text-rose-700">{{ formatMoney(data.totals.deductions, locale) }}</p></div>
@@ -90,11 +92,13 @@ async function pay(row: Row) {
     <LoadingState v-if="pending && !data" :label="t('common.loading')" />
     <EmptyState v-else-if="!data?.rows.length" icon="money" :text="t('employees.empty')" />
     <div v-else class="card overflow-x-auto">
-      <table class="w-full min-w-[720px] text-sm">
+      <table class="w-full min-w-[820px] text-sm">
         <thead class="bg-slate-50 text-xs text-slate-500">
           <tr>
             <th class="p-3 text-start font-semibold">{{ t('deductions.employee') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.base') }}</th>
+            <th class="p-3 text-end font-semibold">{{ t('salary.allowances') }}</th>
+            <th class="p-3 text-end font-semibold">{{ t('salary.gross') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.advances') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.recurring') }}</th>
             <th class="p-3 text-end font-semibold">{{ t('salary.deductions') }}</th>
@@ -111,6 +115,8 @@ async function pay(row: Row) {
               </NuxtLink>
             </td>
             <td class="ltr-nums p-3 text-end">{{ formatMoney(r.baseSalary, locale) }}</td>
+            <td class="ltr-nums p-3 text-end text-emerald-700">{{ r.allowances ? formatMoney(r.allowances, locale) : '—' }}</td>
+            <td class="ltr-nums p-3 text-end">{{ formatMoney(r.grossSalary, locale) }}</td>
             <td class="ltr-nums p-3 text-end text-amber-700">{{ r.advances ? formatMoney(r.advances, locale) : '—' }}</td>
             <td class="ltr-nums p-3 text-end text-rose-700">{{ r.recurring ? formatMoney(r.recurring, locale) : '—' }}</td>
             <td class="ltr-nums p-3 text-end text-rose-700">{{ r.deductions ? formatMoney(r.deductions, locale) : '—' }}</td>

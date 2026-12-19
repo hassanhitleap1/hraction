@@ -7,7 +7,7 @@ const apiError = useApiError()
 useHead({ title: () => t('nav.profile') })
 
 const { data: me, refresh } = await useMe()
-const { data: salaries } = await useFetch<{ month: string, baseSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }[]>('/api/me/salaries')
+const { data: salaries } = await useFetch<{ month: string, baseSalary: number, allowances: number, grossSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }[]>('/api/me/salaries')
 
 // Photo
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -140,6 +140,8 @@ const logout = useLogout()
       <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.department') }}</dt><dd>{{ localName(me.user.department, locale) }}</dd></div>
       <div v-if="me.user.branch" class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.branch') }}</dt><dd>{{ localName(me.user.branch, locale) }}</dd></div>
       <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('salary.base') }}</dt><dd class="ltr-nums font-semibold">{{ formatMoney(me.user.baseSalary, locale) }}</dd></div>
+      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('salary.allowances') }}</dt><dd class="ltr-nums font-semibold">{{ formatMoney(me.salary.allowances, locale) }}</dd></div>
+      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('salary.gross') }}</dt><dd class="ltr-nums font-semibold">{{ formatMoney(me.salary.grossSalary, locale) }}</dd></div>
       <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.hireDate') }}</dt><dd class="ltr-nums">{{ formatDate(me.user.hireDate) }}</dd></div>
     </dl>
     <p class="px-1 text-xs text-slate-500">{{ t('profile.contactHr') }}</p>
@@ -151,6 +153,7 @@ const logout = useLogout()
         <div v-for="s in salaries" :key="s.month" class="flex items-center justify-between py-2.5">
           <span>{{ formatMonth(s.month, locale) }}</span>
           <span class="text-xs text-slate-500">
+            <template v-if="s.allowances">+ {{ formatMoney(s.allowances, locale) }} </template>
             <template v-if="s.advances">− {{ formatMoney(s.advances, locale) }} </template>
             <template v-if="s.recurring">− {{ formatMoney(s.recurring, locale) }} </template>
             <template v-if="s.deductions">− {{ formatMoney(s.deductions, locale) }}</template>

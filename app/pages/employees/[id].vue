@@ -18,10 +18,12 @@ if (isNew && !perms.canManage.value) await navigateTo('/employees')
 interface EmployeeDetails {
   user: EmployeeItem
   balances: { annual: Balance, sick: Balance, hourly: Balance, departure: Balance }
-  salary: { month: string, baseSalary: number, advances: number, deductions: number, recurring: number, net: number }
+  salary: { month: string, baseSalary: number, allowances: number, allowanceItems: { id: number, typeId: number, nameAr: string, nameEn: string, amount: number }[], grossSalary: number, advances: number, deductions: number, recurring: number, net: number }
 }
 
 const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups', { key: 'lookups' })
+interface AllowanceType { id: number, nameAr: string, nameEn: string, defaultAmount: number }
+const { data: allowanceTypes, refresh: refreshAllowanceTypes } = await useFetch<AllowanceType[]>('/api/allowance-types', { key: 'allowance-types', immediate: perms.canManage.value })
 const { data: details, refresh, error: loadError } = await useFetch<EmployeeDetails>(`/api/employees/${route.params.id}`, {
   immediate: !isNew,
 })
@@ -39,6 +41,7 @@ const form = reactive({
   departmentId: null as number | null,
   branchId: null as number | null,
   baseSalary: 0,
+  allowances: [] as { typeId: number, amount: number }[],
   hireDate: '',
   isActive: true,
   sickLeaveDays: null as number | null,
@@ -68,6 +71,7 @@ function fillForm() {
     departmentId: u.departmentId,
     branchId: u.branchId,
     baseSalary: u.baseSalary,
+    allowances: [],
     hireDate: u.hireDate ?? '',
     isActive: u.isActive,
     sickLeaveDays: u.sickLeaveDays,
@@ -166,6 +170,7 @@ async function save() {
   const { password, mustChangePassword, ...fields } = form
   const body = {
     ...fields,
+    ...(isNew ? { allowances: form.allowances.filter(item => item.typeId > 0 && item.amount > 0) } : {}),
     ...(password ? { password, mustChangePassword } : {}),
     email: form.email || null,
     position: form.position || null,
@@ -181,6 +186,7 @@ async function save() {
     }
     await $fetch(`/api/employees/${route.params.id}`, { method: 'PATCH', body })
     await refresh()
+    await refreshAllowanceTypes()
     fillForm()
     editing.value = false
     message.value = t('common.saved')
@@ -258,10 +264,14 @@ async function resetPassword() {
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.hireDate') }}</dt><dd class="ltr-nums">{{ formatDate(details.user.hireDate) }}</dd></div>
         <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('employees.daysOff') }}</dt><dd class="text-end">{{ daysLabel(details.user.weekendDays) }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('salary.base') }}</dt><dd class="ltr-nums">{{ formatMoney(details.user.baseSalary, locale) }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('salary.allowances') }}</dt><dd class="ltr-nums">{{ formatMoney(details.salary.allowances, locale) }}</dd></div>
+        <div v-for="item in details.salary.allowanceItems" :key="item.id" class="flex justify-between px-4 pb-3 text-xs text-slate-500"><dt>{{ locale === 'ar' ? item.nameAr : item.nameEn }}</dt><dd class="ltr-nums">{{ formatMoney(item.amount, locale) }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="font-semibold">{{ t('salary.gross') }}</dt><dd class="ltr-nums font-semibold">{{ formatMoney(details.salary.grossSalary, locale) }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('salary.netThisMonth') }}</dt><dd class="ltr-nums font-bold text-brand-700">{{ formatMoney(details.salary.net, locale) }}</dd></div>
       </dl>
 
       <RecurringDeductions :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
+      <EmployeeAllowances :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
 
       <EmployeeAttendanceAreas :employee-id="details.user.id" :can-edit="perms.canManage.value" />
 
@@ -361,6 +371,17 @@ async function resetPassword() {
         <label class="label" for="salary">{{ t('salary.base') }}</label>
         <input id="salary" v-model.number="form.baseSalary" class="input" type="number" min="0" step="0.001" required>
       </div>
+      <div v-if="isNew" class="space-y-3 sm:col-span-2">
+        <div><p class="label">{{ t('allowances.title') }}</p><p class="text-xs text-slate-500">{{ t('allowances.hint') }}</p></div>
+        <p v-if="!allowanceTypes?.length" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ t('allowances.defineTypesFirst') }} <NuxtLink to="/admin/allowance-types" class="font-semibold underline">{{ t('allowances.manageTypes') }}</NuxtLink></p>
+        <div v-for="(item, index) in form.allowances" :key="index" class="grid grid-cols-[1fr_8rem_auto] items-end gap-2">
+          <label class="min-w-0 text-xs text-slate-500">{{ t('allowances.name') }}<select v-model.number="item.typeId" class="input mt-1" required><option :value="0" disabled>{{ t('common.choose') }}</option><option v-for="type in allowanceTypes" :key="type.id" :value="type.id">{{ locale === 'ar' ? type.nameAr : type.nameEn }}</option></select></label>
+          <label class="text-xs text-slate-500">{{ t('allowances.amount') }}<input v-model.number="item.amount" class="input mt-1 ltr-nums" type="number" min="0" step="0.001"></label>
+          <button type="button" class="btn-ghost px-2" :aria-label="t('allowances.remove')" @click="form.allowances.splice(index, 1)"><AppIcon name="close" :size="18" /></button>
+        </div>
+        <p class="text-end text-sm font-semibold">{{ t('salary.gross') }}: {{ formatMoney(Number(form.baseSalary) + form.allowances.reduce((sum, item) => sum + (Number(item.amount) || 0), 0), locale) }}</p>
+        <button v-if="allowanceTypes?.length" type="button" class="btn-secondary w-full" @click="form.allowances.push({ typeId: 0, amount: 0 })">{{ t('allowances.add') }}</button>
+      </div>
       <div>
         <label class="label" for="hireDate">{{ t('profile.hireDate') }}</label>
         <input id="hireDate" v-model="form.hireDate" class="input" type="date">
@@ -436,5 +457,7 @@ async function resetPassword() {
 
     <!-- Same card while editing the employee -->
     <RecurringDeductions v-if="editing && !isNew && details" :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
+    <EmployeeAllowances v-if="editing && !isNew && details" :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
+    <AllowanceTypesManager v-if="editing && !isNew && details && perms.canManage.value" />
   </div>
 </template>

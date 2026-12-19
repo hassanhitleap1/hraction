@@ -1,6 +1,6 @@
 import { prisma } from './prisma'
 import type { LeaveType, User } from '@prisma/client'
-import { accruedLeaveDays, annualLeaveEntitlement, closeLeaveYears, computeSalary, departureLeaveDays, HOURS_PER_DAY, monthKey, yearRange } from '#shared/business/calc'
+import { accruedLeaveDays, addMonths, annualLeaveEntitlement, closeLeaveYears, computeSalaryWithAllowances, departureLeaveDays, HOURS_PER_DAY, monthKey, yearRange } from '#shared/business/calc'
 import type { HrSettings } from '#shared/business/types'
 
 /** Requests that count against the balance: approved ones and the ones still waiting (reserved). */
@@ -256,22 +256,36 @@ export async function recurringFor(userIds: number[], month: string) {
   }))
 }
 
+/** Monthly allowances active in a month; historical rows stay active only for their original months. */
+export async function allowancesFor(userIds: number[], month: string) {
+  if (!userIds.length) return []
+  const rows = await prisma.employeeAllowance.findMany({
+    where: { userId: { in: userIds }, startMonth: { lte: month }, OR: [{ endMonth: null }, { endMonth: { gte: month } }] },
+    include: { type: true },
+    orderBy: [{ type: { sortOrder: 'asc' } }, { typeId: 'asc' }],
+  })
+  return rows.map(row => ({ id: row.id, typeId: row.typeId, userId: row.userId, nameAr: row.type.nameAr, nameEn: row.type.nameEn, amount: Number(row.amount) }))
+}
+
 /** Salary of a month: base − advance installments − monthly deductions − applied one-time deductions. */
 export async function getSalary(user: Pick<User, 'id' | 'baseSalary'>, month: string) {
-  const [installments, deductions, recurring] = await Promise.all([
+  const [installments, deductions, recurring, allowances] = await Promise.all([
     prisma.advanceInstallment.findMany({ where: { userId: user.id, month }, select: { amount: true } }),
     prisma.deduction.findMany({ where: { userId: user.id, month, status: 'APPLIED' }, select: { amount: true } }),
     recurringFor([user.id], month),
+    allowancesFor([user.id], month),
   ])
   return {
     month,
-    ...computeSalary(
+    ...computeSalaryWithAllowances(
       Number(user.baseSalary),
+      allowances.map(a => a.amount),
       installments.map(i => Number(i.amount)),
       deductions.map(d => Number(d.amount)),
       recurring.map(r => r.amount),
     ),
     /** What the monthly deductions are made of (for the salary slip) */
     recurringItems: recurring.map(({ userId: _userId, ...item }) => item),
+    allowanceItems: allowances.map(({ userId: _userId, ...item }) => item),
   }
 }

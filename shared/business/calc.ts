@@ -121,6 +121,30 @@ export interface SalaryBreakdown {
   net: number
 }
 
+export interface SalaryWithAllowances extends SalaryBreakdown {
+  allowances: number
+  grossSalary: number
+}
+
+/** Gross salary includes the employee's base salary and recurring allowances, before deductions. */
+export function computeSalaryWithAllowances(
+  baseSalary: number | string,
+  allowances: Array<number | string>,
+  advanceInstallments: Array<number | string>,
+  deductions: Array<number | string>,
+  recurring: Array<number | string> = [],
+): SalaryWithAllowances {
+  const base = toFils(baseSalary)
+  const extra = allowances.reduce<number>((sum, value) => sum + toFils(value), 0)
+  const breakdown = computeSalary(fromFils(base + extra), advanceInstallments, deductions, recurring)
+  return {
+    ...breakdown,
+    baseSalary: fromFils(base),
+    allowances: fromFils(extra),
+    grossSalary: fromFils(base + extra),
+  }
+}
+
 /** Net salary = base − advance installments − monthly deductions − applied one-time deductions of the month. */
 export function computeSalary(
   baseSalary: number | string,

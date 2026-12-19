@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
           userId,
           month,
           baseSalary: calculated.baseSalary,
+          allowances: calculated.allowances,
           advances: calculated.advances,
           deductions: calculated.deductions,
           recurring: calculated.recurring,

@@ -1,7 +1,7 @@
 // Salaries of a month — director: his team; HR / IT / CEO: everyone.
 // Shows the live calculation and whether HR already generated (saved) the month.
 import { z } from 'zod'
-import { computeSalary, isValidMonth, monthKey, sumMoney } from '#shared/business/calc'
+import { computeSalaryWithAllowances, isValidMonth, monthKey, sumMoney } from '#shared/business/calc'
 
 const schema = z.object({
   month: z.string().refine(isValidMonth).optional(),
@@ -23,26 +23,28 @@ export default defineEventHandler(async (event) => {
   })
   const ids = users.map(u => u.id)
 
-  const [installments, deductions, records, recurringItems] = await Promise.all([
+  const [installments, deductions, records, recurringItems, allowanceItems] = await Promise.all([
     prisma.advanceInstallment.groupBy({ by: ['userId'], where: { month, userId: { in: ids } }, _sum: { amount: true } }),
     prisma.deduction.groupBy({ by: ['userId'], where: { month, status: 'APPLIED', userId: { in: ids } }, _sum: { amount: true } }),
     prisma.salaryRecord.findMany({ where: { month, userId: { in: ids } }, include: { payment: true } }),
     recurringFor(ids, month),
+    allowancesFor(ids, month),
   ])
   const sumFor = (rows: { userId: number, _sum: { amount: unknown } }[], id: number) =>
     Number(rows.find(r => r.userId === id)?._sum.amount ?? 0)
 
   const rows = users.map((u) => {
     const mine = recurringItems.filter(i => i.userId === u.id)
+    const mineAllowances = allowanceItems.filter(i => i.userId === u.id)
     const record = records.find(r => r.userId === u.id)
     const salary = record
       ? {
-          baseSalary: Number(record.baseSalary), advances: Number(record.advances),
+          baseSalary: Number(record.baseSalary), allowances: Number(record.allowances), grossSalary: Number(record.baseSalary) + Number(record.allowances), advances: Number(record.advances),
           deductions: Number(record.deductions), recurring: Number(record.recurring), net: Number(record.net),
         }
-      : computeSalary(Number(u.baseSalary), [sumFor(installments, u.id)], [sumFor(deductions, u.id)], mine.map(i => i.amount))
+      : computeSalaryWithAllowances(Number(u.baseSalary), mineAllowances.map(i => i.amount), [sumFor(installments, u.id)], [sumFor(deductions, u.id)], mine.map(i => i.amount))
     return {
-      user: userSummary(u), ...salary, saved: Boolean(record),
+      user: userSummary(u), ...salary, allowanceItems: mineAllowances.map(({ userId: _userId, ...item }) => item), saved: Boolean(record),
       paid: Boolean(record?.payment), paidAt: record?.payment?.paidAt ?? null,
       paymentAmount: record?.payment ? Number(record.payment.amount) : null,
     }
@@ -59,8 +61,9 @@ export default defineEventHandler(async (event) => {
   return {
     month,
     rows,
-    totals: computeSalary(
+    totals: computeSalaryWithAllowances(
       rows.reduce((a, r) => a + r.baseSalary, 0),
+      rows.map(r => r.allowances),
       rows.map(r => r.advances),
       rows.map(r => r.deductions),
       rows.map(r => r.recurring),
