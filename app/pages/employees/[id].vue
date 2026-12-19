@@ -17,7 +17,7 @@ if (isNew && !perms.canManage.value) await navigateTo('/employees')
 
 interface EmployeeDetails {
   user: EmployeeItem
-  balances: { annual: Balance, sick: Balance, hourly: Balance }
+  balances: { annual: Balance, sick: Balance, hourly: Balance, departure: Balance }
   salary: { month: string, baseSalary: number, advances: number, deductions: number, recurring: number, net: number }
 }
 
@@ -261,13 +261,15 @@ async function resetPassword() {
 
       <EmployeeAttendanceAreas :employee-id="details.user.id" :can-edit="perms.canManage.value" />
 
-      <div class="grid grid-cols-3 gap-3 text-center">
+      <div class="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
         <div class="card p-3"><p class="text-xs text-slate-500">{{ t('subtypes.annual') }}</p><p class="mt-1 font-bold">{{ details.balances.annual.remaining }}/{{ details.balances.annual.earned }}</p></div>
         <div class="card p-3"><p class="text-xs text-slate-500">{{ t('subtypes.sick') }}</p><p class="mt-1 font-bold">{{ details.balances.sick.remaining }}/{{ details.balances.sick.earned }}</p></div>
-        <div class="card p-3"><p class="text-xs text-slate-500">{{ t('kinds.HOURLY_LEAVE') }}</p><p class="mt-1 font-bold">{{ details.balances.hourly.remaining }}/{{ details.balances.hourly.allowance }}</p></div>
+        <div class="card p-3"><p class="text-xs text-slate-500">{{ t('departureLedger.hours') }}</p><p class="mt-1 font-bold">{{ details.balances.departure.remaining }}/{{ details.balances.departure.allowance }}</p></div>
+        <div class="card p-3"><p class="text-xs text-slate-500">{{ t('kinds.HOURLY_LEAVE') }} · {{ t('subtypes.annual') }}</p><p class="mt-1 font-bold">{{ details.balances.hourly.remaining }}/{{ details.balances.hourly.allowance }}</p></div>
       </div>
 
       <LeaveLedger :employee-id="details.user.id" :can-edit="perms.canManage.value" @saved="refresh" />
+      <DepartureLedger :employee-id="details.user.id" :can-edit="perms.canManage.value" />
 
       <div class="card divide-y divide-slate-100 text-sm font-medium">
         <NuxtLink v-for="k in (['hourly-leave', 'vacation', 'advance'] as const)" :key="k" :to="`/requests/${k}?scope=team&userId=${details.user.id}`" class="flex items-center justify-between p-4 hover:bg-slate-50">

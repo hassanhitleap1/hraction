@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RequestItem } from '~/composables/types'
 
-defineProps<{ request: RequestItem, showUser?: boolean }>()
+defineProps<{ request: RequestItem, showUser?: boolean, showDepartment?: boolean }>()
 const { t, locale } = useI18n()
 </script>
 
@@ -12,6 +12,7 @@ const { t, locale } = useI18n()
         <UserAvatar v-if="showUser" :name="request.user.name" :src="request.user.photoUrl" :size="38" />
         <div class="min-w-0">
           <p v-if="showUser" class="truncate font-semibold text-slate-900">{{ request.user.name }}</p>
+          <p v-else-if="showDepartment" class="truncate font-semibold text-slate-900">{{ request.user.department ? localName(request.user.department, locale) : '—' }}</p>
           <p class="text-sm font-semibold" :class="showUser ? 'text-slate-500' : 'text-slate-900'">
             {{ t(`kinds.${request.kind}`) }}<template v-if="request.subtype"> · {{ t(`subtypes.${request.subtype}`) }}</template>
           </p>

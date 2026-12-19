@@ -55,7 +55,7 @@ async function decide(type: 'request' | 'deduction', id: number, decision: 'appr
 
     <div class="space-y-3">
       <div v-for="r in requests" :key="`r-${r.id}`" class="space-y-2">
-        <RequestCard :request="r" show-user />
+        <RequestCard :request="r" show-department />
         <div class="grid grid-cols-2 gap-2">
           <button type="button" class="btn-success" :disabled="busyId === `request-${r.id}`" @click="decide('request', r.id, 'approve')">
             <AppIcon name="check" :size="18" />{{ t('approvals.approve') }}

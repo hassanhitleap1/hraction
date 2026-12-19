@@ -34,10 +34,7 @@ const color = (e: Entry) =>
   e.kind === 'EXPIRED' ? 'text-rose-600' : e.kind === 'ADJUSTMENT' && e.days < 0 ? 'text-rose-600' : 'text-emerald-700'
 
 // Add form
-const yearChoices = computed(() => {
-  const first = data.value?.firstYear ?? thisYear
-  return Array.from({ length: Math.max(1, thisYear - first + 1) }, (_, i) => thisYear - i)
-})
+const yearChoices = computed(() => [thisYear, thisYear - 1].filter(y => y >= (data.value?.firstYear ?? thisYear) || y === thisYear - 1))
 const form = reactive({ leaveType: 'ANNUAL' as 'ANNUAL' | 'SICK', kind: 'OPENING' as 'OPENING' | 'ADJUSTMENT', year: thisYear, days: 0, note: '' })
 
 const error = ref('')

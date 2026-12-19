@@ -55,6 +55,13 @@ export default defineEventHandler(async (event) => {
       const already = Number(sameDay._sum.hours ?? 0)
       const cost = departureLeaveDays(already + hours) - departureLeaveDays(already)
       const balances = await getBalances(user, settings, date)
+      // Existing employees may not have an opening departure balance entered yet; keep the existing annual-leave
+      // validation active until management has configured this year's departure-hours balance.
+      const departureLedger = await prisma.departureLedger.findUnique({ where: { userId_year: { userId: user.id, year: date.getUTCFullYear() } } })
+      if (departureLedger) {
+        const departureBalance = checkBalance(balances.departure.earned, balances.departure.used, hours)
+        if (!departureBalance.ok) fail(400, 'insufficient_departure_balance', { remaining: departureBalance.remaining })
+      }
       const check = checkBalance(balances.annual.earned, balances.annual.used, cost)
       if (!check.ok && cost > 0) fail(400, 'insufficient_hourly_balance', { remaining: check.remaining })
     }

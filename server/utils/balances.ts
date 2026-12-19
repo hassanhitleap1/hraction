@@ -25,6 +25,7 @@ export interface Balances {
   annual: Balance
   sick: Balance
   hourly: Balance
+  departure: Balance
   hasPendingAdvance: boolean
 }
 
@@ -53,7 +54,7 @@ export async function getBalances(
   const month = monthKey(ref)
   const y = yearRange(year)
   
-  const [vacations, departures, pendingAdvance] = await Promise.all([
+  const [vacations, departures, pendingAdvance, departureOpening] = await Promise.all([
     prisma.request.groupBy({
       by: ['subtype'],
       where: {
@@ -78,6 +79,7 @@ export async function getBalances(
     prisma.request.count({
       where: { userId: user.id, kind: 'ADVANCE', status: { in: ['PENDING_DIRECTOR', 'PENDING_HR'] } },
     }),
+    prisma.departureLedger.findUnique({ where: { userId_year: { userId: user.id, year } }, select: { hours: true } }),
   ])
 
   const usedDays = (subtype: string) => vacations.find(v => v.subtype === subtype)?._sum.days ?? 0
@@ -91,6 +93,7 @@ export async function getBalances(
   }
   let departureDays = 0
   for (const h of hoursByDate.values()) departureDays += departureLeaveDays(h)
+  const departureHoursUsed = [...hoursByDate.values()].reduce((sum, h) => sum + h, 0)
 
   const yearly = annualLeaveEntitlement(user.hireDate, ref)
   const sickYearly = user.sickLeaveDays ?? settings.sickLeaveDays
@@ -108,6 +111,7 @@ export async function getBalances(
     month,
     annual,
     sick: balance(sickYearly, usedDays('sick'), sickYearly + carry.sick.adjustments, carry.sick.carry, carry.sick.adjustments),
+    departure: balance(Number(departureOpening?.hours ?? 0), departureHoursUsed),
     // Departures come out of the annual balance: shown as hours (8 hours = 1 day)
     hourly: balance(annual.earned * HOURS_PER_DAY, annual.used * HOURS_PER_DAY),
     hasPendingAdvance: pendingAdvance > 0,

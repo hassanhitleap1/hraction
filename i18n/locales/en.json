@@ -41,7 +41,8 @@
     "documents": "My appendices",
     "attendance": "Attendance",
     "assistant": "Voice assistant",
-    "attendanceLocations": "Attendance areas"
+    "attendanceLocations": "Attendance areas",
+    "warehouse": "Warehouse"
   },
   "roles": {
     "EMPLOYEE": "Employee",
@@ -49,6 +50,27 @@
     "HR": "HR",
     "IT": "IT",
     "CEO": "CEO"
+  },
+  "warehouse": {
+    "title": "Warehouse",
+    "hint": "View item balances and stock movements.",
+    "addItem": "Add item",
+    "itemName": "Item name",
+    "sku": "Item code (optional)",
+    "unit": "Unit (for example: piece, box)",
+    "receiveStock": "Receive stock",
+    "selectItem": "Select item",
+    "quantity": "Quantity",
+    "noteOptional": "Note (optional)",
+    "items": "Items and balances",
+    "outOfStock": "Out of stock",
+    "take": "Issue",
+    "movements": "Movement history",
+    "movementsHint": "Employees see only their own movements. Use the dates to filter the period.",
+    "in": "Received",
+    "out": "Issued",
+    "emptyItems": "There are no warehouse items yet.",
+    "emptyMovements": "There are no movements in this period."
   },
   "kinds": {
     "HOURLY_LEAVE": "Hourly leave",
@@ -367,6 +389,9 @@
     "confirmDeleteType": "Delete this type?"
   },
   "settings": {
+    "employeeBalances": "Employee balances",
+    "chooseEmployee": "Select an employee",
+    "employeeBalancesHint": "View and update vacation and departure balances for this year and last year. Changes are saved and used immediately in employee requests.",
     "annualLeaveDays": "Annual vacation (days/year)",
     "sickLeaveDays": "Sick vacation (days/year)",
     "hourlyLeaveHoursPerMonth": "Hourly leave (hours/month)",
@@ -438,6 +463,7 @@
     "no_working_days": "The selected period has no working days.",
     "overlapping_vacation": "You already have a vacation in this period.",
     "insufficient_hourly_balance": "Not enough leave balance for this departure (3 hours on the same day = a full day). {remaining} day(s) left.",
+    "insufficient_departure_balance": "Not enough departure hours. {remaining} hour(s) left.",
     "insufficient_vacation_balance": "Not enough vacation balance. {remaining} day(s) left.",
     "advance_exceeds_salary": "The advance is larger than your salary ({max}).",
     "too_many_installments": "The maximum is {max} installments.",
@@ -664,5 +690,13 @@
       "CARRY_IN": "Carried over from last year",
       "EXPIRED": "Lost at the end of the year"
     }
+  },
+  "departureLedger": {
+    "title": "Annual departure balance",
+    "hint": "Management enters personal departure hours for each year. Personal departures reduce this balance; work departures do not.",
+    "hours": "hours",
+    "empty": "No departure balance has been entered yet.",
+    "notEntered": "Balance has not been entered yet.",
+    "save": "Save yearly balance"
   }
 }

@@ -10,6 +10,12 @@ const apiError = useApiError()
 useHead({ title: () => t('nav.settings') })
 
 const { data } = await useFetch<HrSettings>('/api/settings', { key: 'hr-settings' })
+const { data: employees } = await useFetch<import('~/composables/types').EmployeeItem[]>('/api/employees', { query: { active: 'true' }, key: 'settings-balance-employees' })
+const selectedEmployeeId = ref<number | null>(null)
+const { data: selectedEmployee, refresh: refreshEmployee } = await useFetch<any>(
+  () => selectedEmployeeId.value ? `/api/employees/${selectedEmployeeId.value}` : '/api/employees/1',
+  { key: 'settings-selected-employee', immediate: false, watch: [selectedEmployeeId], onResponseError: () => {} },
+)
 const form = reactive<HrSettings>({
   sickLeaveDays: 14,
   hourlyLeaveHoursPerMonth: 8,
@@ -97,5 +103,29 @@ async function save() {
 
       <button v-if="perms.canManage.value" type="submit" class="btn-primary w-full" :disabled="saving">{{ t('common.save') }}</button>
     </form>
+
+    <section class="card mt-5 space-y-4 p-5">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">{{ t('settings.employeeBalances') }}</h2>
+        <p class="text-sm text-slate-500">{{ t('settings.employeeBalancesHint') }}</p>
+      </div>
+      <label class="text-sm font-medium text-slate-700">
+        {{ t('settings.chooseEmployee') }}
+        <select v-model.number="selectedEmployeeId" class="input mt-1">
+          <option :value="null">{{ t('settings.chooseEmployee') }}</option>
+          <option v-for="employee in employees ?? []" :key="employee.id" :value="employee.id">{{ employee.name }} · {{ employee.phone }}</option>
+        </select>
+      </label>
+      <template v-if="selectedEmployee">
+        <div class="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+          <div class="rounded-xl bg-brand-50 p-3"><p class="text-xs text-slate-500">{{ t('subtypes.annual') }}</p><p class="font-bold">{{ selectedEmployee.balances.annual.remaining }} / {{ selectedEmployee.balances.annual.earned }}</p></div>
+          <div class="rounded-xl bg-brand-50 p-3"><p class="text-xs text-slate-500">{{ t('subtypes.sick') }}</p><p class="font-bold">{{ selectedEmployee.balances.sick.remaining }} / {{ selectedEmployee.balances.sick.earned }}</p></div>
+          <div class="rounded-xl bg-brand-50 p-3"><p class="text-xs text-slate-500">{{ t('departureLedger.hours') }}</p><p class="font-bold">{{ selectedEmployee.balances.departure.remaining }} / {{ selectedEmployee.balances.departure.allowance }}</p></div>
+          <div class="rounded-xl bg-brand-50 p-3"><p class="text-xs text-slate-500">{{ t('kinds.HOURLY_LEAVE') }}</p><p class="font-bold">{{ selectedEmployee.balances.hourly.remaining }} / {{ selectedEmployee.balances.hourly.allowance }}</p></div>
+        </div>
+        <LeaveLedger :employee-id="selectedEmployee.user.id" :can-edit="perms.canManage.value" @saved="refreshEmployee" />
+        <DepartureLedger :employee-id="selectedEmployee.user.id" :can-edit="perms.canManage.value" @saved="refreshEmployee" />
+      </template>
+    </section>
   </div>
 </template>
