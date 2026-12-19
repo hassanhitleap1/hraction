@@ -5,7 +5,7 @@ export type Role = 'EMPLOYEE' | 'DIRECTOR' | 'HR' | 'IT' | 'CEO'
 
 export type RequestKind = 'HOURLY_LEAVE' | 'VACATION' | 'ADVANCE'
 
-export type RequestStatus = 'PENDING_DIRECTOR' | 'PENDING_HR' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
+export type RequestStatus = 'PENDING_DIRECTOR' | 'PENDING_HR' | 'PENDING_CEO' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
 
 export type DeductionStatus = 'PENDING_HR' | 'APPLIED' | 'REJECTED'
 

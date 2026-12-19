@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// First login (shown once): new password + department (+ branch for Retail) + language.
-import type { LookupsResponse } from '~/composables/types'
+// First login (shown once): new password + language.
 
 definePageMeta({ layout: 'auth' })
 
@@ -10,21 +9,14 @@ const apiError = useApiError()
 
 useHead({ title: () => t('setup.title') })
 
-const { data: lookups } = await useFetch<LookupsResponse>('/api/lookups', { key: 'lookups' })
-
 const form = reactive({
   newPassword: '',
   confirmPassword: '',
-  departmentId: null as number | null,
-  branchId: null as number | null,
   locale: (locale.value === 'en' ? 'en' : 'ar') as 'ar' | 'en',
 })
 const error = ref('')
 const loading = ref(false)
 
-const department = computed(() => lookups.value?.departments.find(d => d.id === form.departmentId))
-const needsDepartment = computed(() => user.value?.role === 'EMPLOYEE' || user.value?.role === 'DIRECTOR')
-watch(() => form.departmentId, () => (form.branchId = null))
 watch(() => form.locale, l => setLocale(l))
 
 async function submit() {
@@ -66,25 +58,6 @@ async function submit() {
     <div>
       <label class="label" for="confirmPassword">{{ t('setup.confirmPassword') }}</label>
       <input id="confirmPassword" v-model="form.confirmPassword" class="input" type="password" autocomplete="new-password" required>
-    </div>
-
-    <div>
-      <label class="label" for="department">
-        {{ t('setup.department') }}
-        <span v-if="!needsDepartment" class="font-normal text-slate-400">({{ t('common.optional') }})</span>
-      </label>
-      <select id="department" v-model="form.departmentId" class="input" :required="needsDepartment">
-        <option :value="null" disabled>{{ t('common.choose') }}</option>
-        <option v-for="d in lookups?.departments" :key="d.id" :value="d.id">{{ localName(d, locale) }}</option>
-      </select>
-    </div>
-
-    <div v-if="department?.hasBranches">
-      <label class="label" for="branch">{{ t('setup.branch') }}</label>
-      <select id="branch" v-model="form.branchId" class="input" required>
-        <option :value="null" disabled>{{ t('common.choose') }}</option>
-        <option v-for="b in department.branches" :key="b.id" :value="b.id">{{ localName(b, locale) }}</option>
-      </select>
     </div>
 
     <div>

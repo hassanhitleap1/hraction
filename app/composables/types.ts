@@ -15,7 +15,7 @@ export interface RequestItem {
   id: number
   kind: 'HOURLY_LEAVE' | 'VACATION' | 'ADVANCE'
   subtype: string | null
-  status: 'PENDING_DIRECTOR' | 'PENDING_HR' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
+  status: 'PENDING_DIRECTOR' | 'PENDING_HR' | 'PENDING_CEO' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
   date: string | null
   fromTime: string | null
   toTime: string | null
@@ -35,6 +35,10 @@ export interface RequestItem {
   hrDecision: string | null
   hrComment: string | null
   hrDecidedAt: string | null
+  ceo: { id: number, name: string } | null
+  ceoDecision: string | null
+  ceoComment: string | null
+  ceoDecidedAt: string | null
   createdAt: string
   canDecide: boolean
   canCancel: boolean
@@ -72,6 +76,8 @@ export interface EmployeeItem {
   isActive: boolean
   mustChangePassword: boolean
   sickLeaveDays: number | null
+  showAnnualBalance: boolean
+  showDepartureBalance: boolean
   /** His own weekly days off (0 = Sunday … 6 = Saturday); null = the company setting */
   weekendDays: number[] | null
 }

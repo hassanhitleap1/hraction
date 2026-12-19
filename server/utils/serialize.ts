@@ -35,6 +35,8 @@ export function serializeUser(u: UserWithOrg) {
     mustChangePassword: u.mustChangePassword,
     isActive: u.isActive,
     sickLeaveDays: u.sickLeaveDays,
+    showAnnualBalance: u.showAnnualBalance,
+    showDepartureBalance: u.showDepartureBalance,
     /** His own weekly days off; null = the company setting */
     weekendDays: parseWeekendDays(u.weekendDays),
   }
@@ -57,6 +59,7 @@ export type RequestWithPeople = Request & {
   user: UserWithOrg
   director?: User | null
   hr?: User | null
+  ceo?: User | null
 }
 
 export function serializeRequest(r: RequestWithPeople, actor: OrgPerson) {
@@ -84,8 +87,12 @@ export function serializeRequest(r: RequestWithPeople, actor: OrgPerson) {
     hrDecision: r.hrDecision,
     hrComment: r.hrComment,
     hrDecidedAt: r.hrDecidedAt?.toISOString() ?? null,
+    ceo: r.ceo ? { id: r.ceo.id, name: r.ceo.name } : null,
+    ceoDecision: r.ceoDecision,
+    ceoComment: r.ceoComment,
+    ceoDecidedAt: r.ceoDecidedAt?.toISOString() ?? null,
     createdAt: r.createdAt.toISOString(),
-    canDecide: canDecide(actor, toOrgPerson(r.user), r.status),
+    canDecide: canDecide(actor, toOrgPerson(r.user), r.status, r.kind),
     canCancel: canCancel(actor, r.userId, r.status),
   }
 }
@@ -118,6 +125,7 @@ export const requestInclude = {
   user: { include: { department: true, branch: true } },
   director: true,
   hr: true,
+  ceo: true,
 } as const
 
 export const deductionInclude = {

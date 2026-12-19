@@ -32,14 +32,14 @@ const tiles = computed(() => {
       to: '/requests/hourly-leave',
       icon: 'leave',
       title: t('kinds.HOURLY_LEAVE'),
-      hint: b ? t('home.hoursLeft', { n: b.hourly.remaining, total: b.hourly.allowance }) : '',
+      hint: b && me.value?.user.showDepartureBalance ? t('home.hoursLeft', { n: b.hourly.remaining, total: b.hourly.allowance }) : '',
       color: 'bg-sky-50 text-sky-600',
     },
     {
       to: '/requests/vacation',
       icon: 'vacation',
       title: t('kinds.VACATION'),
-      hint: b ? t('home.daysLeft', { n: b.annual.remaining, total: b.annual.allowance }) : '',
+      hint: b && me.value?.user.showAnnualBalance ? t('home.daysLeft', { n: b.annual.remaining, total: b.annual.allowance }) : '',
       color: 'bg-emerald-50 text-emerald-600',
     },
     {
@@ -197,7 +197,7 @@ const tiles = computed(() => {
 
     <!-- Vacation balances -->
     <div v-if="me" class="mt-4 grid grid-cols-2 gap-3">
-      <div class="card p-4">
+      <div v-if="me.user.showAnnualBalance" class="card p-4">
         <p class="text-xs text-slate-500">{{ t('subtypes.annual') }}</p>
         <p class="mt-1 text-xl font-bold text-slate-900">{{ me.balances.annual.remaining }} <span class="text-sm font-normal text-slate-400">/ {{ me.balances.annual.earned }}</span></p>
       </div>

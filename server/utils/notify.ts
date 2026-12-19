@@ -6,6 +6,8 @@ import type { Prisma, Role } from '@prisma/client'
  * Notification types — each one has a translation under `notifications.types.<type>` (ar.json / en.json).
  *  request_submitted          → director / HR: someone submitted a request
  *  request_awaiting_hr        → HR: the director approved, HR decision needed
+ *  request_awaiting_ceo       → CEO: HR approved, CEO decision needed
+ *  request_hr_approved        → employee: HR approved, waiting for CEO
  *  request_director_approved  → employee: the director approved, waiting for HR
  *  request_approved           → employee: final approval
  *  request_rejected           → employee: rejected
@@ -16,6 +18,8 @@ import type { Prisma, Role } from '@prisma/client'
 export type NotificationType =
   | 'request_submitted'
   | 'request_awaiting_hr'
+  | 'request_awaiting_ceo'
+  | 'request_hr_approved'
   | 'request_director_approved'
   | 'request_approved'
   | 'request_rejected'

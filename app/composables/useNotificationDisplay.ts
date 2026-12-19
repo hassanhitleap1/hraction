@@ -9,6 +9,8 @@ export interface NotificationView {
 const ICONS: Record<string, { icon: string, color: string }> = {
   request_submitted: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
   request_awaiting_hr: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
+  request_awaiting_ceo: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
+  request_hr_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
   request_director_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
   request_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
   request_rejected: { icon: 'x', color: 'bg-rose-50 text-rose-600' },

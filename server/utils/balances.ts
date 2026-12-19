@@ -4,7 +4,7 @@ import { accruedLeaveDays, annualLeaveEntitlement, closeLeaveYears, computeSalar
 import type { HrSettings } from '#shared/business/types'
 
 /** Requests that count against the balance: approved ones and the ones still waiting (reserved). */
-export const COUNTING_STATUSES = ['PENDING_DIRECTOR', 'PENDING_HR', 'APPROVED'] as const
+export const COUNTING_STATUSES = ['PENDING_DIRECTOR', 'PENDING_HR', 'PENDING_CEO', 'APPROVED'] as const
 
 export interface Balance {
   /** Days (or hours) per year / month. Annual: 14, or 21 after more than 5 years of service (from the hire date). */
@@ -77,7 +77,7 @@ export async function getBalances(
       select: { date: true, hours: true },
     }),
     prisma.request.count({
-      where: { userId: user.id, kind: 'ADVANCE', status: { in: ['PENDING_DIRECTOR', 'PENDING_HR'] } },
+      where: { userId: user.id, kind: 'ADVANCE', status: { in: ['PENDING_DIRECTOR', 'PENDING_HR', 'PENDING_CEO'] } },
     }),
     prisma.departureLedger.findUnique({ where: { userId_year: { userId: user.id, year } }, select: { hours: true } }),
   ])

@@ -106,7 +106,7 @@ export default defineEventHandler(async (event) => {
       fail(400, 'too_many_installments', { max: settings.maxAdvanceInstallments })
     }
     const pending = await prisma.request.count({
-      where: { userId: user.id, kind: 'ADVANCE', status: { in: ['PENDING_DIRECTOR', 'PENDING_HR'] } },
+      where: { userId: user.id, kind: 'ADVANCE', status: { in: ['PENDING_DIRECTOR', 'PENDING_HR', 'PENDING_CEO'] } },
     })
     if (pending) fail(400, 'advance_already_pending')
 
@@ -118,7 +118,7 @@ export default defineEventHandler(async (event) => {
     ? await prisma.user.findMany({ where: { role: 'DIRECTOR', isActive: true, departmentId: user.departmentId } })
     : []
   const directors = directorsOf(toOrgPerson(user), candidates)
-  const status = initialRequestStatus(user.role, directors.length > 0)
+  const status = initialRequestStatus(user.role, directors.length > 0, body.kind)
 
   const request = await prisma.request.create({
     data: { ...fields, kind: body.kind, userId: user.id, reason: body.reason || null, status },
@@ -127,10 +127,10 @@ export default defineEventHandler(async (event) => {
 
   await reopenForRequest(request) // a request of a closed year changes its carried-over days
 
-  // Notify the director(s) and HR
+  // All requests now start with HR; CEO gives the final approval.
   const payload = { requestId: request.id, kind: request.kind, name: user.name }
   const link = `/request/${request.id}`
-  await notify([...directors.map(d => d.id), ...(await hrUserIds(user.id))], 'request_submitted', payload, link)
+  await notify(await hrUserIds(user.id), 'request_submitted', payload, link)
   await audit(user.id, 'request_submitted', 'request', request.id, { kind: request.kind, status })
 
   return serializeRequest(request, toOrgPerson(user))

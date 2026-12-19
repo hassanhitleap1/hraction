@@ -50,17 +50,18 @@ export function directorsOf<T extends OrgPerson>(subject: OrgPerson, candidates:
  * Employees with a director → the director first; everyone else (directors, HR, IT, CEO,
  * or employees whose department has no director) → straight to HR.
  */
-export function initialRequestStatus(requesterRole: Role, hasDirector: boolean): RequestStatus {
+export function initialRequestStatus(requesterRole: Role, hasDirector: boolean, kind?: 'HOURLY_LEAVE' | 'VACATION' | 'ADVANCE'): RequestStatus {
+  if (kind) return 'PENDING_HR'
   return requesterRole === 'EMPLOYEE' && hasDirector ? 'PENDING_DIRECTOR' : 'PENDING_HR'
 }
 
 export const isPending = (status: RequestStatus): boolean =>
-  status === 'PENDING_DIRECTOR' || status === 'PENDING_HR'
+  status === 'PENDING_DIRECTOR' || status === 'PENDING_HR' || status === 'PENDING_CEO'
 
 export type DecideError = 'cannot_decide_own' | 'not_pending' | 'forbidden' | 'out_of_scope'
 
 export type DecideResult =
-  | { ok: true, stage: 'director' | 'hr', status: RequestStatus }
+  | { ok: true, stage: 'director' | 'hr' | 'ceo', status: RequestStatus }
   | { ok: false, error: DecideError }
 
 /**
@@ -74,10 +75,21 @@ export function decideRequest(input: {
   requester: OrgPerson
   status: RequestStatus
   decision: Decision
+  kind?: 'HOURLY_LEAVE' | 'VACATION' | 'ADVANCE'
 }): DecideResult {
-  const { actor, requester, status, decision } = input
+  const { actor, requester, status, decision, kind } = input
   if (actor.id === requester.id) return { ok: false, error: 'cannot_decide_own' }
   if (!isPending(status)) return { ok: false, error: 'not_pending' }
+
+  if (kind) {
+    if (status === 'PENDING_HR' && actor.role === 'HR') {
+      return { ok: true, stage: 'hr', status: decision === 'approve' ? 'PENDING_CEO' : 'REJECTED' }
+    }
+    if (status === 'PENDING_CEO' && actor.role === 'CEO') {
+      return { ok: true, stage: 'ceo', status: decision === 'approve' ? 'APPROVED' : 'REJECTED' }
+    }
+    return { ok: false, error: 'forbidden' }
+  }
 
   if (canManage(actor.role)) {
     return { ok: true, stage: 'hr', status: decision === 'approve' ? 'APPROVED' : 'REJECTED' }
@@ -93,8 +105,8 @@ export function decideRequest(input: {
 }
 
 /** Can `actor` act on this request right now? (used to show the approve/reject buttons) */
-export function canDecide(actor: OrgPerson, requester: OrgPerson, status: RequestStatus): boolean {
-  return decideRequest({ actor, requester, status, decision: 'approve' }).ok
+export function canDecide(actor: OrgPerson, requester: OrgPerson, status: RequestStatus, kind?: 'HOURLY_LEAVE' | 'VACATION' | 'ADVANCE'): boolean {
+  return decideRequest({ actor, requester, status, decision: 'approve', kind }).ok
 }
 
 /** The owner can cancel a request while it is still pending. */

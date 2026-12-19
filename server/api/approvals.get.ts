@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
 
   let where: Prisma.RequestWhereInput
   if (canManage(actor.role)) {
-    where = { status: { in: ['PENDING_HR', 'PENDING_DIRECTOR'] }, userId: { not: actor.id } }
+    where = { status: { in: ['PENDING_HR', 'PENDING_DIRECTOR', 'PENDING_CEO'] }, userId: { not: actor.id } }
   }
   else if (actor.role === 'DIRECTOR') {
     where = { status: 'PENDING_DIRECTOR', user: teamWhere(me) }

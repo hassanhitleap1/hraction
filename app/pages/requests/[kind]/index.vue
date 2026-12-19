@@ -40,9 +40,9 @@ const { data: me } = await useMe()
 const balanceText = computed(() => {
   const b = me.value?.balances
   if (!b) return ''
-  if (kind === 'HOURLY_LEAVE') return t('home.hoursLeft', { n: b.hourly.remaining, total: b.hourly.allowance })
+  if (kind === 'HOURLY_LEAVE') return me.value?.user.showDepartureBalance ? t('home.hoursLeft', { n: b.hourly.remaining, total: b.hourly.allowance }) : ''
   if (kind === 'VACATION') {
-    return `${t('subtypes.annual')}: ${b.annual.remaining}/${b.annual.allowance} · ${t('subtypes.sick')}: ${b.sick.remaining}/${b.sick.allowance}`
+    return [me.value?.user.showAnnualBalance ? `${t('subtypes.annual')}: ${b.annual.remaining}/${b.annual.allowance}` : '', `${t('subtypes.sick')}: ${b.sick.remaining}/${b.sick.allowance}`].filter(Boolean).join(' · ')
   }
   return me.value ? `${t('salary.base')}: ${formatMoney(me.value.user.baseSalary, locale.value)}` : ''
 })

@@ -7,7 +7,7 @@ import { parseDateOnly } from '#shared/business/calc'
 
 const schema = z.object({
   kind: z.enum(['HOURLY_LEAVE', 'VACATION', 'ADVANCE']).optional(),
-  status: z.enum(['PENDING_DIRECTOR', 'PENDING_HR', 'APPROVED', 'REJECTED', 'CANCELLED', 'PENDING']).optional(),
+  status: z.enum(['PENDING_DIRECTOR', 'PENDING_HR', 'PENDING_CEO', 'APPROVED', 'REJECTED', 'CANCELLED', 'PENDING']).optional(),
   scope: z.enum(['mine', 'team']).default('mine'),
   userId: z.coerce.number().int().positive().optional(),
   departmentId: z.coerce.number().int().positive().optional(),
@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
 
   const where: Prisma.RequestWhereInput = {}
   if (q.kind) where.kind = q.kind
-  if (q.status === 'PENDING') where.status = { in: ['PENDING_DIRECTOR', 'PENDING_HR'] }
+  if (q.status === 'PENDING') where.status = { in: ['PENDING_DIRECTOR', 'PENDING_HR', 'PENDING_CEO'] }
   else if (q.status) where.status = q.status
 
   if (q.scope === 'mine') {

@@ -107,7 +107,14 @@ const backTo = computed(() => (request.value ? `/requests/${SLUG_BY_KIND[request
           <p v-if="request.hrComment" class="mt-0.5 text-slate-600">“{{ request.hrComment }}”</p>
           <p class="ltr-nums text-xs text-slate-500">{{ formatDateTime(request.hrDecidedAt) }}</p>
         </li>
-        <li v-if="request.status === 'PENDING_DIRECTOR' || request.status === 'PENDING_HR'">
+        <li v-if="request.ceoDecision">
+          <p class="font-medium" :class="request.ceoDecision === 'approved' ? 'text-emerald-700' : 'text-rose-700'">
+            {{ t(`requests.ceo_${request.ceoDecision}`, { name: request.ceo?.name }) }}
+          </p>
+          <p v-if="request.ceoComment" class="mt-0.5 text-slate-600">“{{ request.ceoComment }}”</p>
+          <p class="ltr-nums text-xs text-slate-500">{{ formatDateTime(request.ceoDecidedAt) }}</p>
+        </li>
+        <li v-if="request.status === 'PENDING_DIRECTOR' || request.status === 'PENDING_HR' || request.status === 'PENDING_CEO'">
           <p class="font-medium text-amber-700">{{ t(`status.${request.status}`) }}…</p>
         </li>
         <li v-if="request.status === 'CANCELLED'">

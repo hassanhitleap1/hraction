@@ -18,7 +18,6 @@ const { data: unread } = useNuxtData<{ unread: number }>('unread')
 const nav = computed(() => [
   { to: '/', icon: 'home', label: t('nav.home'), show: true },
   { to: '/attendance', icon: 'clock', label: t('nav.attendance'), show: true },
-  { to: '/warehouse', icon: 'box', label: t('nav.warehouse'), show: true },
   { to: '/announcements', icon: 'megaphone', label: t('nav.announcements'), show: true },
   { to: '/tasks', icon: 'check', label: t('tasks.title'), show: true },
   { to: '/assistant', icon: 'mic', label: t('nav.assistant'), show: true },

@@ -42,8 +42,8 @@ const days = computed(() => {
 const remaining = computed(() => {
   const b = me.value?.balances
   if (!b) return null
-  if (kind === 'HOURLY_LEAVE') return b.hourly.remaining
-  if (kind === 'VACATION') return form.subtype === 'sick' ? b.sick.remaining : b.annual.remaining
+  if (kind === 'HOURLY_LEAVE') return me.value?.user.showDepartureBalance ? b.hourly.remaining : null
+  if (kind === 'VACATION') return form.subtype === 'sick' ? b.sick.remaining : me.value?.user.showAnnualBalance ? b.annual.remaining : null
   return null
 })
 const monthly = computed(() =>

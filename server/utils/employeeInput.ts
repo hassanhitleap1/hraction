@@ -18,6 +18,8 @@ export const employeeSchema = z.object({
   hireDate: z.string().nullable().optional(), // YYYY-MM-DD
   isActive: z.boolean().optional(),
   sickLeaveDays: z.number().int().min(0).max(365).nullable().optional(),
+  showAnnualBalance: z.boolean().optional(),
+  showDepartureBalance: z.boolean().optional(),
   // His weekly days off (0 = Sunday … 6 = Saturday). null = company setting, [] = works every day.
   weekendDays: z.array(z.number().int().min(0).max(6)).max(6).nullable().optional(),
   // Optional password typed by HR / IT. Empty = keep the current one (or phone number for a new employee).
@@ -68,6 +70,8 @@ export async function toEmployeeData(input: EmployeeInput, currentId?: number) {
     // Annual leave is always calculated from the hire date — nothing stored
     annualLeaveDays: null,
     sickLeaveDays: input.sickLeaveDays ?? null,
+    ...(input.showAnnualBalance !== undefined ? { showAnnualBalance: input.showAnnualBalance } : {}),
+    ...(input.showDepartureBalance !== undefined ? { showDepartureBalance: input.showDepartureBalance } : {}),
     // Not sent (e.g. an older client) → leave unchanged
     ...(input.weekendDays !== undefined ? { weekendDays: formatWeekendDays(input.weekendDays) } : {}),
     ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),

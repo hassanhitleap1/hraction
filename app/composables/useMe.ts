@@ -16,6 +16,8 @@ export interface MeResponse {
     baseSalary: number
     hireDate: string | null
     locale: string
+    showAnnualBalance: boolean
+    showDepartureBalance: boolean
   }
   balances: { year: number, month: string, annual: Balance, sick: Balance, hourly: Balance, hasPendingAdvance: boolean }
   salary: {

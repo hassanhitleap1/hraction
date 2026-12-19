@@ -148,7 +148,7 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
       </button>
     </div>
 
-    <div class="card mb-4 grid grid-cols-2 gap-3 p-4">
+    <div v-if="perms.hasTeam.value" class="card mb-4 grid grid-cols-2 gap-3 p-4">
       <div>
         <label class="label" for="from">{{ t('common.from') }}</label>
         <input id="from" v-model="filters.from" type="date" class="input">

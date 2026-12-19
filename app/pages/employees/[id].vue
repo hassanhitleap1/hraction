@@ -42,6 +42,8 @@ const form = reactive({
   hireDate: '',
   isActive: true,
   sickLeaveDays: null as number | null,
+  showAnnualBalance: true,
+  showDepartureBalance: true,
   // Weekly days off: null = company setting
   weekendDays: null as number[] | null,
   // Optional: HR / IT type the password (empty = phone number for new / unchanged for existing)
@@ -69,6 +71,8 @@ function fillForm() {
     hireDate: u.hireDate ?? '',
     isActive: u.isActive,
     sickLeaveDays: u.sickLeaveDays,
+    showAnnualBalance: u.showAnnualBalance,
+    showDepartureBalance: u.showDepartureBalance,
     weekendDays: u.weekendDays ? [...u.weekendDays] : null,
     password: '',
     mustChangePassword: true,
@@ -391,6 +395,10 @@ async function resetPassword() {
       <div>
         <label class="label" for="sick">{{ t('employees.sickOverride') }}</label>
         <input id="sick" v-model.number="form.sickLeaveDays" class="input" type="number" min="0" step="any" @input="sickAuto = false" :placeholder="t('employees.useDefault')">
+      </div>
+      <div class="space-y-2 sm:col-span-2">
+        <label class="flex items-center gap-2 text-sm font-medium"><input v-model="form.showAnnualBalance" type="checkbox" class="h-5 w-5 rounded accent-brand-600">{{ t('employees.showAnnualBalance') }}</label>
+        <label class="flex items-center gap-2 text-sm font-medium"><input v-model="form.showDepartureBalance" type="checkbox" class="h-5 w-5 rounded accent-brand-600">{{ t('employees.showDepartureBalance') }}</label>
       </div>
       <div class="sm:col-span-2">
         <span class="label">{{ t('employees.daysOff') }}</span>

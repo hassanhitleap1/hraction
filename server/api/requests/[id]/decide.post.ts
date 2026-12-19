@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   if (!request) fail(404, 'not_found')
 
   const me = toOrgPerson(actor)
-  const result = decideRequest({ actor: me, requester: toOrgPerson(request.user), status: request.status, decision })
+  const result = decideRequest({ actor: me, requester: toOrgPerson(request.user), status: request.status, decision, kind: request.kind })
   if (!result.ok) fail(403, result.error)
 
   const now = new Date()
@@ -26,12 +26,15 @@ export default defineEventHandler(async (event) => {
   const stageData = result.stage === 'director'
     ? { directorId: actor.id, directorDecision: decisionWord, directorComment: comment || null, directorDecidedAt: now }
     : { hrId: actor.id, hrDecision: decisionWord, hrComment: comment || null, hrDecidedAt: now }
+  const decisionData = result.stage === 'ceo'
+    ? { ceoId: actor.id, ceoDecision: decisionWord, ceoComment: comment || null, ceoDecidedAt: now }
+    : stageData
 
   await prisma.$transaction(async (tx) => {
     // Guard against two people deciding at the same moment
     const { count } = await tx.request.updateMany({
       where: { id, status: request.status },
-      data: { ...stageData, status: result.status },
+      data: { ...decisionData, status: result.status },
     })
     if (count !== 1) fail(409, 'already_decided')
 
@@ -47,7 +50,12 @@ export default defineEventHandler(async (event) => {
   // Notifications
   const payload = { requestId: id, kind: request.kind, by: actor.name, name: request.user.name, comment: comment || null }
   const link = `/request/${id}`
-  if (result.status === 'PENDING_HR') {
+  if (result.status === 'PENDING_CEO') {
+    const ceos = await prisma.user.findMany({ where: { role: 'CEO', isActive: true }, select: { id: true } })
+    await notify(ceos.map(u => u.id), 'request_awaiting_ceo', payload, link)
+    await notify([request.userId], 'request_hr_approved', payload, link)
+  }
+  else if (result.status === 'PENDING_HR') {
     await notify([request.userId], 'request_director_approved', payload, link)
     await notify(await hrUserIds(request.userId), 'request_awaiting_hr', payload, link)
   }

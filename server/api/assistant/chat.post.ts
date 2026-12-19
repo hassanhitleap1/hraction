@@ -32,7 +32,7 @@ const toolSchemas = {
   search_requests: z.object({
     scope: z.enum(['mine', 'team']).default('mine'),
     kind: z.enum(['HOURLY_LEAVE', 'VACATION', 'ADVANCE']).optional(),
-    status: z.enum(['PENDING', 'PENDING_DIRECTOR', 'PENDING_HR', 'APPROVED', 'REJECTED', 'CANCELLED']).optional(),
+    status: z.enum(['PENDING', 'PENDING_DIRECTOR', 'PENDING_HR', 'PENDING_CEO', 'APPROVED', 'REJECTED', 'CANCELLED']).optional(),
     employeeName: z.string().trim().min(1).max(100).optional(),
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -63,7 +63,7 @@ const assistantTools = [
         properties: {
           scope: { type: 'string', enum: ['mine', 'team'] },
           kind: { type: 'string', enum: ['HOURLY_LEAVE', 'VACATION', 'ADVANCE'] },
-          status: { type: 'string', enum: ['PENDING', 'PENDING_DIRECTOR', 'PENDING_HR', 'APPROVED', 'REJECTED', 'CANCELLED'] },
+          status: { type: 'string', enum: ['PENDING', 'PENDING_DIRECTOR', 'PENDING_HR', 'PENDING_CEO', 'APPROVED', 'REJECTED', 'CANCELLED'] },
           employeeName: { type: 'string' },
           from: { type: 'string', description: 'Start date, YYYY-MM-DD' },
           to: { type: 'string', description: 'End date, YYYY-MM-DD' },
@@ -145,7 +145,7 @@ async function executeAssistantTool(name: string, rawArgs: string, actor: Awaite
     const scope = actor.role === 'EMPLOYEE' ? 'mine' : a.scope
     const where: Prisma.RequestWhereInput = {}
     if (a.kind) where.kind = a.kind
-    if (a.status === 'PENDING') where.status = { in: ['PENDING_DIRECTOR', 'PENDING_HR'] }
+    if (a.status === 'PENDING') where.status = { in: ['PENDING_DIRECTOR', 'PENDING_HR', 'PENDING_CEO'] }
     else if (a.status) where.status = a.status
     if (scope === 'mine') where.userId = actor.id
     else {

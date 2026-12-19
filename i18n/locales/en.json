@@ -41,8 +41,7 @@
     "documents": "My appendices",
     "attendance": "Attendance",
     "assistant": "Voice assistant",
-    "attendanceLocations": "Attendance areas",
-    "warehouse": "Warehouse"
+    "attendanceLocations": "Attendance areas"
   },
   "roles": {
     "EMPLOYEE": "Employee",
@@ -50,27 +49,6 @@
     "HR": "HR",
     "IT": "IT",
     "CEO": "CEO"
-  },
-  "warehouse": {
-    "title": "Warehouse",
-    "hint": "View item balances and stock movements.",
-    "addItem": "Add item",
-    "itemName": "Item name",
-    "sku": "Item code (optional)",
-    "unit": "Unit (for example: piece, box)",
-    "receiveStock": "Receive stock",
-    "selectItem": "Select item",
-    "quantity": "Quantity",
-    "noteOptional": "Note (optional)",
-    "items": "Items and balances",
-    "outOfStock": "Out of stock",
-    "take": "Issue",
-    "movements": "Movement history",
-    "movementsHint": "Employees see only their own movements. Use the dates to filter the period.",
-    "in": "Received",
-    "out": "Issued",
-    "emptyItems": "There are no warehouse items yet.",
-    "emptyMovements": "There are no movements in this period."
   },
   "kinds": {
     "HOURLY_LEAVE": "Hourly leave",
@@ -89,7 +67,8 @@
   "status": {
     "PENDING": "Pending",
     "PENDING_DIRECTOR": "Waiting for director",
-    "PENDING_HR": "Waiting for HR",
+    "PENDING_HR": "Waiting for HR approval",
+    "PENDING_CEO": "Waiting for CEO",
     "APPROVED": "Approved",
     "REJECTED": "Rejected",
     "CANCELLED": "Cancelled",
@@ -224,13 +203,15 @@
     "remainingDays": "{n} day(s) left in your balance",
     "maxAdvance": "Maximum: {amount}",
     "monthlyDeduction": "{amount} will be deducted from your salary every month",
-    "sent": "Your request was sent to your director and HR.",
+    "sent": "Your request was sent to HR first. After HR approves it, it goes to the CEO for final approval.",
     "timeline": "Timeline",
     "submittedBy": "Submitted by {name}",
     "director_approved": "Approved by director {name}",
     "director_rejected": "Rejected by director {name}",
     "hr_approved": "Approved by HR ({name})",
     "hr_rejected": "Rejected by HR ({name})",
+    "ceo_approved": "Approved by CEO ({name})",
+    "ceo_rejected": "Rejected by CEO ({name})",
     "cancel": "Cancel request",
     "confirmCancel": "Cancel this request?"
   },
@@ -276,6 +257,8 @@
     "empty": "No employees",
     "annualOverride": "Annual vacation balance (days)",
     "sickOverride": "Sick vacation balance (days)",
+    "showAnnualBalance": "Show remaining annual leave balance to employee",
+    "showDepartureBalance": "Show remaining departure balance to employee",
     "useDefault": "Default from settings",
     "defaultPasswordHint": "First password = phone number; the employee changes it at first login.",
     "resetPassword": "Reset password",
@@ -325,6 +308,8 @@
     "types": {
       "request_submitted": "{name} submitted a {kind} request",
       "request_awaiting_hr": "{by} approved the {kind} request from {name}; it needs your decision",
+      "request_awaiting_ceo": "The {kind} request from {name} is waiting for your approval",
+      "request_hr_approved": "HR approved your request. It is now waiting for the CEO's approval",
       "request_director_approved": "Your director approved your {kind} request; it is now waiting for HR",
       "request_approved": "Your {kind} request was approved",
       "request_rejected": "Your {kind} request was rejected",

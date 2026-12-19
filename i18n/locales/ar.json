@@ -41,8 +41,7 @@
     "documents": "ملحقاتي",
     "attendance": "الحضور والانصراف",
     "assistant": "المساعد الصوتي",
-    "attendanceLocations": "مناطق الحضور",
-    "warehouse": "المستودعات"
+    "attendanceLocations": "مناطق الحضور"
   },
   "roles": {
     "EMPLOYEE": "موظف",
@@ -50,27 +49,6 @@
     "HR": "الموارد البشرية",
     "IT": "تقنية المعلومات",
     "CEO": "المدير التنفيذي"
-  },
-  "warehouse": {
-    "title": "المستودعات",
-    "hint": "عرض أرصدة الأصناف وحركات الإدخال والصرف.",
-    "addItem": "إضافة صنف",
-    "itemName": "اسم الصنف",
-    "sku": "رمز الصنف (اختياري)",
-    "unit": "الوحدة (مثال: قطعة، علبة)",
-    "receiveStock": "إدخال مخزون",
-    "selectItem": "اختر الصنف",
-    "quantity": "الكمية",
-    "noteOptional": "ملاحظة (اختياري)",
-    "items": "الأصناف والأرصدة",
-    "outOfStock": "نفد المخزون",
-    "take": "صرف",
-    "movements": "سجل الحركات",
-    "movementsHint": "تظهر للموظف حركاته فقط. استخدم التاريخ لتحديد الفترة.",
-    "in": "إدخال",
-    "out": "صرف",
-    "emptyItems": "لا توجد أصناف في المستودع بعد.",
-    "emptyMovements": "لا توجد حركات في هذه الفترة."
   },
   "kinds": {
     "HOURLY_LEAVE": "مغادرة",
@@ -89,7 +67,8 @@
   "status": {
     "PENDING": "قيد الانتظار",
     "PENDING_DIRECTOR": "بانتظار المدير",
-    "PENDING_HR": "بانتظار الموارد البشرية",
+    "PENDING_HR": "بانتظار موافقة الموارد البشرية",
+    "PENDING_CEO": "بانتظار موافقة الرئيس التنفيذي",
     "APPROVED": "مقبول",
     "REJECTED": "مرفوض",
     "CANCELLED": "ملغى",
@@ -224,13 +203,15 @@
     "remainingDays": "المتبقي من رصيدك {n} يوم",
     "maxAdvance": "الحد الأعلى: {amount}",
     "monthlyDeduction": "يُخصم من راتبك شهرياً {amount}",
-    "sent": "تم إرسال الطلب إلى مديرك والموارد البشرية.",
+    "sent": "تم إرسال طلبك إلى الموارد البشرية أولًا، وبعد موافقتها ينتقل إلى الرئيس التنفيذي للموافقة النهائية.",
     "timeline": "سير الطلب",
     "submittedBy": "قدّم الطلب {name}",
     "director_approved": "وافق المدير {name}",
     "director_rejected": "رفض المدير {name}",
     "hr_approved": "وافقت الموارد البشرية ({name})",
     "hr_rejected": "رفضت الموارد البشرية ({name})",
+    "ceo_approved": "وافق الرئيس التنفيذي ({name})",
+    "ceo_rejected": "رفض الرئيس التنفيذي ({name})",
     "cancel": "إلغاء الطلب",
     "confirmCancel": "هل تريد إلغاء هذا الطلب؟"
   },
@@ -276,6 +257,8 @@
     "empty": "لا يوجد موظفون",
     "annualOverride": "رصيد الإجازة السنوية (أيام)",
     "sickOverride": "رصيد الإجازة المرضية (أيام)",
+    "showAnnualBalance": "إظهار رصيد الإجازة السنوية المتبقي للموظف",
+    "showDepartureBalance": "إظهار رصيد المغادرات المتبقي للموظف",
     "useDefault": "الافتراضي من الإعدادات",
     "defaultPasswordHint": "كلمة المرور الأولى = رقم الهاتف، ويغيّرها الموظف عند أول دخول.",
     "resetPassword": "إعادة تعيين كلمة المرور",
@@ -325,6 +308,8 @@
     "types": {
       "request_submitted": "{name} قدّم طلب {kind}",
       "request_awaiting_hr": "وافق {by} على طلب {kind} المقدم من {name} وينتظر قرارك",
+      "request_awaiting_ceo": "طلب {kind} المقدم من {name} بانتظار موافقتك",
+      "request_hr_approved": "وافقت الموارد البشرية على طلبك، وهو الآن بانتظار موافقة الرئيس التنفيذي",
       "request_director_approved": "وافق مديرك على طلب {kind}، وهو الآن بانتظار الموارد البشرية",
       "request_approved": "تمت الموافقة على طلب {kind}",
       "request_rejected": "تم رفض طلب {kind}",
