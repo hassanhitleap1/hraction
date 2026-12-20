@@ -36,7 +36,9 @@ function draw(fit = true) {
     return L!.layerGroup([circle, centre])
   })).addTo(map)
   for (const item of points) bounds.extend([item.point.latitude, item.point.longitude])
-  if (fit && bounds.isValid()) map.fitBounds(bounds, { maxZoom: 16, padding: [28, 28] })
+  if (fit && props.currentPoint) map.setView([props.currentPoint.latitude, props.currentPoint.longitude], 17)
+  else if (fit && props.areas.length) map.setView([props.areas[0]!.latitude, props.areas[0]!.longitude], 17)
+  else if (fit && bounds.isValid()) map.fitBounds(bounds, { maxZoom: 17, padding: [28, 28] })
   else if (fit) map.setView([31.9539, 35.9106], 12)
 }
 
@@ -48,7 +50,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => map?.remove())
 watch(() => [props.checkIn, props.checkOut, props.areas], () => draw(true), { deep: true })
-watch(() => props.currentPoint, () => draw(false), { deep: true })
+watch(() => props.currentPoint, () => draw(true), { deep: true })
 </script>
 
 <template>
