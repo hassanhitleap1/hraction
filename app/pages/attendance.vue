@@ -206,6 +206,7 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
                 <a v-if="r.checkOutPoint" :href="mapLink(r.checkOutPoint)!" target="_blank" rel="noopener" class="font-semibold text-brand-600">{{ t('attendance.out') }} · {{ t('attendance.viewOnMap') }}</a>
               </template>
             </p>
+            <AttendanceRecordMap v-if="r.checkInPoint || r.checkOutPoint" :check-in="r.checkInPoint" :check-out="r.checkOutPoint" />
           </div>
         </div>
       </section>

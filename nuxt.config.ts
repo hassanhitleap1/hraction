@@ -17,7 +17,7 @@ export default defineNuxtConfig({
       title: 'HR Action',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'theme-color', content: '#0f4c5c' },
+        { name: 'theme-color', content: '#0f172a' },
         { name: 'description', content: 'بوابة Action Group للموظفين لإدارة طلبات الإجازات والمغادرات والسلف والرواتب.' },
       ],
       link: [

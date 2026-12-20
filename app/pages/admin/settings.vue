@@ -16,6 +16,12 @@ const { data: selectedEmployee, refresh: refreshEmployee } = await useFetch<any>
   () => selectedEmployeeId.value ? `/api/employees/${selectedEmployeeId.value}` : '/api/employees/1',
   { key: 'settings-selected-employee', immediate: false, watch: [selectedEmployeeId], onResponseError: () => {} },
 )
+const visibility = reactive({ annual: true, departure: true })
+watch(selectedEmployee, (employee) => {
+  if (!employee) return
+  visibility.annual = employee.user.showAnnualBalance
+  visibility.departure = employee.user.showDepartureBalance
+}, { immediate: true })
 const form = reactive<HrSettings>({
   sickLeaveDays: 14,
   hourlyLeaveHoursPerMonth: 8,
@@ -28,6 +34,8 @@ const DAYS = [6, 0, 1, 2, 3, 4, 5] // Saturday → Friday
 const error = ref('')
 const saved = ref(false)
 const saving = ref(false)
+const savingVisibility = ref(false)
+const visibilitySaved = ref(false)
 
 function toggleDay(d: number) {
   form.weekendDays = form.weekendDays.includes(d) ? form.weekendDays.filter(x => x !== d) : [...form.weekendDays, d]
@@ -55,6 +63,28 @@ async function save() {
   }
   finally {
     saving.value = false
+  }
+}
+
+async function saveVisibility() {
+  if (!selectedEmployeeId.value) return
+  error.value = ''
+  visibilitySaved.value = false
+  savingVisibility.value = true
+  try {
+    await $fetch(`/api/employees/${selectedEmployeeId.value}/balance-visibility`, {
+      method: 'PATCH',
+      body: { showAnnualBalance: visibility.annual, showDepartureBalance: visibility.departure },
+    })
+    await refreshEmployee()
+    await refreshNuxtData('me')
+    visibilitySaved.value = true
+  }
+  catch (e) {
+    error.value = apiError(e)
+  }
+  finally {
+    savingVisibility.value = false
   }
 }
 </script>
@@ -117,6 +147,24 @@ async function save() {
         </select>
       </label>
       <template v-if="selectedEmployee">
+        <div class="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/80">
+          <h3 class="text-sm font-bold text-slate-900">{{ t('settings.balanceVisibilityTitle') }}</h3>
+          <p class="mt-1 text-xs leading-5 text-slate-500">{{ t('settings.balanceVisibilityHint') }}</p>
+          <div class="mt-3 space-y-2">
+            <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-white px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200">
+              <input v-model="visibility.annual" type="checkbox" class="h-5 w-5 rounded accent-sky-700" :disabled="!perms.canManage.value">
+              {{ t('employees.showAnnualBalance') }}
+            </label>
+            <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-white px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200">
+              <input v-model="visibility.departure" type="checkbox" class="h-5 w-5 rounded accent-sky-700" :disabled="!perms.canManage.value">
+              {{ t('employees.showDepartureBalance') }}
+            </label>
+          </div>
+          <div v-if="perms.canManage.value" class="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" class="btn-primary" :disabled="savingVisibility" @click="saveVisibility">{{ savingVisibility ? t('common.loading') : t('common.save') }}</button>
+            <span v-if="visibilitySaved" role="status" class="text-sm font-medium text-emerald-700">{{ t('common.saved') }}</span>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           <div class="rounded-xl bg-brand-50 p-3"><p class="text-xs text-slate-500">{{ t('subtypes.annual') }}</p><p class="font-bold">{{ selectedEmployee.balances.annual.remaining }} / {{ selectedEmployee.balances.annual.earned }}</p></div>
           <div class="rounded-xl bg-brand-50 p-3"><p class="text-xs text-slate-500">{{ t('subtypes.sick') }}</p><p class="font-bold">{{ selectedEmployee.balances.sick.remaining }} / {{ selectedEmployee.balances.sick.earned }}</p></div>

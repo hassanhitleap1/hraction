@@ -17,6 +17,7 @@ const { data: unread } = useNuxtData<{ unread: number }>('unread')
 
 const nav = computed(() => [
   { to: '/', icon: 'home', label: t('nav.home'), show: true },
+  { to: '/notifications', icon: 'bell', label: t('nav.notifications'), show: true },
   { to: '/attendance', icon: 'clock', label: t('nav.attendance'), show: true },
   { to: '/announcements', icon: 'megaphone', label: t('nav.announcements'), show: true },
   { to: '/tasks', icon: 'check', label: t('tasks.title'), show: true },
@@ -37,8 +38,21 @@ const nav = computed(() => [
   { to: '/documents', icon: 'paperclip', label: t('nav.documents'), show: true },
   { to: '/profile', icon: 'user', label: t('nav.profile'), show: true },
 ].filter(i => i.show))
+const navGroups = computed(() => [
+  { label: t('nav.groups.workspace'), items: nav.value.filter(item => ['/', '/notifications', '/attendance', '/announcements', '/tasks', '/tickets', '/assistant'].includes(item.to)) },
+  { label: t('nav.groups.requests'), items: nav.value.filter(item => ['/requests/hourly-leave', '/requests/vacation', '/requests/advance', '/deductions', '/approvals'].includes(item.to)) },
+  { label: t('nav.groups.people'), items: nav.value.filter(item => ['/employees', '/admin/payroll', '/documents'].includes(item.to)) },
+  { label: t('nav.groups.settings'), items: nav.value.filter(item => ['/admin/import', '/admin/deduction-types', '/admin/allowance-types', '/admin/attendance-locations', '/admin/settings', '/profile'].includes(item.to)) },
+].filter(group => group.items.length))
+const mobileNav = computed(() => [
+  nav.value.find(item => item.to === '/')!,
+  nav.value.find(item => item.to === '/requests/hourly-leave')!,
+  nav.value.find(item => item.to === '/tickets')!,
+  nav.value.find(item => item.to === '/notifications')!,
+])
 
 const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
+const isMobileActive = (to: string) => to === '/requests/hourly-leave' ? route.path.startsWith('/requests/') : isActive(to)
 
 async function switchLanguage() {
   const next = locale.value === 'ar' ? 'en' : 'ar'
@@ -65,7 +79,7 @@ const logout = useLogout()
 </script>
 
 <template>
-  <div class="min-h-dvh pb-[env(safe-area-inset-bottom)]">
+  <div class="min-h-dvh pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-0">
     <!-- "Log in as" banner -->
     <div v-if="impersonator" class="fixed inset-x-0 bottom-0 z-40 bg-amber-400 pb-[env(safe-area-inset-bottom)] text-amber-950 shadow-[0_-4px_12px_rgba(0,0,0,.12)]">
       <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
@@ -80,22 +94,24 @@ const logout = useLogout()
     <LiveNotifications />
 
     <!-- Top bar -->
-    <header class="sticky top-0 z-30 border-b border-white/80 bg-white/85 pt-[env(safe-area-inset-top)] shadow-[0_4px_20px_rgba(15,50,60,0.035)] backdrop-blur-xl">
-      <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
+    <header class="sticky top-0 z-30 border-b border-slate-700 bg-slate-900 pt-[env(safe-area-inset-top)] text-white shadow-sm md:ms-64">
+      <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 md:max-w-none md:px-8">
         <button
           type="button"
-          class="inline-flex h-11 w-11 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-200 transition hover:bg-white/10 hover:text-white md:hidden"
           :aria-label="t('nav.menu')"
+          aria-controls="mobile-nav"
+          :aria-expanded="menuOpen"
           @click="menuOpen = true"
         >
           <AppIcon name="menu" />
         </button>
 
-        <NuxtLink to="/" class="flex-1 truncate text-lg font-bold tracking-tight text-brand-800">{{ t('app.name') }}</NuxtLink>
+        <NuxtLink to="/" class="flex-1 truncate text-lg font-bold tracking-tight text-white md:hidden">{{ t('app.name') }}</NuxtLink>
 
         <NuxtLink
           to="/notifications"
-          class="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+          class="relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-200 transition hover:bg-white/10 hover:text-white"
           :aria-label="t('nav.notifications')"
         >
           <AppIcon name="bell" />
@@ -111,65 +127,100 @@ const logout = useLogout()
       </div>
     </header>
 
-    <!-- Side menu -->
+    <!-- Desktop navigation -->
+    <aside class="fixed inset-y-0 start-0 z-40 hidden w-64 flex-col bg-slate-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white shadow-xl md:flex">
+      <NuxtLink to="/" class="flex min-h-20 items-center border-b border-white/10 px-6" :aria-label="t('app.name')">
+        <BrandLogo name="group" :alt="t('app.name')" class="w-40" />
+      </NuxtLink>
+      <div class="border-b border-white/10 px-5 py-4">
+        <p class="truncate text-sm font-semibold">{{ user?.name }}</p>
+        <p class="mt-1 text-xs text-slate-400">{{ t(`roles.${user?.role}`) }}</p>
+      </div>
+      <nav class="flex-1 space-y-4 overflow-y-auto p-3" :aria-label="t('nav.menu')">
+        <section v-for="group in navGroups" :key="group.label" :aria-label="group.label">
+          <h2 class="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-slate-400">{{ group.label }}</h2>
+          <NuxtLink v-for="item in group.items" :key="item.to" :to="item.to" class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" :class="isActive(item.to) ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'" :aria-current="isActive(item.to) ? 'page' : undefined">
+            <AppIcon :name="item.icon" :size="19" />{{ item.label }}
+          </NuxtLink>
+        </section>
+      </nav>
+      <div class="space-y-1 border-t border-white/10 p-3">
+        <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white" @click="switchLanguage"><AppIcon name="globe" :size="19" />{{ locale === 'ar' ? 'English' : 'العربية' }}</button>
+        <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-rose-200 transition hover:bg-rose-500/10 hover:text-rose-100" @click="logout"><AppIcon name="logout" :size="19" class="rtl:rotate-180" />{{ t('nav.logout') }}</button>
+      </div>
+    </aside>
+
+    <!-- Mobile side menu -->
     <Transition
       enter-active-class="transition-opacity duration-200"
       leave-active-class="transition-opacity duration-200"
       enter-from-class="opacity-0"
       leave-to-class="opacity-0"
     >
-      <div v-if="menuOpen" class="fixed inset-0 z-40 bg-slate-900/40" @click="menuOpen = false" />
+      <div v-if="menuOpen" class="fixed inset-0 z-40 bg-slate-900/40 md:hidden" @click="menuOpen = false" />
     </Transition>
     <aside
-      class="fixed inset-y-0 start-0 z-50 flex w-80 max-w-[88vw] flex-col bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[0_20px_70px_rgba(15,40,50,0.18)] transition-transform duration-200"
+      id="mobile-nav"
+      class="fixed inset-y-0 start-0 z-50 flex w-80 max-w-[88vw] flex-col bg-slate-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white shadow-[0_20px_70px_rgba(15,23,42,0.3)] transition-transform duration-200 md:hidden"
       :class="menuOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'"
       :aria-hidden="!menuOpen"
+      :inert="!menuOpen"
     >
-      <div class="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-br from-brand-50 to-white p-5">
+      <div class="flex items-center gap-3 border-b border-white/10 p-5">
         <UserAvatar :name="user?.name" :src="user?.photoUrl" :size="44" />
         <div class="min-w-0 flex-1">
-          <p class="truncate font-semibold text-slate-900">{{ user?.name }}</p>
-          <p class="text-xs text-slate-500">{{ t(`roles.${user?.role}`) }}</p>
+          <p class="truncate font-semibold text-white">{{ user?.name }}</p>
+          <p class="text-xs text-slate-400">{{ t(`roles.${user?.role}`) }}</p>
         </div>
-        <button type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" :aria-label="t('common.close')" @click="menuOpen = false">
+        <button type="button" class="rounded-lg p-2 text-slate-300 hover:bg-white/10" :aria-label="t('common.close')" @click="menuOpen = false">
           <AppIcon name="close" />
         </button>
       </div>
 
-      <nav class="flex-1 overflow-y-auto p-3">
-        <NuxtLink
-          v-for="item in nav"
+      <nav class="flex-1 space-y-4 overflow-y-auto p-3" :aria-label="t('nav.menu')">
+        <section v-for="group in navGroups" :key="group.label" :aria-label="group.label">
+          <h2 class="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-slate-400">{{ group.label }}</h2>
+          <NuxtLink
+          v-for="item in group.items"
           :key="item.to"
           :to="item.to"
-          class="mb-1 flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold transition-colors"
-          :class="isActive(item.to) ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-100' : 'text-slate-600 hover:bg-slate-50 hover:text-brand-700'"
+          class="mb-1 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+          :class="isActive(item.to) ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-white/10 hover:text-white'"
+          :aria-current="isActive(item.to) ? 'page' : undefined"
         >
           <AppIcon :name="item.icon" :size="20" />
           {{ item.label }}
-        </NuxtLink>
+          </NuxtLink>
+        </section>
       </nav>
 
-      <div class="space-y-1 border-t border-slate-100 p-3">
-        <button type="button" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="switchLanguage">
+      <div class="space-y-1 border-t border-white/10 p-3">
+        <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white" @click="switchLanguage">
           <AppIcon name="globe" :size="20" />
           {{ locale === 'ar' ? 'English' : 'العربية' }}
         </button>
-        <button type="button" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50" @click="logout">
+        <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-rose-200 hover:bg-rose-500/10" @click="logout">
           <AppIcon name="logout" :size="20" class="rtl:rotate-180" />
           {{ t('nav.logout') }}
         </button>
       </div>
     </aside>
 
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8" :class="{ 'pb-24': impersonator }">
+    <main id="main-content" class="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8 md:ms-64 md:max-w-none md:px-8" :class="impersonator ? 'pb-28' : 'pb-20 md:pb-10'">
       <slot />
     </main>
+
+    <nav v-if="!impersonator" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden" :aria-label="t('nav.menu')">
+      <NuxtLink v-for="item in mobileNav" :key="item.to" :to="item.to" class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium transition-colors" :class="isMobileActive(item.to) ? 'text-sky-800' : 'text-slate-500 hover:bg-slate-50'" :aria-current="isMobileActive(item.to) ? 'page' : undefined">
+        <span class="relative"><AppIcon :name="item.icon" :size="20" /><span v-if="item.to === '/notifications' && unread?.unread" class="absolute -end-2 -top-1 h-2.5 w-2.5 rounded-full bg-rose-600 ring-2 ring-white" /></span><span class="max-w-full truncate">{{ item.label }}</span>
+      </NuxtLink>
+    </nav>
 
     <button
       v-if="!isAssistantPage && !menuOpen"
       type="button"
-      class="fixed end-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-[0_8px_28px_rgba(12,62,75,.35)] ring-1 ring-white/40 transition hover:scale-105 hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200 active:scale-95"
-      :class="impersonator ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'"
+      class="fixed end-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-sky-700 text-white shadow-lg ring-1 ring-white/40 transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200 active:scale-95 md:end-6 md:bottom-6"
+      :class="impersonator ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6'"
       :aria-label="t('assistant.title')"
       :aria-expanded="assistantOpen"
       @click="assistantOpen = true"

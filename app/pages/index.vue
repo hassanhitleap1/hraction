@@ -64,6 +64,13 @@ const tiles = computed(() => {
       color: 'bg-indigo-50 text-indigo-600',
     },
     {
+      to: '/tickets',
+      icon: 'inbox',
+      title: t('tickets.title'),
+      hint: t('tickets.employeeHint'),
+      color: 'bg-sky-50 text-sky-700',
+    },
+    {
       to: '/announcements',
       icon: 'megaphone',
       title: t('announcements.title'),

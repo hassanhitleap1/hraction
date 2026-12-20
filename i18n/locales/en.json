@@ -24,6 +24,12 @@
     "submit": "Submit"
   },
   "nav": {
+    "groups": {
+      "workspace": "Workspace",
+      "requests": "Requests & approvals",
+      "people": "People & HR",
+      "settings": "Administration"
+    },
     "home": "Home",
     "menu": "Menu",
     "deductions": "Deductions",
@@ -399,6 +405,8 @@
     "confirmDeleteType": "Delete this type?"
   },
   "settings": {
+    "balanceVisibilityTitle": "Balances visible to this employee",
+    "balanceVisibilityHint": "Choose which balances this employee can see on their home page and leave request forms.",
     "employeeBalances": "Employee balances",
     "chooseEmployee": "Select an employee",
     "employeeBalancesHint": "View and update vacation and departure balances for this year and last year. Changes are saved and used immediately in employee requests.",
