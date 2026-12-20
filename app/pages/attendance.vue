@@ -14,6 +14,7 @@ useHead({ title: () => t('nav.attendance') })
 const { data: todayData, refresh: refreshToday } = await useFetch<AttendanceToday>('/api/attendance/today')
 const lastOut = computed(() => [...(todayData.value?.records ?? [])].reverse().find(r => r.checkOutAt)?.checkOutAt ?? null)
 const openSince = computed(() => todayData.value?.records.find(r => !r.checkOutAt)?.checkInAt ?? null)
+const latestTodayRecord = computed(() => todayData.value?.records.at(-1) ?? null)
 
 const punching = ref(false)
 const punchError = ref('')
@@ -108,7 +109,7 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
       </div>
 
       <p v-if="todayData?.areas.length" class="-mt-2 mb-4 flex items-center gap-1.5 text-xs text-slate-500">
-        <AppIcon name="pin" :size="14" class="shrink-0 text-teal-600" />{{ t('attendance.yourAreas', { names: todayData.areas.join(locale === 'ar' ? '، ' : ', ') }) }}
+        <AppIcon name="pin" :size="14" class="shrink-0 text-teal-600" />{{ t('attendance.yourAreas', { names: todayData.areas.map(area => area.name).join(locale === 'ar' ? '، ' : ', ') }) }}
       </p>
 
       <!-- Fake GPS warning -->
@@ -121,6 +122,18 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
       </div>
       <AlertBox v-if="punchError" class="mb-4">{{ punchError }}</AlertBox>
       <AlertBox v-if="punchDone" type="success" class="mb-4">{{ punchDone }}</AlertBox>
+
+      <div v-if="todayData" class="mb-4 overflow-hidden rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm font-semibold text-slate-800">{{ t('attendance.todayLocations') }}</p>
+          <div class="flex items-center gap-3 text-xs text-slate-600">
+            <span v-if="latestTodayRecord?.checkInPoint" class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-emerald-600" />{{ t('attendance.in') }}</span>
+            <span v-if="latestTodayRecord?.checkOutPoint" class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-rose-600" />{{ t('attendance.out') }}</span>
+            <span v-if="todayData.areas.length" class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-sky-600" />{{ t('attendance.workArea') }}</span>
+          </div>
+        </div>
+        <AttendanceRecordMap :check-in="latestTodayRecord?.checkInPoint ?? null" :check-out="latestTodayRecord?.checkOutPoint ?? null" :areas="todayData.areas" />
+      </div>
 
       <AlertBox v-if="!inApp" type="info">{{ t('attendance.appOnly') }}</AlertBox>
       <AlertBox v-else-if="todayData && !todayData.areas.length" type="info">{{ t('attendance.noLocations') }}</AlertBox>

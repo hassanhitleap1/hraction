@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
     }),
     prisma.attendanceLocation.findMany({
       where: { isActive: true, users: { some: { id: actor.id } } },
-      select: { name: true },
+      select: { name: true, latitude: true, longitude: true, radiusMeters: true },
       orderBy: { name: 'asc' },
     }),
   ])
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
   return {
     date: day,
     checkedIn: records.some(r => !r.checkOutAt),
-    areas: areas.map(a => a.name),
+    areas: areas.map(a => ({ name: a.name, latitude: Number(a.latitude), longitude: Number(a.longitude), radiusMeters: a.radiusMeters })),
     records: records.map(serializeAttendance),
   }
 })

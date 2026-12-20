@@ -137,8 +137,8 @@ export interface AttendanceItem {
 export interface AttendanceToday {
   date: string
   checkedIn: boolean
-  /** Names of the active areas he may check in from (empty = none assigned) */
-  areas: string[]
+  /** Active work areas assigned to this employee. */
+  areas: { name: string, latitude: number, longitude: number, radiusMeters: number }[]
   records: AttendanceItem[]
 }
 
