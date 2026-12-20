@@ -20,6 +20,53 @@ const punching = ref(false)
 const punchError = ref('')
 const fakeLocation = ref(false)
 const punchDone = ref('')
+const currentPoint = ref<{ latitude: number, longitude: number } | null>(null)
+const watchingLocation = ref(false)
+const locationWatchError = ref('')
+let locationWatchId: number | null = null
+
+const nearestWorkArea = computed(() => {
+  if (!currentPoint.value || !todayData.value?.areas.length) return null
+  const distance = (a: { latitude: number, longitude: number }, b: { latitude: number, longitude: number }) => {
+    const rad = (n: number) => n * Math.PI / 180
+    const dLat = rad(b.latitude - a.latitude)
+    const dLng = rad(b.longitude - a.longitude)
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2
+    return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
+  }
+  return todayData.value.areas.map(area => ({ area, meters: distance(currentPoint.value!, area) })).sort((a, b) => a.meters - b.meters)[0]!
+})
+
+function startLocationWatch() {
+  locationWatchError.value = ''
+  if (!navigator.geolocation) {
+    locationWatchError.value = t('attendance.locationErrors.NO_LOCATION')
+    return
+  }
+  if (locationWatchId !== null) navigator.geolocation.clearWatch(locationWatchId)
+  watchingLocation.value = true
+  locationWatchId = navigator.geolocation.watchPosition(
+    (position) => {
+      currentPoint.value = { latitude: position.coords.latitude, longitude: position.coords.longitude }
+      locationWatchError.value = ''
+    },
+    (error) => {
+      watchingLocation.value = false
+      locationWatchId = null
+      locationWatchError.value = error.code === error.PERMISSION_DENIED
+        ? t('attendance.locationErrors.PERMISSION_DENIED')
+        : t('attendance.locationErrors.NO_LOCATION')
+    },
+    { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 },
+  )
+}
+
+function stopLocationWatch() {
+  if (locationWatchId !== null) navigator.geolocation?.clearWatch(locationWatchId)
+  locationWatchId = null
+  watchingLocation.value = false
+}
+onBeforeUnmount(stopLocationWatch)
 
 async function punch(action: 'in' | 'out') {
   punchError.value = ''
@@ -126,13 +173,21 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
       <div v-if="todayData" class="mb-4 overflow-hidden rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p class="text-sm font-semibold text-slate-800">{{ t('attendance.todayLocations') }}</p>
-          <div class="flex items-center gap-3 text-xs text-slate-600">
+          <button type="button" class="btn-secondary min-h-10 px-3 py-2 text-xs" @click="watchingLocation ? stopLocationWatch() : startLocationWatch()">
+            <AppIcon :name="watchingLocation ? 'close' : 'pin'" :size="16" />{{ watchingLocation ? t('attendance.stopLocation') : t('attendance.showMyLocation') }}
+          </button>
+          <div class="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-blue-600" />{{ t('attendance.myLocation') }}</span>
+            <span v-if="todayData.areas.length" class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-sky-600" />{{ t('attendance.workArea') }}</span>
             <span v-if="latestTodayRecord?.checkInPoint" class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-emerald-600" />{{ t('attendance.in') }}</span>
             <span v-if="latestTodayRecord?.checkOutPoint" class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-rose-600" />{{ t('attendance.out') }}</span>
-            <span v-if="todayData.areas.length" class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-sky-600" />{{ t('attendance.workArea') }}</span>
           </div>
         </div>
-        <AttendanceRecordMap :check-in="latestTodayRecord?.checkInPoint ?? null" :check-out="latestTodayRecord?.checkOutPoint ?? null" :areas="todayData.areas" />
+        <p v-if="nearestWorkArea" class="mb-1 text-xs font-medium" :class="nearestWorkArea.meters <= nearestWorkArea.area.radiusMeters ? 'text-emerald-700' : 'text-slate-600'">
+          {{ nearestWorkArea.meters <= nearestWorkArea.area.radiusMeters ? t('attendance.insideWorkArea', { name: nearestWorkArea.area.name }) : t('attendance.distanceToWorkArea', { name: nearestWorkArea.area.name, distance: Math.round(nearestWorkArea.meters) }) }}
+        </p>
+        <p v-if="locationWatchError" role="alert" class="mb-2 text-xs text-rose-700">{{ locationWatchError }}</p>
+        <AttendanceRecordMap :check-in="latestTodayRecord?.checkInPoint ?? null" :check-out="latestTodayRecord?.checkOutPoint ?? null" :areas="todayData.areas" :current-point="currentPoint" />
       </div>
 
       <AlertBox v-if="!inApp" type="info">{{ t('attendance.appOnly') }}</AlertBox>

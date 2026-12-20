@@ -4,7 +4,8 @@ import type { Map as LeafletMap, LayerGroup } from 'leaflet'
 import type { GeoPointItem } from '~/composables/types'
 
 type WorkArea = { name: string, latitude: number, longitude: number, radiusMeters: number }
-const props = withDefaults(defineProps<{ checkIn: GeoPointItem | null, checkOut: GeoPointItem | null, areas?: WorkArea[] }>(), { areas: () => [] })
+type CurrentPoint = { latitude: number, longitude: number }
+const props = withDefaults(defineProps<{ checkIn: GeoPointItem | null, checkOut: GeoPointItem | null, areas?: WorkArea[], currentPoint?: CurrentPoint | null }>(), { areas: () => [], currentPoint: null })
 const { t } = useI18n()
 const el = ref<HTMLDivElement>()
 let map: LeafletMap | null = null
@@ -12,11 +13,12 @@ let markers: LayerGroup | null = null
 let workAreas: LayerGroup | null = null
 let L: typeof import('leaflet') | null = null
 
-function draw() {
+function draw(fit = true) {
   if (!L || !map) return
   markers?.remove()
   workAreas?.remove()
   const points = [
+    ...(props.currentPoint ? [{ point: props.currentPoint, label: t('attendance.myLocation'), color: '#2563eb' }] : []),
     ...(props.checkIn ? [{ point: props.checkIn, label: t('attendance.in'), color: '#059669' }] : []),
     ...(props.checkOut ? [{ point: props.checkOut, label: t('attendance.out'), color: '#e11d48' }] : []),
   ]
@@ -29,11 +31,13 @@ function draw() {
     const circle = L!.circle([area.latitude, area.longitude], { radius: area.radiusMeters, color: '#0284c7', weight: 2, fillColor: '#38bdf8', fillOpacity: 0.12 })
       .bindTooltip(area.name)
     bounds.extend(circle.getBounds())
-    return circle
+    const centre = L!.circleMarker([area.latitude, area.longitude], { radius: 5, color: '#0369a1', fillColor: '#fff', fillOpacity: 1, weight: 3 })
+      .bindTooltip(area.name, { direction: 'bottom' })
+    return L!.layerGroup([circle, centre])
   })).addTo(map)
   for (const item of points) bounds.extend([item.point.latitude, item.point.longitude])
-  if (bounds.isValid()) map.fitBounds(bounds, { maxZoom: 16, padding: [28, 28] })
-  else map.setView([31.9539, 35.9106], 12)
+  if (fit && bounds.isValid()) map.fitBounds(bounds, { maxZoom: 16, padding: [28, 28] })
+  else if (fit) map.setView([31.9539, 35.9106], 12)
 }
 
 onMounted(async () => {
@@ -43,7 +47,8 @@ onMounted(async () => {
   draw()
 })
 onBeforeUnmount(() => map?.remove())
-watch(() => [props.checkIn, props.checkOut, props.areas], draw, { deep: true })
+watch(() => [props.checkIn, props.checkOut, props.areas], () => draw(true), { deep: true })
+watch(() => props.currentPoint, () => draw(false), { deep: true })
 </script>
 
 <template>
