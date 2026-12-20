@@ -117,14 +117,5 @@ function clearFilters() {
       <RequestCard v-for="item in items" :key="item.id" :request="item" :show-user="filters.scope === 'team'" />
     </div>
 
-    <!-- New request button -->
-    <NuxtLink
-      :to="`/requests/${slug}/new`"
-      class="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] start-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-brand-600 px-5 font-semibold text-white shadow-lg hover:bg-brand-700 md:bottom-5"
-    >
-      <AppIcon name="plus" />
-      {{ t(`requests.new.${kind}`) }}
-    </NuxtLink>
-    <div class="h-20" />
   </div>
 </template>
