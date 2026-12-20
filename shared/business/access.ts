@@ -47,11 +47,12 @@ export function directorsOf<T extends OrgPerson>(subject: OrgPerson, candidates:
 
 /**
  * Where a new request starts.
- * Employees with a director → the director first; everyone else (directors, HR, IT, CEO,
- * or employees whose department has no director) → straight to HR.
+ * Employee leave goes to the department director when available; director leave starts at CEO;
+ * advances start at HR. Employee leave without a department director starts at HR.
  */
 export function initialRequestStatus(requesterRole: Role, hasDirector: boolean, kind?: 'HOURLY_LEAVE' | 'VACATION' | 'ADVANCE'): RequestStatus {
-  if (kind) return 'PENDING_HR'
+  if (kind === 'ADVANCE') return 'PENDING_HR'
+  if (requesterRole === 'DIRECTOR') return 'PENDING_CEO'
   return requesterRole === 'EMPLOYEE' && hasDirector ? 'PENDING_DIRECTOR' : 'PENDING_HR'
 }
 
@@ -67,7 +68,8 @@ export type DecideResult =
 /**
  * Approval workflow:
  *  - Director approves → PENDING_HR, rejects → REJECTED
- *  - HR / IT / CEO approve or reject at any pending stage → final (APPROVED / REJECTED)
+ *  - HR approves employee leave → final; HR approves advances → CEO; HR approves director leave → final
+ *  - CEO approves director leave → HR; CEO approves advances → final
  *  - Nobody decides on their own request
  */
 export function decideRequest(input: {
@@ -81,7 +83,7 @@ export function decideRequest(input: {
   if (actor.id === requester.id) return { ok: false, error: 'cannot_decide_own' }
   if (!isPending(status)) return { ok: false, error: 'not_pending' }
 
-  if (kind) {
+  if (kind === 'ADVANCE') {
     if (status === 'PENDING_HR' && actor.role === 'HR') {
       return { ok: true, stage: 'hr', status: decision === 'approve' ? 'PENDING_CEO' : 'REJECTED' }
     }
@@ -91,7 +93,12 @@ export function decideRequest(input: {
     return { ok: false, error: 'forbidden' }
   }
 
-  if (canManage(actor.role)) {
+  if (status === 'PENDING_CEO') {
+    if (actor.role !== 'CEO' || requester.role !== 'DIRECTOR') return { ok: false, error: 'forbidden' }
+    return { ok: true, stage: 'ceo', status: decision === 'approve' ? 'PENDING_HR' : 'REJECTED' }
+  }
+
+  if (status === 'PENDING_HR' && actor.role === 'HR') {
     return { ok: true, stage: 'hr', status: decision === 'approve' ? 'APPROVED' : 'REJECTED' }
   }
 

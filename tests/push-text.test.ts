@@ -21,6 +21,15 @@ test('buildPushText fills in names and titles', () => {
   )
 })
 
+test('maintenance ticket push notification does not expose employee details', () => {
+  for (const locale of ['ar', 'en']) {
+    const text = buildPushText('ticket_maintenance', { ticketNumber: 'TKT-000123', name: 'Omar' }, locale, messages)
+    assert.ok(text)
+    assert.match(text.body, /TKT-000123/)
+    assert.doesNotMatch(text.body, /Omar|[{}]/)
+  }
+})
+
 test('buildPushText falls back to Arabic for an unknown language', () => {
   assert.equal(
     buildPushText('request_rejected', { kind: 'ADVANCE' }, 'fr', messages)?.body,
@@ -50,7 +59,7 @@ test('every notification type sent by the server has a push text in both languag
   const source = readFileSync(new URL('../server/utils/notify.ts', import.meta.url), 'utf8')
   const union = source.slice(source.indexOf('export type NotificationType'), source.indexOf('export async function notify'))
   const types = [...union.matchAll(/\|\s*'([a-z_]+)'/g)].map(m => m[1]!)
-  assert.equal(types.length, 12)
+  assert.equal(types.length, 17)
   for (const type of types) {
     for (const locale of ['ar', 'en']) assert.ok(buildPushText(type, {}, locale, messages), `${type} ${locale}`)
   }

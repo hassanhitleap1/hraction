@@ -61,8 +61,10 @@ test('directorsOf finds the right approvers', () => {
 test('initial status', () => {
   assert.equal(initialRequestStatus('EMPLOYEE', true), 'PENDING_DIRECTOR')
   assert.equal(initialRequestStatus('EMPLOYEE', false), 'PENDING_HR')
-  assert.equal(initialRequestStatus('DIRECTOR', true), 'PENDING_HR')
+  assert.equal(initialRequestStatus('DIRECTOR', true), 'PENDING_CEO')
   assert.equal(initialRequestStatus('HR', false), 'PENDING_HR')
+  assert.equal(initialRequestStatus('EMPLOYEE', true, 'ADVANCE'), 'PENDING_HR')
+  assert.equal(initialRequestStatus('DIRECTOR', true, 'ADVANCE'), 'PENDING_HR')
 })
 
 test('workflow: director approves then HR approves', () => {
@@ -77,11 +79,26 @@ test('workflow: director rejection is final', () => {
   assert.deepEqual(r, { ok: true, stage: 'director', status: 'REJECTED' })
 })
 
-test('workflow: HR/IT can decide while still waiting for the director', () => {
+test('workflow: IT cannot skip the director or HR stages', () => {
   assert.deepEqual(
     decideRequest({ actor: it, requester: mktEmployee, status: 'PENDING_DIRECTOR', decision: 'reject' }),
-    { ok: true, stage: 'hr', status: 'REJECTED' },
+    { ok: false, error: 'forbidden' },
   )
+  assert.deepEqual(decideRequest({ actor: ceo, requester: mktEmployee, status: 'PENDING_DIRECTOR', decision: 'approve' }), { ok: false, error: 'forbidden' })
+})
+
+test('director leave: CEO then HR', () => {
+  const step1 = decideRequest({ actor: ceo, requester: mktDirector, status: 'PENDING_CEO', decision: 'approve' })
+  assert.deepEqual(step1, { ok: true, stage: 'ceo', status: 'PENDING_HR' })
+  const step2 = decideRequest({ actor: hr, requester: mktDirector, status: 'PENDING_HR', decision: 'approve' })
+  assert.deepEqual(step2, { ok: true, stage: 'hr', status: 'APPROVED' })
+})
+
+test('salary advance: HR then CEO', () => {
+  const step1 = decideRequest({ actor: hr, requester: mktEmployee, status: 'PENDING_HR', decision: 'approve', kind: 'ADVANCE' })
+  assert.deepEqual(step1, { ok: true, stage: 'hr', status: 'PENDING_CEO' })
+  const step2 = decideRequest({ actor: ceo, requester: mktEmployee, status: 'PENDING_CEO', decision: 'approve', kind: 'ADVANCE' })
+  assert.deepEqual(step2, { ok: true, stage: 'ceo', status: 'APPROVED' })
 })
 
 test('workflow: forbidden cases', () => {
@@ -89,9 +106,8 @@ test('workflow: forbidden cases', () => {
     decideRequest({ actor, requester, status, decision: 'approve' })
   assert.deepEqual(d(mktEmployee, mktEmployee, 'PENDING_DIRECTOR'), { ok: false, error: 'cannot_decide_own' })
   assert.deepEqual(d(hr, hr, 'PENDING_HR'), { ok: false, error: 'cannot_decide_own' })
-  // The CEO has full access: he decides like HR (final)
-  assert.deepEqual(d(ceo, mktEmployee, 'PENDING_HR'), { ok: true, stage: 'hr', status: 'APPROVED' })
-  assert.deepEqual(d(ceo, mktEmployee, 'PENDING_DIRECTOR'), { ok: true, stage: 'hr', status: 'APPROVED' })
+  assert.deepEqual(d(ceo, mktEmployee, 'PENDING_HR'), { ok: false, error: 'forbidden' })
+  assert.deepEqual(d(ceo, mktEmployee, 'PENDING_DIRECTOR'), { ok: false, error: 'forbidden' })
   assert.deepEqual(d(mktEmployee, markaEmployee, 'PENDING_DIRECTOR'), { ok: false, error: 'forbidden' })
   assert.deepEqual(d(mktDirector, markaEmployee, 'PENDING_DIRECTOR'), { ok: false, error: 'out_of_scope' })
   assert.deepEqual(d(mktDirector, mktEmployee, 'PENDING_HR'), { ok: false, error: 'forbidden' })

@@ -8,7 +8,13 @@ export default defineEventHandler(async (event) => {
 
   let where: Prisma.RequestWhereInput
   if (canManage(actor.role)) {
-    where = { status: { in: ['PENDING_HR', 'PENDING_DIRECTOR', 'PENDING_CEO'] }, userId: { not: actor.id } }
+    where = {
+      userId: { not: actor.id },
+      OR: [
+        ...(actor.role === 'HR' ? [{ status: 'PENDING_HR' as const, user: { role: { not: 'DIRECTOR' as const } } }] : []),
+        ...(actor.role === 'CEO' ? [{ status: 'PENDING_CEO' as const }] : []),
+      ],
+    }
   }
   else if (actor.role === 'DIRECTOR') {
     where = { status: 'PENDING_DIRECTOR', user: teamWhere(me) }

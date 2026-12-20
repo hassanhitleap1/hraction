@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
     await notify([request.userId], 'request_hr_approved', payload, link)
   }
   else if (result.status === 'PENDING_HR') {
-    await notify([request.userId], 'request_director_approved', payload, link)
+    if (result.stage !== 'ceo') await notify([request.userId], 'request_director_approved', payload, link)
     await notify(await hrUserIds(request.userId), 'request_awaiting_hr', payload, link)
   }
   else if (result.status === 'APPROVED') {

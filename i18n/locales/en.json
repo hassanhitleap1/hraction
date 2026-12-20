@@ -341,13 +341,17 @@
       "announcement": "New announcement from {by}: {title}",
       "document_added": "{by} added an appendix to your file: {title}",
       "task_assigned": "{by} assigned you a new task: {title}",
+      "ticket_maintenance": "New maintenance request {ticketNumber}",
+      "ticket_status": "Status updated for ticket {ticketNumber}",
       "push_test": "Test notification: notifications work on this device"
     },
     "push": {
       "deduction_pending": "A deduction is waiting for your review",
       "deduction_applied": "A deduction was applied to your salary",
       "deduction_rejected": "HR rejected a deduction you recorded",
-      "task_assigned": "You have a new assigned task"
+      "task_assigned": "You have a new assigned task",
+      "ticket_maintenance": "New maintenance request {ticketNumber}",
+      "ticket_status": "Status updated for ticket {ticketNumber}"
     }
   },
   "payroll": {
@@ -450,6 +454,7 @@
     "unknown_allowance_type": "Allowance type not found.",
     "allowance_type_in_use": "This type cannot be deleted because employees have it.",
     "invalid_id": "Invalid link.",
+    "invalid_ticket_assignee": "Choose an active IT employee.",
     "invalid_credentials": "Wrong phone number or password.",
     "account_disabled": "This account is disabled or waiting for activation. Please contact HR.",
     "invalid_phone": "Invalid phone number. Example: 0791234567",
@@ -555,6 +560,16 @@
     "unreadCount": "{n} unread",
     "allRead": "Nothing new",
     "new_badge": "New"
+  },
+  "tickets": {
+    "title": "Support tickets", "new": "New ticket",
+    "employeeHint": "Submit a support request and follow its progress here.", "managementHint": "Review, assign and update employee support tickets.",
+    "category": "Category", "description": "Describe the issue", "priority": "Priority", "statusLabel": "Status", "assignee": "Assigned IT employee", "unassigned": "Unassigned",
+    "activity": "Activity history", "noActivity": "No activity yet.", "empty": "No tickets found.", "searchPlaceholder": "Ticket number, employee or description",
+    "categories": { "MAINTENANCE": "Maintenance", "HARDWARE": "Hardware", "SOFTWARE": "Software", "NETWORK": "Network", "OTHER": "Other" },
+    "priorities": { "LOW": "Low", "MEDIUM": "Medium", "HIGH": "High", "CRITICAL": "Critical" },
+    "statuses": { "NEW": "New", "IN_PROGRESS": "In progress", "PENDING": "Pending", "RESOLVED": "Resolved", "CLOSED": "Closed" },
+    "activityActions": { "created": "submitted a {value} ticket", "status": "changed the status to {value}", "assignee": "changed the IT assignee" }
   },
   "tasks": {
     "title": "Task board",
