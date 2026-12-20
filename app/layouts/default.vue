@@ -44,6 +44,10 @@ const navGroups = computed(() => [
   { label: t('nav.groups.people'), items: nav.value.filter(item => ['/employees', '/admin/payroll', '/documents'].includes(item.to)) },
   { label: t('nav.groups.settings'), items: nav.value.filter(item => ['/admin/import', '/admin/deduction-types', '/admin/allowance-types', '/admin/attendance-locations', '/admin/settings', '/profile'].includes(item.to)) },
 ].filter(group => group.items.length))
+const mobileNavGroups = computed(() => {
+  const requests = navGroups.value.find(group => group.items.some(item => item.to.startsWith('/requests/')))
+  return [...(requests ? [requests] : []), ...navGroups.value.filter(group => group !== requests)]
+})
 const mobileNav = computed(() => [
   nav.value.find(item => item.to === '/')!,
   nav.value.find(item => item.to === '/requests/hourly-leave')!,
@@ -178,7 +182,7 @@ const logout = useLogout()
       </div>
 
       <nav class="flex-1 space-y-4 overflow-y-auto p-3" :aria-label="t('nav.menu')">
-        <section v-for="group in navGroups" :key="group.label" :aria-label="group.label">
+        <section v-for="group in mobileNavGroups" :key="group.label" :aria-label="group.label">
           <h2 class="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-slate-400">{{ group.label }}</h2>
           <NuxtLink
           v-for="item in group.items"

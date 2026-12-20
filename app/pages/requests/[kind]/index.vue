@@ -59,15 +59,22 @@ function clearFilters() {
   <div>
     <PageHeader :title="t(`kinds.${kind}_plural`)" :subtitle="filters.scope === 'mine' ? balanceText : undefined" back="/">
       <template #actions>
-        <button
-          type="button"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-slate-200"
-          :class="showFilters ? 'bg-brand-50 text-brand-700' : 'bg-white text-slate-600'"
-          :aria-label="t('common.filter')"
-          @click="showFilters = !showFilters"
-        >
-          <AppIcon name="filter" :size="18" />
-        </button>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-slate-200"
+            :class="showFilters ? 'bg-brand-50 text-brand-700' : 'bg-white text-slate-600'"
+            :aria-label="t('common.filter')"
+            :aria-expanded="showFilters"
+            @click="showFilters = !showFilters"
+          >
+            <AppIcon name="filter" :size="18" />
+          </button>
+          <NuxtLink :to="`/requests/${slug}/new`" class="btn-primary min-h-11 px-3 sm:px-4">
+            <AppIcon name="plus" :size="18" />
+            <span>{{ t(`requests.new.${kind}`) }}</span>
+          </NuxtLink>
+        </div>
       </template>
     </PageHeader>
 
@@ -113,7 +120,7 @@ function clearFilters() {
     <!-- New request button -->
     <NuxtLink
       :to="`/requests/${slug}/new`"
-      class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] start-5 z-20 inline-flex h-14 items-center gap-2 rounded-full bg-brand-600 px-5 font-semibold text-white shadow-lg hover:bg-brand-700"
+      class="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] start-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-brand-600 px-5 font-semibold text-white shadow-lg hover:bg-brand-700 md:bottom-5"
     >
       <AppIcon name="plus" />
       {{ t(`requests.new.${kind}`) }}
