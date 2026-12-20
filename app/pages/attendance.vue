@@ -5,6 +5,7 @@ import type { AttendanceItem, AttendanceToday } from '~/composables/types'
 
 const route = useRoute()
 const { t, locale } = useI18n()
+const { user } = useUserSession()
 const perms = usePermissions()
 const apiError = useApiError()
 const inApp = useNativeApp()
@@ -36,6 +37,18 @@ const nearestWorkArea = computed(() => {
   }
   return todayData.value.areas.map(area => ({ area, meters: distance(currentPoint.value!, area) })).sort((a, b) => a.meters - b.meters)[0]!
 })
+const withinWorkArea = computed(() => Boolean(nearestWorkArea.value && nearestWorkArea.value.meters <= nearestWorkArea.value.area.radiusMeters))
+const mapStatus = computed(() => {
+  if (locationWatchError.value) return locationWatchError.value
+  if (!currentPoint.value) return t('attendance.waitingForLocation')
+  if (!inApp) return t('attendance.appOnly')
+  if (!todayData.value?.areas.length) return t('attendance.noLocations')
+  if (withinWorkArea.value && nearestWorkArea.value) return t('attendance.insideWorkArea', { name: nearestWorkArea.value.area.name })
+  return t('attendance.outsideWorkArea')
+})
+const mapDistance = computed(() => nearestWorkArea.value
+  ? t('attendance.distanceToWorkArea', { name: nearestWorkArea.value.area.name, distance: Math.round(nearestWorkArea.value.meters) })
+  : '')
 
 function startLocationWatch() {
   locationWatchError.value = ''
@@ -187,7 +200,20 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
           {{ nearestWorkArea.meters <= nearestWorkArea.area.radiusMeters ? t('attendance.insideWorkArea', { name: nearestWorkArea.area.name }) : t('attendance.distanceToWorkArea', { name: nearestWorkArea.area.name, distance: Math.round(nearestWorkArea.meters) }) }}
         </p>
         <p v-if="locationWatchError" role="alert" class="mb-2 text-xs text-rose-700">{{ locationWatchError }}</p>
-        <AttendanceRecordMap :check-in="latestTodayRecord?.checkInPoint ?? null" :check-out="latestTodayRecord?.checkOutPoint ?? null" :areas="todayData.areas" :current-point="currentPoint" />
+        <AttendanceRecordMap
+          :check-in="latestTodayRecord?.checkInPoint ?? null"
+          :check-out="latestTodayRecord?.checkOutPoint ?? null"
+          :areas="todayData.areas"
+          :current-point="currentPoint"
+          :person-image="user?.photoUrl ?? null"
+          :can-punch="inApp && withinWorkArea"
+          :punch-label="t(todayData.checkedIn ? 'attendance.checkOut' : 'attendance.checkIn')"
+          :punching="punching"
+          :status-label="mapStatus"
+          :proximity-label="mapDistance"
+          @punch="punch(todayData.checkedIn ? 'out' : 'in')"
+          @request-location="startLocationWatch"
+        />
       </div>
 
       <AlertBox v-if="!inApp" type="info">{{ t('attendance.appOnly') }}</AlertBox>

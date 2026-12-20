@@ -64,6 +64,50 @@
   @apply card cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 active:translate-y-0;
 }
 
+@layer components {
+  .live-person-marker {
+    position: relative;
+    display: grid;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+    color: var(--person-color, #2563eb);
+    filter: drop-shadow(0 2px 4px rgb(15 23 42 / 25%));
+  }
+
+  .live-person-pulse {
+    position: absolute;
+    inset: 2px;
+    border: 2px solid var(--person-color, #2563eb);
+    border-radius: 9999px;
+    animation: live-location-pulse 1.8s ease-out infinite;
+  }
+
+  .live-person-avatar,
+  .live-person-fallback {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    overflow: hidden;
+    border: 3px solid white;
+    border-radius: 9999px;
+    background: var(--person-color, #2563eb);
+    color: white;
+    box-shadow: 0 0 0 2px var(--person-color, #2563eb);
+  }
+
+  .live-person-avatar { object-fit: cover; }
+  .live-person-fallback svg { width: 24px; height: 24px; }
+
+  @keyframes live-location-pulse {
+    0% { transform: scale(.85); opacity: .8; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+}
+
 @utility label {
   @apply mb-1.5 block text-sm font-medium text-slate-700;
 }

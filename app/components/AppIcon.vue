@@ -17,6 +17,7 @@ const PATHS: Record<string, string> = {
   back: 'M15 18l-6-6 6-6',
   forward: 'M9 18l6-6-6-6',
   plus: 'M12 5v14M5 12h14',
+  expand: 'M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',
   check: 'M20 6 9 17l-5-5',
   x: 'M18 6 6 18M6 6l12 12',
   logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
