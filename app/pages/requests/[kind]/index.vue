@@ -59,24 +59,23 @@ function clearFilters() {
   <div>
     <PageHeader :title="t(`kinds.${kind}_plural`)" :subtitle="filters.scope === 'mine' ? balanceText : undefined" back="/">
       <template #actions>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-slate-200"
-            :class="showFilters ? 'bg-brand-50 text-brand-700' : 'bg-white text-slate-600'"
-            :aria-label="t('common.filter')"
-            :aria-expanded="showFilters"
-            @click="showFilters = !showFilters"
-          >
-            <AppIcon name="filter" :size="18" />
-          </button>
-          <NuxtLink :to="`/requests/${slug}/new`" class="btn-primary min-h-11 px-3 sm:px-4">
-            <AppIcon name="plus" :size="18" />
-            <span>{{ t(`requests.new.${kind}`) }}</span>
-          </NuxtLink>
-        </div>
+        <button
+          type="button"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-slate-200"
+          :class="showFilters ? 'bg-brand-50 text-brand-700' : 'bg-white text-slate-600'"
+          :aria-label="t('common.filter')"
+          :aria-expanded="showFilters"
+          @click="showFilters = !showFilters"
+        >
+          <AppIcon name="filter" :size="18" />
+        </button>
       </template>
     </PageHeader>
+
+    <NuxtLink :to="`/requests/${slug}/new`" class="btn-primary mb-4 min-h-14 w-full justify-center text-base shadow-md">
+      <AppIcon name="plus" :size="20" />
+      {{ t(`requests.new.${kind}`) }}
+    </NuxtLink>
 
     <!-- Mine / Team -->
     <div v-if="perms.hasTeam.value" class="mb-4 flex gap-1 rounded-xl bg-slate-100 p-1">
