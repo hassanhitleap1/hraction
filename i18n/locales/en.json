@@ -651,6 +651,8 @@
     "myLocation": "My current location",
     "showMyLocation": "Show my location",
     "stopLocation": "Stop location tracking",
+    "openMapFullscreen": "Open full-screen map",
+    "closeMap": "Close map",
     "insideWorkArea": "You are inside {name}; you can check in.",
     "distanceToWorkArea": "Distance to {name}: {distance} m",
     "locationPermissionHint": "When you tap the attendance button, Android will ask for precise location access to verify you are at a work location.",

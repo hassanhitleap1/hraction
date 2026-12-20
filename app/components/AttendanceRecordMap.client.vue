@@ -8,6 +8,7 @@ type CurrentPoint = { latitude: number, longitude: number }
 const props = withDefaults(defineProps<{ checkIn: GeoPointItem | null, checkOut: GeoPointItem | null, areas?: WorkArea[], currentPoint?: CurrentPoint | null }>(), { areas: () => [], currentPoint: null })
 const { t } = useI18n()
 const el = ref<HTMLDivElement>()
+const fullscreen = ref(false)
 let map: LeafletMap | null = null
 let markers: LayerGroup | null = null
 let workAreas: LayerGroup | null = null
@@ -36,9 +37,9 @@ function draw(fit = true) {
     return L!.layerGroup([circle, centre])
   })).addTo(map)
   for (const item of points) bounds.extend([item.point.latitude, item.point.longitude])
-  if (fit && props.currentPoint) map.setView([props.currentPoint.latitude, props.currentPoint.longitude], 17)
-  else if (fit && props.areas.length) map.setView([props.areas[0]!.latitude, props.areas[0]!.longitude], 17)
-  else if (fit && bounds.isValid()) map.fitBounds(bounds, { maxZoom: 17, padding: [28, 28] })
+  if (fit && props.currentPoint) map.setView([props.currentPoint.latitude, props.currentPoint.longitude], 20)
+  else if (fit && props.areas.length) map.setView([props.areas[0]!.latitude, props.areas[0]!.longitude], 20)
+  else if (fit && bounds.isValid()) map.fitBounds(bounds, { maxZoom: 20, padding: [28, 28] })
   else if (fit) map.setView([31.9539, 35.9106], 12)
 }
 
@@ -51,8 +52,18 @@ onMounted(async () => {
 onBeforeUnmount(() => map?.remove())
 watch(() => [props.checkIn, props.checkOut, props.areas], () => draw(true), { deep: true })
 watch(() => props.currentPoint, () => draw(true), { deep: true })
+watch(fullscreen, async () => {
+  await nextTick()
+  requestAnimationFrame(() => map?.invalidateSize({ pan: false }))
+})
 </script>
 
 <template>
-  <div ref="el" class="mt-3 h-52 w-full overflow-hidden rounded-xl ring-1 ring-slate-200" />
+  <div :class="fullscreen ? 'fixed inset-0 z-[1000] h-dvh w-screen bg-white p-2 pt-[calc(env(safe-area-inset-top)+0.5rem)]' : 'relative mt-3 h-72 w-full overflow-hidden rounded-xl ring-1 ring-slate-200 sm:h-80'">
+    <div ref="el" class="h-full w-full overflow-hidden rounded-xl" />
+    <button type="button" class="absolute end-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[500] flex min-h-11 items-center gap-2 rounded-xl bg-white px-3 text-sm font-semibold text-slate-800 shadow-lg ring-1 ring-slate-300 hover:bg-slate-50" :aria-label="fullscreen ? t('attendance.closeMap') : t('attendance.openMapFullscreen')" @click="fullscreen = !fullscreen">
+      <AppIcon :name="fullscreen ? 'close' : 'pin'" :size="18" />
+      {{ fullscreen ? t('attendance.closeMap') : t('attendance.openMapFullscreen') }}
+    </button>
+  </div>
 </template>

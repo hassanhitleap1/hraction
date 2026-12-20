@@ -651,6 +651,8 @@
     "myLocation": "موقعي الحالي",
     "showMyLocation": "اعرض موقعي",
     "stopLocation": "إيقاف متابعة موقعي",
+    "openMapFullscreen": "فتح الخريطة بحجم الشاشة",
+    "closeMap": "إغلاق الخريطة",
     "insideWorkArea": "أنت داخل منطقة {name}، يمكنك تسجيل الحضور.",
     "distanceToWorkArea": "المسافة إلى {name}: {distance} متر",
     "locationPermissionHint": "عند الضغط على زر الحضور، سيطلب أندرويد إذن الموقع الدقيق للتحقق من وجودك في موقع العمل.",
