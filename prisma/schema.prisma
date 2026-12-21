@@ -160,13 +160,6 @@ enum TicketCategory {
   OTHER
 }
 
-enum TicketPriority {
-  LOW
-  MEDIUM
-  HIGH
-  CRITICAL
-}
-
 enum TicketStatus {
   NEW
   IN_PROGRESS
@@ -184,7 +177,7 @@ model Ticket {
   departmentId Int?
   department   Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   description String           @db.Text
-  priority    TicketPriority   @default(MEDIUM)
+  quality     String?          @db.Text
   status      TicketStatus     @default(NEW)
   dueDate     DateTime?        @db.Date
   assigneeId  Int?
@@ -194,7 +187,7 @@ model Ticket {
   activities  TicketActivity[]
 
   @@index([requesterId, createdAt])
-  @@index([status, priority, createdAt])
+  @@index([status, createdAt])
   @@index([assigneeId, status])
   @@index([departmentId, status])
 }
