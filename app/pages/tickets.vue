@@ -88,9 +88,9 @@ async function saveDetails() {
   if (!selected.value) return
   savingDetails.value = true; error.value = ''
   try {
-    const updated = await $fetch<Ticket>(`/api/tickets/${selected.value.id}`, { method: 'PATCH', body: { status: detailStatus.value, assigneeId: detailAssigneeId.value, dueDate: detailDueDate.value || null } })
-    selected.value = updated
+    await $fetch<Ticket>(`/api/tickets/${selected.value.id}`, { method: 'PATCH', body: { status: detailStatus.value, assigneeId: detailAssigneeId.value, dueDate: detailDueDate.value || null } })
     await refresh()
+    selected.value = null
   }
   catch (e) { error.value = apiError(e) }
   finally { savingDetails.value = false }
