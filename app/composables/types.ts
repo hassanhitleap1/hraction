@@ -64,6 +64,11 @@ export interface EmployeeItem {
   name: string
   phone: string
   email: string | null
+  smtpHost: string | null
+  smtpPort: number | null
+  smtpUsername: string | null
+  smtpConfigured: boolean
+  smtpSecure: boolean
   position: string | null
   photoUrl: string | null
   role: 'EMPLOYEE' | 'DIRECTOR' | 'HR' | 'IT' | 'CEO'

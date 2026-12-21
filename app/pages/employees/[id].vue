@@ -36,6 +36,11 @@ const form = reactive({
   name: '',
   phone: '',
   email: '',
+  smtpHost: '',
+  smtpPort: null as number | null,
+  smtpUsername: '',
+  smtpPassword: '',
+  smtpSecure: true,
   position: '',
   role: 'EMPLOYEE' as EmployeeItem['role'],
   departmentId: null as number | null,
@@ -66,6 +71,11 @@ function fillForm() {
     name: u.name,
     phone: u.phone,
     email: u.email ?? '',
+    smtpHost: u.smtpHost ?? '',
+    smtpPort: u.smtpPort,
+    smtpUsername: u.smtpUsername ?? '',
+    smtpPassword: '',
+    smtpSecure: u.smtpSecure,
     position: u.position ?? '',
     role: u.role,
     departmentId: u.departmentId,
@@ -343,6 +353,14 @@ async function resetPassword() {
         <label class="label" for="email">{{ t('profile.email') }}</label>
         <input id="email" v-model="form.email" class="input" type="email" dir="ltr">
       </div>
+      <fieldset class="grid gap-3 rounded-xl border border-slate-200 p-4 sm:col-span-2 sm:grid-cols-2">
+        <legend class="px-1 text-sm font-semibold text-slate-700">إعدادات إرسال البريد (SMTP)</legend>
+        <label><span class="label">SMTP Host</span><input v-model="form.smtpHost" class="input" dir="ltr" placeholder="smtp.example.com"></label>
+        <label><span class="label">SMTP Port</span><input v-model.number="form.smtpPort" class="input" type="number" min="1" max="65535" dir="ltr"></label>
+        <label><span class="label">SMTP Username</span><input v-model="form.smtpUsername" class="input" dir="ltr" autocomplete="off"></label>
+        <label><span class="label">SMTP Password</span><input v-model="form.smtpPassword" class="input" type="password" dir="ltr" autocomplete="new-password" :placeholder="details?.user.smtpConfigured ? 'اتركها فارغة للإبقاء على كلمة المرور الحالية' : ''"></label>
+        <label class="flex items-center gap-2 text-sm"><input v-model="form.smtpSecure" type="checkbox" class="h-4 w-4 accent-brand-600"> اتصال TLS آمن (عادةً المنفذ 465)</label>
+      </fieldset>
       <div>
         <label class="label" for="position">{{ t('profile.position') }}</label>
         <input id="position" v-model="form.position" class="input">

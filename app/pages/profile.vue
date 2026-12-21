@@ -9,6 +9,23 @@ useHead({ title: () => t('nav.profile') })
 const { data: me, refresh } = await useMe()
 const { data: salaries } = await useFetch<{ month: string, baseSalary: number, allowances: number, grossSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }[]>('/api/me/salaries')
 
+const smtp = reactive({ host: '', port: 465, username: '', password: '', secure: true })
+const smtpSaving = ref(false)
+const smtpMessage = ref('')
+const smtpError = ref('')
+async function saveSmtp() {
+  smtpSaving.value = true
+  smtpMessage.value = ''
+  smtpError.value = ''
+  try {
+    await $fetch('/api/me/smtp', { method: 'PATCH', body: smtp })
+    smtp.password = ''
+    smtpMessage.value = 'تم حفظ إعدادات SMTP.'
+  }
+  catch (e) { smtpError.value = apiError(e) }
+  finally { smtpSaving.value = false }
+}
+
 // Photo
 const fileInput = ref<HTMLInputElement | null>(null)
 const photoError = ref('')
@@ -201,6 +218,21 @@ const logout = useLogout()
     </div>
 
     <!-- Change password -->
+    <form v-if="!session?.impersonator" class="card space-y-3 p-4" @submit.prevent="saveSmtp">
+      <h3 class="font-bold text-slate-900">إعدادات إرسال البريد (SMTP)</h3>
+      <p class="text-sm text-slate-500">أضف إعدادات حساب البريد الذي سيُرسل منه النظام رسائل الموافقات.</p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label><span class="label">SMTP Host</span><input v-model="smtp.host" class="input" required dir="ltr" placeholder="smtp.example.com"></label>
+        <label><span class="label">SMTP Port</span><input v-model.number="smtp.port" class="input" required type="number" min="1" max="65535" dir="ltr"></label>
+        <label><span class="label">SMTP Username</span><input v-model="smtp.username" class="input" required dir="ltr" autocomplete="username"></label>
+        <label><span class="label">SMTP Password</span><input v-model="smtp.password" class="input" required type="password" autocomplete="new-password"></label>
+      </div>
+      <label class="flex items-center gap-2 text-sm"><input v-model="smtp.secure" type="checkbox" class="h-4 w-4 accent-brand-600"> اتصال TLS آمن (عادةً المنفذ 465)</label>
+      <p v-if="smtpError" class="text-sm text-red-700">{{ smtpError }}</p>
+      <p v-if="smtpMessage" class="text-sm text-emerald-700">{{ smtpMessage }}</p>
+      <button class="btn-primary" :disabled="smtpSaving">{{ smtpSaving ? t('common.loading') : 'حفظ إعدادات البريد' }}</button>
+    </form>
+
     <form v-if="!session?.impersonator" class="card space-y-3 p-4" @submit.prevent="changePassword">
       <h3 class="font-bold text-slate-900">{{ t('profile.changePassword') }}</h3>
       <AlertBox v-if="pwError">{{ pwError }}</AlertBox>

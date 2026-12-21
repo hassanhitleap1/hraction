@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { decideRequest } from '#shared/business/access'
 import { installmentPlan, monthKey } from '#shared/business/calc'
+import { sendApprovedRequestEmail } from '~~/server/utils/requestEmail'
 
 const schema = z.object({
   decision: z.enum(['approve', 'reject']),
@@ -70,5 +71,10 @@ export default defineEventHandler(async (event) => {
   await audit(actor.id, `request_${decisionWord}`, 'request', id, { stage: result.stage, status: result.status, comment: comment || null })
 
   const updated = await prisma.request.findUniqueOrThrow({ where: { id }, include: requestInclude })
+  if (result.status === 'APPROVED') {
+    void sendApprovedRequestEmail(updated).catch((error) => {
+      console.error(`[request-email] Could not send approval email for request ${id}:`, error)
+    })
+  }
   return serializeRequest(updated, me)
 })
