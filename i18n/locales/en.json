@@ -349,6 +349,7 @@
       "document_added": "{by} added an appendix to your file: {title}",
       "task_assigned": "{by} assigned you a new task: {title}",
       "ticket_maintenance": "New maintenance request {ticketNumber}",
+      "ticket_department": "New ticket for your department {ticketNumber}",
       "ticket_status": "Status updated for ticket {ticketNumber}",
       "push_test": "Test notification: notifications work on this device"
     },
@@ -358,6 +359,7 @@
       "deduction_rejected": "HR rejected a deduction you recorded",
       "task_assigned": "You have a new assigned task",
       "ticket_maintenance": "New maintenance request {ticketNumber}",
+      "ticket_department": "New department ticket {ticketNumber}",
       "ticket_status": "Status updated for ticket {ticketNumber}"
     }
   },
@@ -572,13 +574,13 @@
   },
   "tickets": {
     "title": "Support tickets", "new": "New ticket",
-    "employeeHint": "Submit a support request and follow its progress here.", "managementHint": "Review, assign and update employee support tickets.",
-    "category": "Category", "description": "Describe the issue", "priority": "Priority", "statusLabel": "Status", "assignee": "Assigned IT employee", "unassigned": "Unassigned",
+    "employeeHint": "Submit a support request and follow its progress here.", "managementHint": "Review, assign and update tickets for your department.",
+    "category": "Category", "department": "Department", "selectDepartment": "Choose a department", "departmentRequired": "Choose a department for this ticket.", "description": "Problem description", "descriptionPlaceholder": "Describe the problem", "priority": "Priority", "dueDate": "Due date", "noDueDate": "No due date", "statusLabel": "Status", "assignee": "Assigned employee", "unassigned": "Unassigned",
     "activity": "Activity history", "noActivity": "No activity yet.", "empty": "No tickets found.", "searchPlaceholder": "Ticket number, employee or description",
     "categories": { "MAINTENANCE": "Maintenance", "HARDWARE": "Hardware", "SOFTWARE": "Software", "NETWORK": "Network", "OTHER": "Other" },
     "priorities": { "LOW": "Low", "MEDIUM": "Medium", "HIGH": "High", "CRITICAL": "Critical" },
-    "statuses": { "NEW": "New", "IN_PROGRESS": "In progress", "PENDING": "Pending", "RESOLVED": "Resolved", "CLOSED": "Closed" },
-    "activityActions": { "created": "submitted a {value} ticket", "status": "changed the status to {value}", "assignee": "changed the IT assignee" }
+    "statuses": { "NEW": "New", "IN_PROGRESS": "In progress", "PENDING": "Waiting", "RESOLVED": "Completed", "CLOSED": "Closed", "REJECTED": "Rejected" },
+    "activityActions": { "created": "submitted a {value} ticket", "status": "changed the status to {value}", "assignee": "changed the assignee", "dueDate": "changed the due date to {value}" }
   },
   "tasks": {
     "title": "Task board",

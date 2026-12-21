@@ -349,6 +349,7 @@
       "document_added": "أضاف {by} ملحقاً إلى ملفك: {title}",
       "task_assigned": "أسند إليك {by} مهمة جديدة: {title}",
       "ticket_maintenance": "طلب صيانة جديد {ticketNumber}",
+      "ticket_department": "تذكرة جديدة لقسمك {ticketNumber}",
       "ticket_status": "تم تحديث حالة التذكرة {ticketNumber}",
       "push_test": "إشعار تجريبي: الإشعارات تعمل على هذا الجهاز"
     },
@@ -358,6 +359,7 @@
       "deduction_rejected": "رفضت الموارد البشرية خصماً سجّلته",
       "task_assigned": "تم إسناد مهمة جديدة إليك",
       "ticket_maintenance": "طلب صيانة جديد {ticketNumber}",
+      "ticket_department": "تذكرة جديدة لقسمك {ticketNumber}",
       "ticket_status": "تم تحديث حالة التذكرة {ticketNumber}"
     }
   },
@@ -572,13 +574,13 @@
   },
   "tickets": {
     "title": "تذاكر الدعم الفني", "new": "تذكرة جديدة",
-    "employeeHint": "قدّم طلب دعم وتابع حالته من هنا.", "managementHint": "راجع طلبات الدعم وأسندها وحدّث حالتها.",
-    "category": "الفئة", "description": "اشرح المشكلة", "priority": "الأولوية", "statusLabel": "الحالة", "assignee": "موظف IT المكلّف", "unassigned": "غير مسندة",
+    "employeeHint": "قدّم طلب دعم وتابع حالته هنا.", "managementHint": "راجع تذاكر قسمك وأسندها وحدّث حالتها.",
+    "category": "الفئة", "department": "القسم", "selectDepartment": "اختر القسم", "departmentRequired": "اختر قسماً لهذه التذكرة.", "description": "وصف المشكلة", "descriptionPlaceholder": "اشرح المشكلة", "priority": "الأولوية", "dueDate": "موعد التسليم", "noDueDate": "بلا موعد تسليم", "statusLabel": "الحالة", "assignee": "الموظف المكلّف", "unassigned": "غير مسندة",
     "activity": "سجل النشاط", "noActivity": "لا يوجد نشاط بعد.", "empty": "لا توجد تذاكر مطابقة.", "searchPlaceholder": "رقم التذكرة أو الموظف أو الوصف",
     "categories": { "MAINTENANCE": "صيانة", "HARDWARE": "أجهزة", "SOFTWARE": "برمجيات", "NETWORK": "شبكة", "OTHER": "أخرى" },
     "priorities": { "LOW": "منخفضة", "MEDIUM": "متوسطة", "HIGH": "مرتفعة", "CRITICAL": "حرجة" },
-    "statuses": { "NEW": "جديدة", "IN_PROGRESS": "قيد المعالجة", "PENDING": "قيد الانتظار", "RESOLVED": "تم الحل", "CLOSED": "مغلقة" },
-    "activityActions": { "created": "قدّم طلب {value}", "status": "غيّر الحالة إلى {value}", "assignee": "غيّر موظف IT المكلّف" }
+    "statuses": { "NEW": "جديدة", "IN_PROGRESS": "قيد التنفيذ", "PENDING": "بانتظار", "RESOLVED": "مكتملة", "CLOSED": "مغلقة", "REJECTED": "مرفوضة" },
+    "activityActions": { "created": "قدّم طلب {value}", "status": "غيّر الحالة إلى {value}", "assignee": "غيّر الموظف المكلّف", "dueDate": "غيّر موعد التسليم إلى {value}" }
   },
   "tasks": {
     "title": "لوحة المهام",

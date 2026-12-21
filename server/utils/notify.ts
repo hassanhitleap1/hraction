@@ -31,6 +31,7 @@ export type NotificationType =
   | 'document_added' // employee: HR / IT attached a document (ملحق) to his file
   | 'task_assigned' // employee: a task was assigned to him
   | 'ticket_maintenance' // maintenance department: a maintenance ticket was submitted
+  | 'ticket_department' // selected department: a ticket was submitted
   | 'ticket_status' // employee: IT changed the ticket status
   | 'push_test' // the user asked for a test notification on his devices
 

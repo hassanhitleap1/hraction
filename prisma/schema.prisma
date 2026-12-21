@@ -61,6 +61,7 @@ model Department {
   branches      Branch[]
   users         User[]
   announcements Announcement[]
+  tickets       Ticket[]
 }
 
 model Branch {
@@ -172,6 +173,7 @@ enum TicketStatus {
   PENDING
   RESOLVED
   CLOSED
+  REJECTED
 }
 
 model Ticket {
@@ -179,9 +181,12 @@ model Ticket {
   requesterId Int
   requester   User             @relation("TicketRequester", fields: [requesterId], references: [id])
   category    TicketCategory
+  departmentId Int?
+  department   Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   description String           @db.Text
   priority    TicketPriority   @default(MEDIUM)
   status      TicketStatus     @default(NEW)
+  dueDate     DateTime?        @db.Date
   assigneeId  Int?
   assignee    User?            @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   createdAt   DateTime         @default(now())
@@ -191,6 +196,7 @@ model Ticket {
   @@index([requesterId, createdAt])
   @@index([status, priority, createdAt])
   @@index([assigneeId, status])
+  @@index([departmentId, status])
 }
 
 model TicketActivity {
