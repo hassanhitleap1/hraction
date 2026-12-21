@@ -82,6 +82,11 @@ model User {
   phone                String      @unique @db.VarChar(20) // stored as 07XXXXXXXX
   passwordHash         String      @db.VarChar(255)
   email                String?     @db.VarChar(150)
+  smtpHost             String?     @db.VarChar(255)
+  smtpPort             Int?
+  smtpUsername         String?     @db.VarChar(255)
+  smtpPassword         String?     @db.Text
+  smtpSecure           Boolean     @default(true)
   position             String?     @db.VarChar(150)
   photoUrl             String?     @db.VarChar(255)
   role                 Role        @default(EMPLOYEE)
