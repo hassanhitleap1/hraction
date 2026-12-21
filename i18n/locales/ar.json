@@ -575,7 +575,7 @@
   "tickets": {
     "title": "تذاكر الدعم الفني", "new": "تذكرة جديدة",
     "employeeHint": "قدّم طلب دعم وتابع حالته هنا.", "managementHint": "راجع تذاكر قسمك وأسندها وحدّث حالتها.",
-    "category": "الفئة", "department": "القسم", "selectDepartment": "اختر القسم", "departmentRequired": "اختر قسماً لهذه التذكرة.", "description": "وصف المشكلة", "descriptionPlaceholder": "اشرح المشكلة", "quality": "الجودة وملاءمة القطعة للجسم", "qualityPlaceholder": "صف جودة القطعة ومدى ملاءمتها للجسم", "dueDate": "موعد التسليم", "noDueDate": "بلا موعد تسليم", "statusLabel": "الحالة", "assignee": "الموظف المكلّف", "unassigned": "غير مسندة",
+    "category": "الفئة", "department": "القسم", "selectDepartment": "اختر القسم", "departmentRequired": "اختر قسماً لهذه التذكرة.", "description": "وصف المشكلة", "descriptionPlaceholder": "اشرح المشكلة", "dueDate": "موعد التسليم", "noDueDate": "بلا موعد تسليم", "statusLabel": "الحالة", "assignee": "الموظف المكلّف", "unassigned": "غير مسندة",
     "activity": "سجل النشاط", "noActivity": "لا يوجد نشاط بعد.", "empty": "لا توجد تذاكر مطابقة.", "searchPlaceholder": "رقم التذكرة أو الموظف أو الوصف",
     "categories": { "MAINTENANCE": "صيانة", "HARDWARE": "أجهزة", "SOFTWARE": "برمجيات", "NETWORK": "شبكة", "OTHER": "أخرى" },
     "statuses": { "NEW": "جديدة", "IN_PROGRESS": "قيد التنفيذ", "PENDING": "بانتظار", "RESOLVED": "مكتملة", "CLOSED": "مغلقة", "REJECTED": "مرفوضة" },

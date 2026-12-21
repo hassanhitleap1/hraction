@@ -7,7 +7,6 @@ type Ticket = {
   department: { id: number, nameAr: string, nameEn: string } | null
   category: 'MAINTENANCE' | 'HARDWARE' | 'SOFTWARE' | 'NETWORK' | 'OTHER'
   description: string
-  quality: string | null
   status: 'NEW' | 'IN_PROGRESS' | 'PENDING' | 'RESOLVED' | 'CLOSED' | 'REJECTED'
   dueDate: string | null
   assigneeId: number | null
@@ -45,7 +44,7 @@ const filteredTickets = computed(() => (tickets.value ?? []).filter(ticket => {
 const showForm = ref(false)
 const saving = ref(false)
 const error = ref('')
-const form = reactive({ category: 'MAINTENANCE' as Ticket['category'], departmentId: null as number | null, dueDate: '', description: '', quality: '' })
+const form = reactive({ category: 'MAINTENANCE' as Ticket['category'], departmentId: null as number | null, dueDate: '', description: '' })
 const selected = ref<Ticket | null>(null)
 const detailStatus = ref<Ticket['status']>('NEW')
 const detailAssigneeId = ref<number | null>(null)
@@ -64,7 +63,7 @@ function activityMessage(activity: Ticket['activities'][number]) {
   if (activity.action === 'dueDate') return t('tickets.activityActions.dueDate', { value: activity.toValue === 'cleared' ? t('tickets.noDueDate') : activity.toValue })
   return t('tickets.activityActions.assignee')
 }
-function startTicket() { Object.assign(form, { category: 'MAINTENANCE', departmentId: availableDepartments.value[0]?.id ?? null, dueDate: '', description: '', quality: '' }); error.value = ''; showForm.value = true }
+function startTicket() { Object.assign(form, { category: 'MAINTENANCE', departmentId: availableDepartments.value[0]?.id ?? null, dueDate: '', description: '' }); error.value = ''; showForm.value = true }
 async function createTicket() {
   if (!form.departmentId) { error.value = t('tickets.departmentRequired'); return }
   saving.value = true; error.value = ''
@@ -116,7 +115,6 @@ watch(tickets, (items) => {
       <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="createTicket">
         <label><span class="label">{{ t('tickets.category') }}</span><select v-model="form.category" class="input"><option v-for="category in ['MAINTENANCE', 'HARDWARE', 'SOFTWARE', 'NETWORK', 'OTHER']" :key="category" :value="category">{{ t(`tickets.categories.${category}`) }}</option></select></label>
         <label><span class="label">{{ t('tickets.department') }}</span><select v-model="form.departmentId" class="input" required><option :value="null" disabled>{{ t('tickets.selectDepartment') }}</option><option v-for="department in availableDepartments" :key="department.id" :value="department.id">{{ locale === 'ar' ? department.nameAr : department.nameEn }}</option></select></label>
-        <label><span class="label">{{ t('tickets.quality') }}</span><input v-model="form.quality" class="input" :placeholder="t('tickets.qualityPlaceholder')" minlength="2" maxlength="1000" required></label>
         <label><span class="label">{{ t('tickets.dueDate') }}</span><input v-model="form.dueDate" class="input" type="date"></label>
         <label class="sm:col-span-2"><span class="label">{{ t('tickets.description') }}</span><textarea v-model="form.description" class="input min-h-28" :placeholder="t('tickets.descriptionPlaceholder')" minlength="5" maxlength="10000" required /></label>
         <p v-if="error" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 sm:col-span-2">{{ error }}</p>
@@ -134,7 +132,7 @@ watch(tickets, (items) => {
     <div class="space-y-3">
       <button v-for="ticket in filteredTickets" :key="ticket.id" type="button" class="card w-full p-4 text-start transition hover:border-brand-200 hover:shadow-md" @click="openTicket(ticket)">
         <div class="flex flex-wrap items-start gap-3">
-          <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-brand-700">{{ ticket.ticketNumber }}</span><span class="chip bg-slate-100 text-slate-700">{{ t(`tickets.categories.${ticket.category}`) }}</span><span v-if="ticket.department" class="chip bg-violet-50 text-violet-700">{{ locale === 'ar' ? ticket.department.nameAr : ticket.department.nameEn }}</span></div><p class="mt-2 line-clamp-2 text-sm text-slate-700">{{ ticket.description }}</p><p v-if="ticket.quality" class="mt-1 line-clamp-2 text-xs text-emerald-700">{{ t('tickets.quality') }}: {{ ticket.quality }}</p><p v-if="ticket.dueDate" class="mt-1 text-xs text-slate-500">{{ t('tickets.dueDate') }}: {{ ticket.dueDate.slice(0, 10) }}</p></div>
+          <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-brand-700">{{ ticket.ticketNumber }}</span><span class="chip bg-slate-100 text-slate-700">{{ t(`tickets.categories.${ticket.category}`) }}</span><span v-if="ticket.department" class="chip bg-violet-50 text-violet-700">{{ locale === 'ar' ? ticket.department.nameAr : ticket.department.nameEn }}</span></div><p class="mt-2 line-clamp-2 text-sm text-slate-700">{{ ticket.description }}</p><p v-if="ticket.dueDate" class="mt-1 text-xs text-slate-500">{{ t('tickets.dueDate') }}: {{ ticket.dueDate.slice(0, 10) }}</p></div>
           <span class="chip shrink-0 bg-sky-50 text-sky-700">{{ t(`tickets.statuses.${ticket.status}`) }}</span>
         </div>
         <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500"><span>{{ dateTime(ticket.createdAt) }}</span><template v-if="canManageTickets"><span>{{ ticket.requester.name }}</span><span>{{ t('tickets.assignee') }}: {{ ticket.assignee?.name ?? t('tickets.unassigned') }}</span></template></div>
@@ -146,7 +144,6 @@ watch(tickets, (items) => {
       <section class="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl">
         <header class="flex items-start gap-3"><div class="min-w-0 flex-1"><h2 class="text-lg font-bold">{{ selected.ticketNumber }}</h2><p class="mt-1 text-xs text-slate-500">{{ dateTime(selected.createdAt) }}<template v-if="canManageTickets"> · {{ selected.requester.name }}</template></p></div><button type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" :aria-label="t('common.close')" @click="selected = null"><AppIcon name="close" :size="20" /></button></header>
         <div class="mt-4 flex flex-wrap gap-2"><span class="chip bg-slate-100 text-slate-700">{{ t(`tickets.categories.${selected.category}`) }}</span><span v-if="selected.department" class="chip bg-violet-50 text-violet-700">{{ localDepartment(selected) }}</span><span class="chip bg-sky-50 text-sky-700">{{ t(`tickets.statuses.${selected.status}`) }}</span></div>
-        <p v-if="selected.quality" class="mt-3 rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-900"><span class="font-semibold">{{ t('tickets.quality') }}:</span> {{ selected.quality }}</p>
         <p class="mt-4 whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">{{ selected.description }}</p>
         <div v-if="canManageTickets" class="mt-4 grid gap-3 sm:grid-cols-2">
           <label><span class="label">{{ t('tickets.statusLabel') }}</span><select v-model="detailStatus" class="input"><option v-for="status in ['NEW', 'IN_PROGRESS', 'PENDING', 'RESOLVED', 'CLOSED', 'REJECTED']" :key="status" :value="status">{{ t(`tickets.statuses.${status}`) }}</option></select></label>

@@ -575,7 +575,7 @@
   "tickets": {
     "title": "Support tickets", "new": "New ticket",
     "employeeHint": "Submit a support request and follow its progress here.", "managementHint": "Review, assign and update tickets for your department.",
-    "category": "Category", "department": "Department", "selectDepartment": "Choose a department", "departmentRequired": "Choose a department for this ticket.", "description": "Problem description", "descriptionPlaceholder": "Describe the problem", "quality": "Quality and fit", "qualityPlaceholder": "Describe the item quality and how it fits the body", "dueDate": "Due date", "noDueDate": "No due date", "statusLabel": "Status", "assignee": "Assigned employee", "unassigned": "Unassigned",
+    "category": "Category", "department": "Department", "selectDepartment": "Choose a department", "departmentRequired": "Choose a department for this ticket.", "description": "Problem description", "descriptionPlaceholder": "Describe the problem", "dueDate": "Due date", "noDueDate": "No due date", "statusLabel": "Status", "assignee": "Assigned employee", "unassigned": "Unassigned",
     "activity": "Activity history", "noActivity": "No activity yet.", "empty": "No tickets found.", "searchPlaceholder": "Ticket number, employee or description",
     "categories": { "MAINTENANCE": "Maintenance", "HARDWARE": "Hardware", "SOFTWARE": "Software", "NETWORK": "Network", "OTHER": "Other" },
     "statuses": { "NEW": "New", "IN_PROGRESS": "In progress", "PENDING": "Waiting", "RESOLVED": "Completed", "CLOSED": "Closed", "REJECTED": "Rejected" },
