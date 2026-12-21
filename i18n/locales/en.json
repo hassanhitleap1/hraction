@@ -232,6 +232,7 @@
     "monthlyDeduction": "{amount} will be deducted from your salary every month",
     "sent": "Your request was sent to HR first. After HR approves it, it goes to the CEO for final approval.",
     "timeline": "Timeline",
+    "approvalEmailSent": "Approval email sent",
     "submittedBy": "Submitted by {name}",
     "director_approved": "Approved by director {name}",
     "director_rejected": "Rejected by director {name}",

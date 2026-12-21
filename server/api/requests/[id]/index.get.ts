@@ -8,5 +8,13 @@ export default defineEventHandler(async (event) => {
 
   const me = toOrgPerson(actor)
   if (!canViewPerson(me, toOrgPerson(request.user))) fail(403, 'forbidden')
-  return serializeRequest(request, me)
+  const emailEvents = await prisma.auditLog.findMany({
+    where: { entity: 'request', entityId: id, action: 'request_approval_email_sent' },
+    select: { createdAt: true },
+    orderBy: { createdAt: 'asc' },
+  })
+  return {
+    ...serializeRequest(request, me),
+    emailSentAt: emailEvents.map(item => item.createdAt.toISOString()),
+  }
 })

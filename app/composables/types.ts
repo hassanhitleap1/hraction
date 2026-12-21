@@ -42,6 +42,7 @@ export interface RequestItem {
   createdAt: string
   canDecide: boolean
   canCancel: boolean
+  emailSentAt?: string[]
 }
 
 export interface DeductionItem {

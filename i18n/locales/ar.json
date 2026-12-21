@@ -232,6 +232,7 @@
     "monthlyDeduction": "يُخصم من راتبك شهرياً {amount}",
     "sent": "تم إرسال طلبك إلى الموارد البشرية أولًا، وبعد موافقتها ينتقل إلى الرئيس التنفيذي للموافقة النهائية.",
     "timeline": "سير الطلب",
+    "approvalEmailSent": "تم إرسال بريد الموافقة",
     "submittedBy": "قدّم الطلب {name}",
     "director_approved": "وافق المدير {name}",
     "director_rejected": "رفض المدير {name}",

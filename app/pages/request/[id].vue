@@ -114,6 +114,10 @@ const backTo = computed(() => (request.value ? `/requests/${SLUG_BY_KIND[request
           <p v-if="request.ceoComment" class="mt-0.5 text-slate-600">“{{ request.ceoComment }}”</p>
           <p class="ltr-nums text-xs text-slate-500">{{ formatDateTime(request.ceoDecidedAt) }}</p>
         </li>
+        <li v-for="(sentAt, index) in request.emailSentAt ?? []" :key="`email-${index}`">
+          <p class="font-medium text-sky-700">{{ t('requests.approvalEmailSent') }}</p>
+          <p class="ltr-nums text-xs text-slate-500">{{ formatDateTime(sentAt) }}</p>
+        </li>
         <li v-if="request.status === 'PENDING_DIRECTOR' || request.status === 'PENDING_HR' || request.status === 'PENDING_CEO'">
           <p class="font-medium text-amber-700">{{ t(`status.${request.status}`) }}…</p>
         </li>

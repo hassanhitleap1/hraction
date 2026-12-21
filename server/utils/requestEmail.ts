@@ -84,4 +84,13 @@ export async function sendApprovedRequestEmail(request: MailRequest) {
     text: `تمت الموافقة النهائية على طلب ${kindName}.\n\nالموظف: ${sender.name}\nرقم الطلب: ${request.id}\n${details}${request.reason ? `\nالسبب: ${request.reason}` : ''}`,
   })
   await transport.close()
+  await prisma.auditLog.create({
+    data: {
+      actorId: null,
+      action: 'request_approval_email_sent',
+      entity: 'request',
+      entityId: request.id,
+      data: { recipientCount: to.length + cc.length },
+    },
+  })
 }
