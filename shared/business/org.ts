@@ -17,12 +17,13 @@ export interface BranchSeed {
 }
 
 export const DEPARTMENTS: DepartmentSeed[] = [
+  { code: 'website', nameAr: 'قسم الويبسايت', nameEn: 'Website' },
   { code: 'marketing', nameAr: 'التسويق', nameEn: 'Marketing' },
   { code: 'hr', nameAr: 'الموارد البشرية', nameEn: 'Human Resources' },
   { code: 'media', nameAr: 'الميديا', nameEn: 'Media' },
   { code: 'accounting', nameAr: 'المحاسبة', nameEn: 'Accounting' },
   { code: 'b2b', nameAr: 'مبيعات الشركات B2B', nameEn: 'B2B' },
-  { code: 'call_center', nameAr: 'مركز الاتصال', nameEn: 'Call Center' },
+  { code: 'call_center', nameAr: 'قسم الكول سنتر', nameEn: 'Call Center' },
   { code: 'maintenance', nameAr: 'الصيانة', nameEn: 'Maintenance' },
   { code: 'retail', nameAr: 'المعارض (التجزئة)', nameEn: 'Retail', hasBranches: true },
 ]
