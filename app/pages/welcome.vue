@@ -8,17 +8,67 @@ const { t, locale, setLocale } = useI18n()
 const { loggedIn } = useUserSession()
 const toggleLocale = () => setLocale(locale.value === 'ar' ? 'en' : 'ar')
 
-const homeDescription = 'بوابة Action Group للموظفين لإدارة طلبات الإجازات والمغادرات والسلف والرواتب.'
-const homeJsonLd = {
+const siteUrl = 'https://hr.actionmobileb2b.io/'
+const homeDescription = computed(() => locale.value === 'ar'
+  ? 'بوابة Action Group الرسمية للموظفين في الأردن. أدر طلبات الإجازات والمغادرات والسلف، وتابع الراتب والحضور والتعاميم من مكان واحد.'
+  : 'The official Action Group employee portal in Jordan. Manage leave, time off and salary advance requests, and view payroll, attendance and announcements in one place.')
+const homeTitle = computed(() => locale.value === 'ar'
+  ? 'Action Group | بوابة الموظفين'
+  : 'Action Group | Employee Portal')
+const homeJsonLd = computed(() => ({
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', '@id': 'https://hr.actionmobileb2b.io/#organization', name: 'Action Group', url: 'https://hr.actionmobileb2b.io/', description: homeDescription, contactPoint: { '@type': 'ContactPoint', contactType: 'Human Resources', url: 'https://hr.actionmobileb2b.io/contact' } },
-    { '@type': 'WebSite', '@id': 'https://hr.actionmobileb2b.io/#website', name: 'Action Group Employee Portal', url: 'https://hr.actionmobileb2b.io/', inLanguage: ['ar-JO', 'en-US'], publisher: { '@id': 'https://hr.actionmobileb2b.io/#organization' } },
-    { '@type': 'WebPage', '@id': 'https://hr.actionmobileb2b.io/#webpage', name: 'Action Group Employee Portal', url: 'https://hr.actionmobileb2b.io/', description: homeDescription, isPartOf: { '@id': 'https://hr.actionmobileb2b.io/#website' }, about: { '@id': 'https://hr.actionmobileb2b.io/#organization' } },
+    {
+      '@type': 'Organization',
+      '@id': `${siteUrl}#organization`,
+      name: 'Action Group',
+      url: siteUrl,
+      description: homeDescription.value,
+      logo: `${siteUrl}icon-192.png`,
+      contactPoint: { '@type': 'ContactPoint', contactType: 'Human Resources', url: `${siteUrl}contact` },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      name: 'Action Group Employee Portal',
+      url: siteUrl,
+      inLanguage: locale.value === 'ar' ? 'ar-JO' : 'en-US',
+      publisher: { '@id': `${siteUrl}#organization` },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${siteUrl}#webpage`,
+      name: homeTitle.value,
+      url: siteUrl,
+      description: homeDescription.value,
+      inLanguage: locale.value === 'ar' ? 'ar-JO' : 'en-US',
+      isPartOf: { '@id': `${siteUrl}#website` },
+      about: { '@id': `${siteUrl}#organization` },
+    },
   ],
-}
+}))
 
-useHead({ title: () => t('welcome.title'), meta: [{ name: 'description', content: homeDescription }], link: [{ rel: 'canonical', href: 'https://hr.actionmobileb2b.io/' }], script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(homeJsonLd) }] })
+useSeoMeta({
+  title: homeTitle,
+  description: homeDescription,
+  ogType: 'website',
+  ogSiteName: 'Action Group',
+  ogTitle: homeTitle,
+  ogDescription: homeDescription,
+  ogUrl: siteUrl,
+  ogImage: `${siteUrl}icon-192.png`,
+  ogLocale: computed(() => locale.value === 'ar' ? 'ar_JO' : 'en_US'),
+  twitterCard: 'summary',
+  twitterTitle: homeTitle,
+  twitterDescription: homeDescription,
+  twitterImage: `${siteUrl}icon-192.png`,
+})
+
+useHead({
+  htmlAttrs: { lang: computed(() => locale.value === 'ar' ? 'ar-JO' : 'en-US'), dir: computed(() => locale.value === 'ar' ? 'rtl' : 'ltr') },
+  link: [{ rel: 'canonical', href: siteUrl }],
+  script: [{ type: 'application/ld+json', innerHTML: computed(() => JSON.stringify(homeJsonLd.value)) }],
+})
 
 const companies = [
   { name: 'express', label: 'Action Express', color: '#cf1f2f' },
