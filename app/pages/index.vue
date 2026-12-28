@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { AnnouncementsResponse, AttendanceToday } from '~/composables/types'
+import type { AnnouncementsResponse, AttendanceItem, AttendanceToday } from '~/composables/types'
+import { phonePosition, PhoneLocationFailure } from '~/utils/nativeLocation'
 
 const { t, locale } = useI18n()
 const perms = usePermissions()
@@ -19,8 +20,38 @@ const { data: announcements } = await useFetch<AnnouncementsResponse>('/api/anno
 })
 
 // Today's attendance (check in / out is on /attendance)
-const { data: attendance } = await useFetch<AttendanceToday>('/api/attendance/today', { key: 'home-attendance' })
+const { data: attendance, refresh: refreshAttendance } = await useFetch<AttendanceToday>('/api/attendance/today', { key: 'home-attendance' })
 const openSince = computed(() => attendance.value?.records.find(r => !r.checkOutAt)?.checkInAt ?? null)
+const inApp = useNativeApp()
+const apiError = useApiError()
+const attendanceBusy = ref(false)
+const attendanceError = ref('')
+
+async function quickPunch() {
+  if (attendanceBusy.value || !attendance.value) return
+  attendanceBusy.value = true
+  attendanceError.value = ''
+  try {
+    if (!inApp) {
+      attendanceError.value = t('attendance.appOnly')
+      return
+    }
+    const action = attendance.value.checkedIn ? 'out' : 'in'
+    const position = await phonePosition()
+    await $fetch<{ action: 'in' | 'out', record: AttendanceItem }>('/api/attendance/punch', {
+      method: 'POST',
+      body: { action, ...position },
+    })
+    await refreshAttendance()
+  }
+  catch (e) {
+    if (e instanceof PhoneLocationFailure) attendanceError.value = t(`attendance.locationErrors.${e.code}`)
+    else attendanceError.value = apiError(e)
+  }
+  finally {
+    attendanceBusy.value = false
+  }
+}
 
 const pendingCount = computed(() => (approvals.value?.requests.length ?? 0) + (approvals.value?.deductions.length ?? 0))
 
@@ -115,7 +146,8 @@ const tiles = computed(() => {
     </NuxtLink>
 
     <!-- Attendance -->
-    <NuxtLink to="/attendance" class="card group mb-4 flex items-center gap-3 p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+    <div class="card group mb-1 flex items-center gap-3 p-4 transition duration-200 hover:shadow-lg">
+      <NuxtLink to="/attendance" class="flex min-w-0 flex-1 items-center gap-3">
       <span
         class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
         :class="openSince ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'"
@@ -128,11 +160,16 @@ const tiles = computed(() => {
           {{ openSince ? t('attendance.checkedInSince', { time: formatTime(openSince) }) : t('attendance.notCheckedIn') }}
         </span>
       </span>
-      <span
+      </NuxtLink>
+      <button
+        type="button"
+        :disabled="attendanceBusy || !attendance"
         class="rounded-xl px-3 py-2 text-sm font-semibold text-white"
         :class="openSince ? 'bg-rose-600' : 'bg-emerald-600'"
-      >{{ openSince ? t('attendance.checkOut') : t('attendance.checkIn') }}</span>
-    </NuxtLink>
+        @click="quickPunch"
+      >{{ attendanceBusy ? t('attendance.locating') : openSince ? t('attendance.checkOut') : t('attendance.checkIn') }}</button>
+    </div>
+    <AlertBox v-if="attendanceError" class="mb-4" >{{ attendanceError }}</AlertBox>
 
     <!-- Latest announcements -->
     <section v-if="announcements?.items.length" class="mb-4">
