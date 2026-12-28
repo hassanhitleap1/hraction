@@ -147,7 +147,7 @@ const tiles = computed(() => {
 
     <!-- Attendance -->
     <div class="card group mb-1 flex items-center gap-3 p-4 transition duration-200 hover:shadow-lg">
-      <NuxtLink to="/attendance" class="flex min-w-0 flex-1 items-center gap-3">
+      <div class="flex min-w-0 flex-1 items-center gap-3">
       <span
         class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
         :class="openSince ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'"
@@ -160,7 +160,7 @@ const tiles = computed(() => {
           {{ openSince ? t('attendance.checkedInSince', { time: formatTime(openSince) }) : t('attendance.notCheckedIn') }}
         </span>
       </span>
-      </NuxtLink>
+      </div>
       <button
         type="button"
         :disabled="attendanceBusy || !attendance"
