@@ -641,6 +641,9 @@
     "contact": "Contact the Human Resources department to ask about your data, correct it, or close your account. You can turn notifications off at any time in your phone settings."
   },
   "reports": {
+    "tabAttendance": "Attendance",
+    "tabAdvances": "Advances",
+    "tabPayroll": "Salaries",
     "attendanceTitle": "Attendance and absence",
     "attendanceHint": "Choose a month and an employee to see daily attendance and absence.",
     "employee": "Employee",
@@ -654,7 +657,19 @@
     "absent": "Absent",
     "absenceDefinition": "Absence means no attendance check-in on a scheduled workday. Weekly days off and approved annual or sick vacation are excluded.",
     "attendanceChartLabel": "Daily attendance and absence report for {employee}, {month}",
-    "loadFailed": "Could not load the attendance report."
+    "advanceTitle": "Salary advances",
+    "advanceHint": "Requests submitted during the selected month and all installments deducted that month.",
+    "advanceRequests": "Advance requests",
+    "requestedAmount": "Requested amount",
+    "approvedAmount": "Approved amount",
+    "installmentDeductions": "Installments deducted",
+    "requestDetails": "Request details",
+    "installments": "installments",
+    "noAdvanceData": "No advance requests or installments for this month.",
+    "payrollTitle": "Salary report",
+    "payrollHint": "Monthly salary calculation and payment status for each active employee.",
+    "unpaidEmployees": "Unpaid employees",
+    "loadFailed": "Could not load the report."
   },
   "attendance": {
     "title": "Attendance",
