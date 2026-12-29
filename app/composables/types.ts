@@ -86,6 +86,7 @@ export interface EmployeeItem {
   showDepartureBalance: boolean
   /** His own weekly days off (0 = Sunday … 6 = Saturday); null = the company setting */
   weekendDays: number[] | null
+  workStartTime: string | null
 }
 
 export interface LookupsResponse {

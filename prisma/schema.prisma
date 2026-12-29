@@ -106,6 +106,7 @@ model User {
   showAnnualBalance    Boolean     @default(true)
   showDepartureBalance Boolean     @default(true)
   weekendDays          String?     @db.VarChar(20) // his weekly days off, e.g. "5,6" (0 = Sunday … 6 = Saturday); null = company setting
+  workStartTime        String?     @db.VarChar(5) // local start time, HH:mm; null = not configured
   createdAt            DateTime    @default(now())
   updatedAt            DateTime    @updatedAt
 

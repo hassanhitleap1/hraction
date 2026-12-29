@@ -300,7 +300,10 @@
     "useCompanyDaysOff": "حسب إعدادات الشركة",
     "companyDaysOff": "حسب إعدادات الشركة",
     "noDaysOff": "لا توجد (يعمل كل الأيام)",
-    "daysOffHint": "هذه الأيام لا تُحسب من رصيد إجازاته."
+    "daysOffHint": "هذه الأيام لا تُحسب من رصيد إجازاته.",
+    "workStartTime": "وقت بداية الدوام",
+    "workStartTimeHint": "يُستخدم لحساب التأخير في التقرير الشهري.",
+    "workStartTimeMissing": "غير محدد"
   },
   "profile": {
     "name": "الاسم",
@@ -670,6 +673,14 @@
     "totalHours": "مجموع الوقت",
     "empty": "لا يوجد سجلات حضور",
     "searchName": "اسم الموظف",
+    "lateReport": "تقرير التأخير الشهري",
+    "lateReportHint": "يُحتسب التأخير بعد وقت بداية دوام الموظف، مع استثناء أيام عطلته الأسبوعية.",
+    "lateDays": "أيام التأخير",
+    "totalMinutesLate": "إجمالي دقائق التأخير",
+    "lateBy": "متأخر {minutes} دقيقة",
+    "noLateEmployees": "لا توجد حالات تأخير مسجلة لهذا الشهر.",
+    "missingWorkStart": "موظفون لم يُحدد لهم وقت بداية الدوام: {names}",
+    "noMissingWorkStart": "تم تحديد وقت بداية الدوام لجميع الموظفين.",
     "viewOnMap": "الخريطة",
     "locationErrors": {
       "PERMISSION_DENIED": "اسمح للتطبيق باستخدام موقعك الدقيق (الإعدادات ← التطبيقات ← HR Action ← الموقع).",

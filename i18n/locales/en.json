@@ -300,7 +300,10 @@
     "useCompanyDaysOff": "Use the company setting",
     "companyDaysOff": "Company setting",
     "noDaysOff": "None (works every day)",
-    "daysOffHint": "These days are not deducted from his vacation balance."
+    "daysOffHint": "These days are not deducted from his vacation balance.",
+    "workStartTime": "Work start time",
+    "workStartTimeHint": "Used to calculate late check-ins in the monthly report.",
+    "workStartTimeMissing": "Not set"
   },
   "profile": {
     "name": "Name",
@@ -670,6 +673,14 @@
     "totalHours": "Total time",
     "empty": "No attendance records",
     "searchName": "Employee name",
+    "lateReport": "Monthly late report",
+    "lateReportHint": "Late check-ins are counted after each employee’s start time, excluding their weekly days off.",
+    "lateDays": "Late days",
+    "totalMinutesLate": "Total minutes late",
+    "lateBy": "{minutes} min late",
+    "noLateEmployees": "No late check-ins for this month.",
+    "missingWorkStart": "Employees without a start time: {names}",
+    "noMissingWorkStart": "All employee start times are set.",
     "viewOnMap": "Map",
     "locationErrors": {
       "PERMISSION_DENIED": "Allow the app to use your precise location (Settings → Apps → HR Action → Location).",

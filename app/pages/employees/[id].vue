@@ -54,6 +54,7 @@ const form = reactive({
   showDepartureBalance: true,
   // Weekly days off: null = company setting
   weekendDays: null as number[] | null,
+  workStartTime: '',
   // Optional: HR / IT type the password (empty = phone number for new / unchanged for existing)
   password: '',
   mustChangePassword: true,
@@ -88,6 +89,7 @@ function fillForm() {
     showAnnualBalance: u.showAnnualBalance,
     showDepartureBalance: u.showDepartureBalance,
     weekendDays: u.weekendDays ? [...u.weekendDays] : null,
+    workStartTime: u.workStartTime ?? '',
     password: '',
     mustChangePassword: true,
   })
@@ -273,6 +275,7 @@ async function resetPassword() {
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.email') }}</dt><dd>{{ details.user.email || '—' }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.hireDate') }}</dt><dd class="ltr-nums">{{ formatDate(details.user.hireDate) }}</dd></div>
         <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('employees.daysOff') }}</dt><dd class="text-end">{{ daysLabel(details.user.weekendDays) }}</dd></div>
+        <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('employees.workStartTime') }}</dt><dd class="ltr-nums">{{ details.user.workStartTime || t('employees.workStartTimeMissing') }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('salary.base') }}</dt><dd class="ltr-nums">{{ formatMoney(details.user.baseSalary, locale) }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('salary.allowances') }}</dt><dd class="ltr-nums">{{ formatMoney(details.salary.allowances, locale) }}</dd></div>
         <div v-for="item in details.salary.allowanceItems" :key="item.id" class="flex justify-between px-4 pb-3 text-xs text-slate-500"><dt>{{ locale === 'ar' ? item.nameAr : item.nameEn }}</dt><dd class="ltr-nums">{{ formatMoney(item.amount, locale) }}</dd></div>
@@ -438,6 +441,11 @@ async function resetPassword() {
       <div class="space-y-2 sm:col-span-2">
         <label class="flex items-center gap-2 text-sm font-medium"><input v-model="form.showAnnualBalance" type="checkbox" class="h-5 w-5 rounded accent-brand-600">{{ t('employees.showAnnualBalance') }}</label>
         <label class="flex items-center gap-2 text-sm font-medium"><input v-model="form.showDepartureBalance" type="checkbox" class="h-5 w-5 rounded accent-brand-600">{{ t('employees.showDepartureBalance') }}</label>
+      </div>
+      <div>
+        <label class="label" for="workStartTime">{{ t('employees.workStartTime') }}</label>
+        <input id="workStartTime" v-model="form.workStartTime" class="input ltr-nums" type="time">
+        <p class="mt-1.5 text-xs text-slate-500">{{ t('employees.workStartTimeHint') }}</p>
       </div>
       <div class="sm:col-span-2">
         <span class="label">{{ t('employees.daysOff') }}</span>

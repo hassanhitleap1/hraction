@@ -44,6 +44,7 @@ export function serializeUser(u: UserWithOrg) {
     showDepartureBalance: u.showDepartureBalance,
     /** His own weekly days off; null = the company setting */
     weekendDays: parseWeekendDays(u.weekendDays),
+    workStartTime: u.workStartTime,
   }
 }
 

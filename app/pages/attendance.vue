@@ -115,7 +115,7 @@ async function punch(action: 'in' | 'out') {
 
 // ── Records ─────────────────────────────────────────────────────────────────
 const filters = reactive({
-  scope: (route.query.scope === 'team' && perms.hasTeam.value ? 'team' : 'mine') as 'mine' | 'team',
+  scope: (perms.hasTeam.value && (route.query.scope === 'team' || (route.query.scope !== 'mine' && perms.canViewAll.value)) ? 'team' : 'mine') as 'mine' | 'team',
   from: `${thisMonth()}-01`,
   to: today(),
   search: '',
@@ -126,6 +126,25 @@ const query = computed(() => ({
   ...(filters.to ? { to: filters.to } : {}),
 }))
 const { data: items, refresh, pending } = await useFetch<AttendanceItem[]>('/api/attendance', { query })
+const reportMonth = ref(thisMonth())
+interface LateReportEntry { date: string, checkInAt: string, minutesLate: number }
+interface LateReportEmployee {
+  user: { id: number, name: string, photoUrl: string | null }
+  workStartTime: string
+  lateCount: number
+  totalMinutesLate: number
+  lateEntries: LateReportEntry[]
+}
+interface LateReportData {
+  month: string
+  employees: LateReportEmployee[]
+  missingSchedule: { id: number, name: string, photoUrl: string | null }[]
+}
+const { data: lateReport, pending: reportPending } = await useFetch<LateReportData>('/api/attendance/late-report', {
+  query: computed(() => ({ month: reportMonth.value })),
+  immediate: perms.canManage.value,
+})
+const lateEmployees = computed(() => (lateReport.value?.employees ?? []).filter(e => e.lateCount > 0))
 
 const shown = computed(() => {
   const q = filters.search.trim().toLowerCase()
@@ -256,6 +275,44 @@ const mapLink = (p: { latitude: number, longitude: number } | null) =>
         <input id="search" v-model="filters.search" type="search" class="input">
       </div>
     </div>
+
+    <section v-if="perms.canManage.value && filters.scope === 'team'" class="card mb-4 p-4 sm:p-5">
+      <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-slate-900">{{ t('attendance.lateReport') }}</h2>
+          <p class="mt-1 text-xs text-slate-500">{{ t('attendance.lateReportHint') }}</p>
+        </div>
+        <label class="min-w-40">
+          <span class="label">{{ t('common.month') }}</span>
+          <input v-model="reportMonth" type="month" class="input ltr-nums">
+        </label>
+      </div>
+      <p v-if="lateReport?.missingSchedule.length" class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+        {{ t('attendance.missingWorkStart', { names: lateReport.missingSchedule.map(e => e.name).join(locale === 'ar' ? '، ' : ', ') }) }}
+      </p>
+      <p v-else-if="lateReport && !reportPending" class="mb-3 text-xs text-emerald-700">{{ t('attendance.noMissingWorkStart') }}</p>
+      <LoadingState v-if="reportPending && !lateReport" :label="t('common.loading')" />
+      <EmptyState v-else-if="!lateEmployees.length" icon="clock" :text="t('attendance.noLateEmployees')" />
+      <div v-else class="divide-y divide-slate-100">
+        <details v-for="employee in lateEmployees" :key="employee.user.id" class="py-3 first:pt-0 last:pb-0">
+          <summary class="flex cursor-pointer list-none items-center gap-3">
+            <UserAvatar :name="employee.user.name" :src="employee.user.photoUrl" :size="36" />
+            <span class="min-w-0 flex-1 truncate font-semibold text-slate-900">{{ employee.user.name }}</span>
+            <span class="text-end text-xs text-slate-600">
+              <span class="block font-semibold text-amber-700">{{ t('attendance.lateDays') }}: <span class="ltr-nums">{{ employee.lateCount }}</span></span>
+              <span>{{ t('attendance.totalMinutesLate') }}: <span class="ltr-nums">{{ employee.totalMinutesLate }}</span></span>
+            </span>
+            <AppIcon name="forward" :size="16" class="text-slate-400 rtl:rotate-90" />
+          </summary>
+          <ul class="mt-3 space-y-2 border-s border-slate-200 ps-4 text-sm">
+            <li v-for="entry in employee.lateEntries" :key="entry.date" class="flex flex-wrap justify-between gap-2">
+              <span class="ltr-nums">{{ formatDate(entry.date) }} · {{ formatTime(entry.checkInAt) }}</span>
+              <span class="font-semibold text-amber-700">{{ t('attendance.lateBy', { minutes: entry.minutesLate }) }}</span>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </section>
 
     <div v-if="shown.length && filters.scope === 'mine'" class="mb-3 flex items-center justify-between px-1 text-sm">
       <span class="text-slate-500">{{ t('attendance.totalHours') }}</span>

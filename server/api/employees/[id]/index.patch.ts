@@ -27,6 +27,7 @@ export default defineEventHandler(async (event) => {
   if (existing.departmentId !== data.departmentId) changes.departmentId = { from: existing.departmentId, to: data.departmentId }
   if (existing.branchId !== data.branchId) changes.branchId = { from: existing.branchId, to: data.branchId }
   if ('weekendDays' in data && existing.weekendDays !== data.weekendDays) changes.weekendDays = { from: existing.weekendDays, to: data.weekendDays ?? null }
+  if (existing.workStartTime !== user.workStartTime) changes.workStartTime = { from: existing.workStartTime, to: user.workStartTime }
   if (password.passwordHash) changes.password = password.mustChangePassword ? 'set_must_change' : 'set' // never the password itself
   // The hire date and the sick days decide the past balances: the frozen year-end results are calculated again
   if (existing.hireDate?.getTime() !== user.hireDate?.getTime() || existing.sickLeaveDays !== user.sickLeaveDays) {
