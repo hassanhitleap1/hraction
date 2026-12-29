@@ -642,7 +642,10 @@
   },
   "reports": {
     "attendanceTitle": "Attendance and absence",
-    "attendanceHint": "Daily totals across active employees for the selected month.",
+    "attendanceHint": "Choose a month and an employee to see daily attendance and absence.",
+    "employee": "Employee",
+    "allEmployees": "All employees",
+    "noEmployees": "No active employees were found.",
     "expectedDays": "Expected workdays",
     "presentDays": "Present employee-days",
     "absentDays": "Absent employee-days",
@@ -650,7 +653,7 @@
     "present": "Present",
     "absent": "Absent",
     "absenceDefinition": "Absence means no attendance check-in on a scheduled workday. Weekly days off and approved annual or sick vacation are excluded.",
-    "attendanceChartLabel": "Daily attendance and absence report for {month}",
+    "attendanceChartLabel": "Daily attendance and absence report for {employee}, {month}",
     "loadFailed": "Could not load the attendance report."
   },
   "attendance": {

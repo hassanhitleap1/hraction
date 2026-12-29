@@ -16,6 +16,8 @@ export default defineEventHandler(async (event) => {
     where: { isActive: true },
     select: {
       id: true,
+      name: true,
+      photoUrl: true,
       hireDate: true,
       weekendDays: true,
       attendance: {
@@ -34,39 +36,61 @@ export default defineEventHandler(async (event) => {
     },
   })
 
-  const days = Array.from({ length: daysInMonth }, (_, index) => {
-    const dayDate = new Date(Date.UTC(year!, monthNumber! - 1, index + 1))
-    const date = dayDate.toISOString().slice(0, 10)
-    let expected = 0
-    let present = 0
-    let absent = 0
-    let excused = 0
-
-    for (const employee of employees) {
-      const daysOff = parseWeekendDays(employee.weekendDays) ?? settings.weekendDays
-      if (daysOff.includes(dayDate.getUTCDay())) continue
-      if (employee.hireDate && employee.hireDate.getTime() > dayDate.getTime()) continue
-      expected++
+  const employeeReports = employees.map((employee) => {
+    const daysOff = parseWeekendDays(employee.weekendDays) ?? settings.weekendDays
+    const days = Array.from({ length: daysInMonth }, (_, index) => {
+      const dayDate = new Date(Date.UTC(year!, monthNumber! - 1, index + 1))
+      const date = dayDate.toISOString().slice(0, 10)
+      const eligible = !daysOff.includes(dayDate.getUTCDay())
+        && (!employee.hireDate || employee.hireDate.getTime() <= dayDate.getTime())
+      if (!eligible) return { day: index + 1, date, expected: 0, present: 0, absent: 0, excused: 0 }
 
       const attended = employee.attendance.some(record => record.date.getTime() === dayDate.getTime())
-      if (attended) {
-        present++
-        continue
-      }
+      if (attended) return { day: index + 1, date, expected: 1, present: 1, absent: 0, excused: 0 }
       const onApprovedVacation = employee.requests.some((request) =>
         request.startDate !== null && request.endDate !== null
         && request.startDate.getTime() <= dayDate.getTime()
         && request.endDate.getTime() >= dayDate.getTime(),
       )
-      if (onApprovedVacation) excused++
-      else absent++
-    }
+      return onApprovedVacation
+        ? { day: index + 1, date, expected: 1, present: 0, absent: 0, excused: 1 }
+        : { day: index + 1, date, expected: 1, present: 0, absent: 1, excused: 0 }
+    })
 
-    return { day: index + 1, date, expected, present, absent, excused }
+    const totals = days.reduce((total, day) => ({
+      expected: total.expected + day.expected,
+      present: total.present + day.present,
+      absent: total.absent + day.absent,
+      excused: total.excused + day.excused,
+    }), { expected: 0, present: 0, absent: 0, excused: 0 })
+
+    return {
+      id: employee.id,
+      name: employee.name,
+      photoUrl: employee.photoUrl,
+      totals,
+      days,
+    }
+  })
+
+  const days = Array.from({ length: daysInMonth }, (_, index) => {
+    const date = new Date(Date.UTC(year!, monthNumber! - 1, index + 1)).toISOString().slice(0, 10)
+    return employeeReports.reduce((total, employee) => {
+      const day = employee.days[index]!
+      return {
+        day: index + 1,
+        date,
+        expected: total.expected + day.expected,
+        present: total.present + day.present,
+        absent: total.absent + day.absent,
+        excused: total.excused + day.excused,
+      }
+    }, { day: index + 1, date, expected: 0, present: 0, absent: 0, excused: 0 })
   })
 
   return {
     month,
+    employees: employeeReports,
     totals: days.reduce((total, day) => ({
       expected: total.expected + day.expected,
       present: total.present + day.present,
