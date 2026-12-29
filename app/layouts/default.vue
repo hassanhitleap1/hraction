@@ -22,6 +22,7 @@ const nav = computed(() => [
   { to: '/deductions', icon: 'deduction', label: t('nav.deductions'), show: true },
   { to: '/approvals', icon: 'inbox', label: t('nav.approvals'), show: perms.isApprover.value },
   { to: '/employees', icon: 'users', label: t('nav.employees'), show: perms.hasTeam.value },
+  { to: '/reports', icon: 'chart', label: t('nav.reports'), show: perms.canViewAll.value },
   { to: '/admin/payroll', icon: 'money', label: t('nav.payroll'), show: perms.hasTeam.value },
   { to: '/admin/import', icon: 'upload', label: t('nav.import'), show: perms.canManage.value },
   { to: '/admin/deduction-types', icon: 'deduction', label: t('nav.deductionTypes'), show: perms.canViewAll.value },
@@ -34,7 +35,7 @@ const nav = computed(() => [
 const navGroups = computed(() => [
   { label: t('nav.groups.workspace'), items: nav.value.filter(item => ['/', '/notifications', '/attendance', '/announcements', '/tasks', '/tickets'].includes(item.to)) },
   { label: t('nav.groups.requests'), items: nav.value.filter(item => ['/requests/hourly-leave', '/requests/vacation', '/requests/advance', '/deductions', '/approvals'].includes(item.to)) },
-  { label: t('nav.groups.people'), items: nav.value.filter(item => ['/employees', '/admin/payroll', '/documents'].includes(item.to)) },
+  { label: t('nav.groups.people'), items: nav.value.filter(item => ['/employees', '/reports', '/admin/payroll', '/documents'].includes(item.to)) },
   { label: t('nav.groups.settings'), items: nav.value.filter(item => ['/admin/import', '/admin/deduction-types', '/admin/allowance-types', '/admin/attendance-locations', '/admin/settings', '/profile'].includes(item.to)) },
 ].filter(group => group.items.length))
 const mobileNavGroups = computed(() => {

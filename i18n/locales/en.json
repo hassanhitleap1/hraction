@@ -47,6 +47,7 @@
     "tasks": "Tasks",
     "documents": "My appendices",
     "attendance": "Attendance",
+    "reports": "Reports",
     "assistant": "Voice assistant",
     "attendanceLocations": "Attendance areas"
   },
@@ -638,6 +639,19 @@
     "sharing": "The system runs on a hosting provider. Notifications are delivered through Google Firebase and, on iPhone, Apple. Fonts are loaded from Google Fonts.",
     "contactTitle": "Questions and corrections",
     "contact": "Contact the Human Resources department to ask about your data, correct it, or close your account. You can turn notifications off at any time in your phone settings."
+  },
+  "reports": {
+    "attendanceTitle": "Attendance and absence",
+    "attendanceHint": "Daily totals across active employees for the selected month.",
+    "expectedDays": "Expected workdays",
+    "presentDays": "Present employee-days",
+    "absentDays": "Absent employee-days",
+    "excusedDays": "Approved vacation days",
+    "present": "Present",
+    "absent": "Absent",
+    "absenceDefinition": "Absence means no attendance check-in on a scheduled workday. Weekly days off and approved annual or sick vacation are excluded.",
+    "attendanceChartLabel": "Daily attendance and absence report for {month}",
+    "loadFailed": "Could not load the attendance report."
   },
   "attendance": {
     "title": "Attendance",
