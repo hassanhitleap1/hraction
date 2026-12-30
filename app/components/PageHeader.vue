@@ -3,7 +3,7 @@ defineProps<{ title: string, subtitle?: string, back?: string }>()
 </script>
 
 <template>
-  <div class="mb-4 flex flex-wrap items-center gap-3 pb-1 sm:mb-6 sm:pb-4 md:border-b md:border-slate-200/80">
+  <div class="workspace-page-header mb-4 flex flex-wrap items-center gap-3 pb-1 sm:mb-6 sm:pb-4 md:border-b md:border-slate-200/80">
     <NuxtLink
       v-if="back"
       :to="back"

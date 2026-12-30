@@ -3,7 +3,7 @@
 import type { Ref } from 'vue'
 import type { EmployeeItem, LookupsResponse } from '~/composables/types'
 
-definePageMeta({ layout: 'admin', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'default', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 const perms = usePermissions()

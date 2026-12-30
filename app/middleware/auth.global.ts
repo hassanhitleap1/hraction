@@ -27,4 +27,8 @@ export default defineNuxtRouteMiddleware((to) => {
 
   const roles = to.meta.roles
   if (roles && !roles.includes(user.value.role)) return navigateTo('/')
+
+  // Every authenticated workspace screen shares one shell. Public and auth pages
+  // return above and keep their dedicated layouts.
+  setPageLayout(to.path === '/setup' ? 'auth' : 'default')
 })

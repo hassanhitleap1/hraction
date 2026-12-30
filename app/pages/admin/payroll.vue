@@ -3,7 +3,7 @@
 // Directors see their team; HR / IT / CEO see everyone and can pay each employee individually.
 import type { LookupsResponse, UserSummary } from '~/composables/types'
 
-definePageMeta({ layout: 'admin', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'default', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 const perms = usePermissions()

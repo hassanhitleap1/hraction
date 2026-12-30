@@ -3,7 +3,7 @@
 import type { AttendanceLocationItem, UserSummary } from '~/composables/types'
 import { MAX_RADIUS_METERS, MIN_RADIUS_METERS } from '#shared/business/attendance'
 
-definePageMeta({ layout: 'admin', roles: ['HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'default', roles: ['HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 const apiError = useApiError()

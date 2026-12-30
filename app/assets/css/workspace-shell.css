@@ -1,4 +1,4 @@
-/* OIA administration layer: AdminLTE 4.10.6 + Bootstrap 5, isolated from the employee app. */
+/* Shared OIA workspace shell: AdminLTE 4.10.6 + Bootstrap 5. */
 .adminlte-shell {
   --oia-admin-ink: #10172d;
   --oia-admin-muted: #68758c;
@@ -12,6 +12,8 @@
   --oia-admin-primary-dark: #3037b5;
   --oia-admin-positive: #079568;
   --oia-admin-danger: #e51f51;
+  --oia-workspace-sidebar-width: 264px;
+  --lte-sidebar-width: var(--oia-workspace-sidebar-width);
   --bs-primary: var(--oia-admin-primary);
   --bs-primary-rgb: 61, 67, 207;
   --bs-link-color: var(--oia-admin-primary);
@@ -29,7 +31,7 @@
   box-sizing: border-box;
 }
 
-.adminlte-shell .oia-admin {
+.adminlte-shell .oia-workspace {
   min-height: 100dvh;
   color: var(--oia-admin-ink);
   background: var(--oia-admin-canvas);
@@ -106,6 +108,18 @@
   scrollbar-width: thin;
 }
 
+.adminlte-shell .workspace-user {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  color: #f7f8fc;
+}
+.adminlte-shell .workspace-user strong { font-size: 0.82rem; }
+.adminlte-shell .workspace-user small { color: #9ba5bd; font-size: 0.72rem; }
+
 .adminlte-shell .sidebar-menu {
   gap: 0.2rem;
   padding: 0.35rem 0.75rem 1rem;
@@ -119,6 +133,9 @@
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+
+.adminlte-shell .workspace-nav-list { display: flex; gap: 0.2rem; padding: 0 0.75rem; }
+.adminlte-shell .workspace-nav-group:last-child .workspace-nav-list { padding-bottom: 0.75rem; }
 
 .adminlte-shell .sidebar-menu .nav-link {
   display: flex;
@@ -208,7 +225,49 @@
   letter-spacing: -0.035em;
 }
 
-.adminlte-shell .admin-page-description {
+.adminlte-shell .workspace-content { width: 100%; max-width: none; min-width: 0; padding-bottom: 1rem; }
+.adminlte-shell .workspace-page-header h1 { display: none; }
+.adminlte-shell .workspace-page-header > a:first-child { display: none; }
+.adminlte-shell .workspace-content > .mx-auto[class*="max-w-"] {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.adminlte-shell .workspace-unread,
+.adminlte-shell .workspace-bottom-badge {
+  display: inline-grid;
+  min-width: 17px;
+  height: 17px;
+  place-items: center;
+  padding-inline: 4px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--oia-admin-danger);
+  color: #fff;
+  font-size: 0.61rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.adminlte-shell .workspace-unread { position: absolute; inset-block-start: 2px; inset-inline-end: 0; }
+
+.adminlte-shell .workspace-impersonation {
+  position: sticky;
+  z-index: 1040;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  background: #f5b51b;
+  color: #352403;
+  box-shadow: 0 2px 10px rgb(15 23 42 / 12%);
+}
+.adminlte-shell .workspace-impersonation p { margin: 0; font-size: 0.84rem; font-weight: 600; }
+
+.adminlte-shell .workspace-bottom-nav { display: none; }
+
+.adminlte-shell .workspace-page-description {
   color: var(--oia-admin-muted);
   font-size: 0.84rem;
 }
@@ -235,13 +294,13 @@
   --bs-gutter-x: 1.25rem;
 }
 
-.adminlte-shell .admin-config-page { width: min(100%, 940px); margin-inline: auto; }
-.adminlte-shell .admin-narrow-page { width: min(100%, 860px); margin-inline: auto; }
-.adminlte-shell .admin-settings-page { width: min(100%, 1120px); margin-inline: auto; }
+.adminlte-shell .admin-config-page,
+.adminlte-shell .admin-narrow-page,
+.adminlte-shell .admin-settings-page,
+.adminlte-shell .admin-employee-detail,
+.adminlte-shell .admin-reports-page { width: 100%; max-width: none; margin-inline: 0; }
 .adminlte-shell .admin-locations-page { width: 100%; }
-.adminlte-shell .admin-reports-page { width: min(100%, 1360px); margin-inline: auto; }
 .adminlte-shell .admin-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.adminlte-shell .admin-employee-detail { width: min(100%, 1120px); margin-inline: auto; }
 .adminlte-shell .admin-detail-actions { display: flex; justify-content: flex-end; }
 
 /* Consistent card, form and table treatment for existing HR screens. */
@@ -283,7 +342,7 @@
   background: #f0f2ff;
 }
 
-.adminlte-shell .app-content .card:not(:has(> .card-header, > .card-body, > .card-footer)) {
+.adminlte-shell .app-content .card:not(:has(> .card-header, > .card-body, > .card-footer)):not([class*="p-"]) {
   padding: 1.1rem;
 }
 
@@ -483,7 +542,7 @@
   color: var(--oia-admin-muted);
 }
 
-.admin-sidebar-backdrop {
+.workspace-sidebar-backdrop {
   position: fixed;
   z-index: 1030;
   inset: 0;
@@ -498,7 +557,6 @@
 }
 
 @media (min-width: 992px) {
-  .adminlte-shell .app-sidebar { width: 264px; }
   .adminlte-shell .app-content-header,
   .adminlte-shell .app-content { padding-inline: 0.4rem; }
 }
@@ -515,6 +573,47 @@
   .adminlte-shell .app-content-header { padding-top: 0.85rem; }
   .adminlte-shell .breadcrumb { display: none; }
   .adminlte-shell .app-content > .container-fluid { --bs-gutter-x: 0.8rem; }
+  .adminlte-shell .workspace-content { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .adminlte-shell .workspace-bottom-nav {
+    position: fixed;
+    z-index: 1020;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    min-height: 64px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 0.35rem 0.35rem max(0.45rem, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--oia-admin-line);
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 -5px 22px rgb(16 23 45 / 8%);
+    backdrop-filter: blur(16px);
+  }
+  .adminlte-shell .workspace-bottom-link {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    border-radius: 9px;
+    color: #74809a;
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .adminlte-shell .workspace-bottom-link.active { color: #008f84; }
+  .adminlte-shell .workspace-bottom-icon {
+    position: relative;
+    display: grid;
+    width: 38px;
+    height: 28px;
+    place-items: center;
+    border-radius: 999px;
+    font-size: 1.1rem;
+  }
+  .adminlte-shell .workspace-bottom-link.active .workspace-bottom-icon { background: #d6fbf3; }
+  .adminlte-shell .workspace-bottom-badge { position: absolute; inset-block-start: -5px; inset-inline-end: -4px; }
+  .adminlte-shell .app-footer { margin-bottom: 65px; }
 }
 
 @media (max-width: 575.98px) {

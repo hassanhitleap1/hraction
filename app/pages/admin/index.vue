@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EmployeeItem, RequestItem, AttendanceItem } from '~/composables/types'
-definePageMeta({ layout: 'admin', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'default', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 const { t, locale } = useI18n()
 useHead({ title: () => t('adminDashboard.title') })
 const day = today()
@@ -25,7 +25,6 @@ const stats = computed(() => [
 
 <template>
   <div class="row g-3 g-xl-4">
-    <div class="col-12"><p class="text-secondary mb-1">{{ t('adminDashboard.subtitle') }}</p></div>
     <section v-for="stat in stats" :key="stat.label" class="col-12 col-sm-6 col-xl-3">
       <article class="small-box h-100" :class="stat.tone">
         <div class="inner"><p class="mb-1">{{ stat.label }}</p><h3 class="mb-0 ltr-nums">{{ stat.value }}</h3></div>

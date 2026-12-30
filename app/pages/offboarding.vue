@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: false, middleware: 'role-layout' })
+definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 const apiError = useApiError()
 const perms = usePermissions()

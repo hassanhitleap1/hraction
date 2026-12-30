@@ -3,60 +3,62 @@ const { t, locale, setLocale } = useI18n()
 const { user, session, fetch: refreshSession } = useUserSession()
 const perms = usePermissions()
 const route = useRoute()
-const menuOpen = useState('menuOpen', () => false) // the app's back button closes it too
-watch(() => route.fullPath, () => { menuOpen.value = false })
+const logout = useLogout()
+const sidebarOpen = useState('workspaceSidebarOpen', () => false)
+watch(() => route.fullPath, () => { sidebarOpen.value = false })
 
-// Unread notifications badge — fetched and kept fresh by <LiveNotifications>
 const { data: unread } = useNuxtData<{ unread: number }>('unread')
 const { data: mobileTasks } = useFetch<{ status: string }[]>('/api/tasks', { key: 'mobile-task-badges', default: () => [] })
 const { data: mobileRequests } = useFetch<{ status: string }[]>('/api/requests', { key: 'mobile-request-badges', query: { scope: 'mine' }, default: () => [] })
 const { data: mobileSalaries } = useFetch<{ signedAt: string | null }[]>('/api/me/salaries', { key: 'mobile-salary-badges', default: () => [] })
 
-const nav = computed(() => [
-  { to: '/', icon: 'home', label: t('nav.home'), show: true },
-  { to: '/admin', icon: 'chart', label: t('adminDashboard.title'), show: perms.hasTeam.value },
-  { to: '/notifications', icon: 'bell', label: t('nav.notifications'), show: true },
-  { to: '/attendance', icon: 'clock', label: t('nav.attendance'), show: true },
-  { to: '/announcements', icon: 'megaphone', label: t('nav.announcements'), show: true },
-  { to: '/tasks', icon: 'check', label: t('tasks.title'), show: true },
-  { to: '/tickets', icon: 'inbox', label: t('tickets.title'), show: true },
-  { to: '/salary', icon: 'money', label: t('nav.payroll'), show: true },
-  { to: '/requests/hourly-leave', icon: 'leave', label: t('kinds.HOURLY_LEAVE_plural'), show: true },
-  { to: '/requests/vacation', icon: 'vacation', label: t('kinds.VACATION_plural'), show: true },
-  { to: '/requests/advance', icon: 'advance', label: t('kinds.ADVANCE_plural'), show: true },
-  { to: '/deductions', icon: 'deduction', label: t('nav.deductions'), show: true },
-  { to: '/approvals', icon: 'inbox', label: t('nav.approvals'), show: perms.isApprover.value },
-  { to: '/employees', icon: 'users', label: t('nav.employees'), show: perms.hasTeam.value },
-  { to: '/reports', icon: 'chart', label: t('nav.reports'), show: perms.canViewAll.value },
-  { to: '/admin/payroll', icon: 'money', label: t('nav.payroll'), show: perms.hasTeam.value },
-  { to: '/custody', icon: 'file', label: t('custody.title'), show: true },
-  { to: '/discipline', icon: 'warning', label: t('discipline.title'), show: perms.canManage.value },
-  { to: '/offboarding', icon: 'user', label: t('offboarding.title'), show: perms.canManage.value },
-  { to: '/admin/import', icon: 'upload', label: t('nav.import'), show: perms.canManage.value },
-  { to: '/admin/deduction-types', icon: 'deduction', label: t('nav.deductionTypes'), show: perms.canViewAll.value },
-  { to: '/admin/allowance-types', icon: 'money', label: t('allowances.typesTitle'), show: perms.canViewAll.value },
-  { to: '/admin/attendance-locations', icon: 'pin', label: t('nav.attendanceLocations'), show: perms.canManage.value },
-  { to: '/admin/settings', icon: 'settings', label: t('nav.settings'), show: perms.canViewAll.value },
-  { to: '/documents', icon: 'paperclip', label: t('nav.documents'), show: true },
-  { to: '/profile', icon: 'user', label: t('nav.profile'), show: true },
-].filter(i => i.show))
+interface WorkspaceNavItem { to: string, icon: string, label: string, show: boolean, exact?: boolean }
+const nav = computed<WorkspaceNavItem[]>(() => [
+  { to: '/', icon: 'bi-house-door', label: t('nav.home'), show: true, exact: true },
+  { to: '/admin', icon: 'bi-grid-1x2-fill', label: t('adminDashboard.title'), show: perms.hasTeam.value, exact: true },
+  { to: '/attendance', icon: 'bi-calendar-check', label: t('nav.attendance'), show: true },
+  { to: '/announcements', icon: 'bi-megaphone', label: t('nav.announcements'), show: true },
+  { to: '/tasks', icon: 'bi-list-check', label: t('tasks.title'), show: true },
+  { to: '/tickets', icon: 'bi-inbox', label: t('tickets.title'), show: true },
+  { to: '/notifications', icon: 'bi-bell', label: t('nav.notifications'), show: true },
+  { to: '/requests', icon: 'bi-clipboard-check', label: t('requests.homeTitle'), show: true },
+  { to: '/requests/hourly-leave', icon: 'bi-clock-history', label: t('kinds.HOURLY_LEAVE_plural'), show: true },
+  { to: '/requests/vacation', icon: 'bi-calendar2-heart', label: t('kinds.VACATION_plural'), show: true },
+  { to: '/requests/advance', icon: 'bi-cash-coin', label: t('kinds.ADVANCE_plural'), show: true },
+  { to: '/deductions', icon: 'bi-receipt', label: t('nav.deductions'), show: true },
+  { to: '/approvals', icon: 'bi-check2-square', label: t('nav.approvals'), show: perms.isApprover.value },
+  { to: '/employees', icon: 'bi-people', label: t('nav.employees'), show: perms.hasTeam.value },
+  { to: '/reports', icon: 'bi-bar-chart', label: t('nav.reports'), show: perms.canViewAll.value },
+  { to: '/admin/payroll', icon: 'bi-wallet2', label: t('nav.payroll'), show: perms.hasTeam.value },
+  { to: '/salary', icon: 'bi-file-earmark-text', label: t('salary.title'), show: true },
+  { to: '/custody', icon: 'bi-box-seam', label: t('custody.title'), show: true },
+  { to: '/discipline', icon: 'bi-award', label: t('discipline.title'), show: perms.canManage.value },
+  { to: '/offboarding', icon: 'bi-person-dash', label: t('offboarding.title'), show: perms.canManage.value },
+  { to: '/documents', icon: 'bi-folder2-open', label: t('nav.documents'), show: true },
+  { to: '/admin/import', icon: 'bi-cloud-arrow-up', label: t('nav.import'), show: perms.canManage.value },
+  { to: '/admin/attendance-locations', icon: 'bi-geo-alt', label: t('nav.attendanceLocations'), show: perms.canManage.value },
+  { to: '/admin/deduction-types', icon: 'bi-dash-circle', label: t('nav.deductionTypes'), show: perms.canViewAll.value },
+  { to: '/admin/allowance-types', icon: 'bi-plus-circle', label: t('allowances.typesTitle'), show: perms.canViewAll.value },
+  { to: '/admin/settings', icon: 'bi-gear', label: t('nav.settings'), show: perms.canViewAll.value },
+  { to: '/profile', icon: 'bi-person-circle', label: t('nav.profile'), show: true },
+].filter(item => item.show))
+
 const navGroups = computed(() => [
-  { label: t('nav.groups.workspace'), items: nav.value.filter(item => ['/', '/admin', '/notifications', '/attendance', '/announcements', '/tasks', '/tickets'].includes(item.to)) },
-  { label: t('nav.groups.requests'), items: nav.value.filter(item => ['/requests/hourly-leave', '/requests/vacation', '/requests/advance', '/deductions', '/approvals'].includes(item.to)) },
-  { label: t('nav.groups.people'), items: nav.value.filter(item => ['/employees', '/reports', '/admin/payroll', '/salary', '/documents', '/custody', '/discipline', '/offboarding'].includes(item.to)) },
-  { label: t('nav.groups.settings'), items: nav.value.filter(item => ['/admin/import', '/admin/deduction-types', '/admin/allowance-types', '/admin/attendance-locations', '/admin/settings', '/profile'].includes(item.to)) },
-].filter(group => group.items.length))
-const mobileNavGroups = computed(() => {
-  const requests = navGroups.value.find(group => group.items.some(item => item.to.startsWith('/requests/')))
-  return [...(requests ? [requests] : []), ...navGroups.value.filter(group => group !== requests)]
-})
+  { label: t('nav.groups.workspace'), paths: ['/', '/admin', '/attendance', '/announcements', '/tasks', '/tickets', '/notifications'] },
+  { label: t('nav.groups.requests'), paths: ['/requests', '/requests/hourly-leave', '/requests/vacation', '/requests/advance', '/deductions', '/approvals'] },
+  { label: t('nav.groups.people'), paths: ['/employees', '/reports', '/admin/payroll', '/salary', '/custody', '/discipline', '/offboarding', '/documents'] },
+  { label: t('nav.groups.settings'), paths: ['/admin/import', '/admin/attendance-locations', '/admin/deduction-types', '/admin/allowance-types', '/admin/settings', '/profile'] },
+].map(group => ({ label: group.label, items: nav.value.filter(item => group.paths.includes(item.to)) })).filter(group => group.items.length))
+
+const isActive = (to: string, exact = false) => exact ? route.path === to : route.path === to || route.path.startsWith(`${to}/`)
 const mobileNav = computed(() => [
-  nav.value.find(item => item.to === '/')!,
+  { ...nav.value.find(item => item.to === '/')!, label: t('nav.home') },
   { ...nav.value.find(item => item.to === '/tasks')!, label: t('tasks.myTasks') },
-  { ...nav.value.find(item => item.to === '/requests/hourly-leave')!, to: '/requests', icon: 'check', label: t('requests.homeTitle') },
-  { ...nav.value.find(item => item.to === '/salary')!, icon: 'file', label: t('salary.title') },
+  { ...nav.value.find(item => item.to === '/requests')!, label: t('requests.homeTitle') },
+  { ...nav.value.find(item => item.to === '/salary')!, label: t('salary.title') },
   { ...nav.value.find(item => item.to === '/profile')!, label: t('nav.account') },
 ])
+const mobileActive = (to: string) => to === '/requests' ? route.path.startsWith('/requests') || route.path.startsWith('/request/') || route.path.startsWith('/deductions') : isActive(to)
 const mobileBadge = (to: string) => to === '/tasks'
   ? mobileTasks.value?.filter(task => task.status !== 'DONE').length ?? 0
   : to === '/requests'
@@ -65,8 +67,14 @@ const mobileBadge = (to: string) => to === '/tasks'
       ? mobileSalaries.value?.filter(salary => !salary.signedAt).length ?? 0
       : 0
 
-const isActive = (to: string) => to === '/' ? route.path === '/' : to === '/admin' ? route.path === '/admin' : route.path.startsWith(to)
-const isMobileActive = (to: string) => to === '/requests/hourly-leave' ? route.path.startsWith('/requests/') : isActive(to)
+const pageTitle = computed(() => {
+  const candidates = nav.value.filter(item => isActive(item.to, item.exact)).sort((a, b) => b.to.length - a.to.length)
+  if (route.path.startsWith('/request/')) return t('requests.homeTitle')
+  return candidates[0]?.label ?? t('nav.home')
+})
+const pageDescription = computed(() => route.path === '/admin' ? t('adminDashboard.subtitle') : '')
+const impersonator = computed(() => session.value?.impersonator)
+const stopping = ref(false)
 
 async function switchLanguage() {
   const next = locale.value === 'ar' ? 'en' : 'ar'
@@ -75,160 +83,103 @@ async function switchLanguage() {
   await refreshSession()
 }
 
-// "Log in as": HR / IT go back to their own account
-const impersonator = computed(() => session.value?.impersonator)
-const stopping = ref(false)
 async function stopImpersonating() {
   stopping.value = true
   try {
     await $fetch('/api/auth/stop-impersonating', { method: 'POST' })
     window.location.href = '/employees'
   }
-  catch {
-    stopping.value = false
-  }
+  catch { stopping.value = false }
 }
 
-const logout = useLogout()
+function onSidebarKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') sidebarOpen.value = false
+}
+onMounted(() => window.addEventListener('keydown', onSidebarKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onSidebarKeydown))
+
+const direction = computed<'rtl' | 'ltr'>(() => locale.value === 'ar' ? 'rtl' : 'ltr')
+useHead(() => ({
+  htmlAttrs: { dir: direction.value, lang: locale.value },
+  bodyAttrs: { class: direction.value === 'rtl' ? 'layout-fixed sidebar-expand-lg layout-rtl adminlte-shell' : 'layout-fixed sidebar-expand-lg adminlte-shell' },
+  link: [
+    { key: 'adminlte-theme', rel: 'stylesheet', href: `https://cdn.jsdelivr.net/npm/admin-lte@4.10.6/dist/css/adminlte${direction.value === 'rtl' ? '.rtl' : ''}.min.css` },
+    { key: 'adminlte-icons', rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css' },
+  ],
+}))
 </script>
 
 <template>
-  <div class="employee-app-shell min-h-dvh pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-0">
-    <!-- "Log in as" banner -->
-    <div v-if="impersonator" class="fixed inset-x-0 bottom-0 z-40 bg-amber-400 pb-[env(safe-area-inset-bottom)] text-amber-950 shadow-[0_-4px_12px_rgba(0,0,0,.12)]">
-      <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
-        <AppIcon name="user" :size="18" />
-        <p class="flex-1 font-medium">{{ t('impersonate.banner', { name: user?.name, admin: impersonator.name }) }}</p>
-        <button type="button" class="rounded-lg bg-amber-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-900 disabled:opacity-60" :disabled="stopping" @click="stopImpersonating">
-          {{ t('impersonate.stop') }}
-        </button>
-      </div>
+  <div class="app-wrapper oia-workspace" :class="{ 'sidebar-open': sidebarOpen }">
+    <div v-if="impersonator" class="workspace-impersonation">
+      <AppIcon name="user" :size="18" />
+      <p class="flex-1">{{ t('impersonate.banner', { name: user?.name, admin: impersonator.name }) }}</p>
+      <button class="btn btn-sm btn-dark" type="button" :disabled="stopping" @click="stopImpersonating">{{ t('impersonate.stop') }}</button>
     </div>
 
     <LiveNotifications />
 
-    <!-- Top bar -->
-    <header class="employee-topbar sticky top-0 z-30 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] text-slate-900 shadow-sm backdrop-blur md:ms-64 md:border-slate-700 md:bg-slate-900 md:text-white">
-      <div class="mx-auto flex h-12 max-w-6xl items-center gap-2 px-3 sm:px-6 md:h-16 md:max-w-none md:px-8">
-        <button
-          type="button"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-200 md:hidden md:text-slate-200 md:hover:bg-white/10 md:hover:text-white"
-          :aria-label="t('nav.menu')"
-          aria-controls="mobile-nav"
-          :aria-expanded="menuOpen"
-          @click="menuOpen = true"
-        >
-          <AppIcon name="menu" />
+    <header class="app-header navbar navbar-expand bg-body">
+      <div class="container-fluid">
+        <button class="btn btn-link d-lg-none me-2 text-body" type="button" :aria-label="t('nav.menu')" :aria-expanded="sidebarOpen" aria-controls="workspace-navigation" @click="sidebarOpen = !sidebarOpen">
+          <i class="bi bi-list fs-4" />
         </button>
-
-        <NuxtLink to="/" class="flex-1 truncate text-lg font-bold tracking-tight text-slate-900 md:hidden">{{ t('app.name') }}</NuxtLink>
-
-        <NuxtLink
-          to="/notifications"
-          class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-200 md:text-slate-200 md:hover:bg-white/10 md:hover:text-white"
-          :aria-label="t('nav.notifications')"
-        >
-          <AppIcon name="bell" />
-          <span
-            v-if="unread?.unread"
-            class="absolute end-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-500 px-1 text-[11px] font-bold text-white"
-          >{{ unread.unread > 99 ? '99+' : unread.unread }}</span>
-        </NuxtLink>
-
-        <NuxtLink to="/profile" :aria-label="t('nav.profile')" class="ms-1">
-          <UserAvatar :name="user?.name" :src="user?.photoUrl" :size="38" />
-        </NuxtLink>
+        <div class="navbar-brand fw-bold m-0">{{ pageTitle }}</div>
+        <ul class="navbar-nav ms-auto align-items-center gap-1">
+          <li class="nav-item"><button class="nav-link" type="button" :aria-label="locale === 'ar' ? 'English' : 'العربية'" @click="switchLanguage"><i class="bi bi-translate" /></button></li>
+          <li class="nav-item"><NuxtLink to="/notifications" class="nav-link position-relative" :aria-label="t('nav.notifications')"><i class="bi bi-bell" /><span v-if="unread?.unread" class="workspace-unread">{{ unread.unread > 99 ? '99+' : unread.unread }}</span></NuxtLink></li>
+          <li class="nav-item"><NuxtLink to="/profile" class="nav-link d-flex align-items-center gap-2"><span class="admin-avatar">{{ user?.name?.slice(0, 1) }}</span><span class="d-none d-md-inline small fw-semibold">{{ user?.name }}</span></NuxtLink></li>
+        </ul>
       </div>
     </header>
 
-    <!-- Desktop navigation -->
-    <aside class="employee-sidebar fixed inset-y-0 start-0 z-40 hidden w-64 flex-col bg-slate-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white shadow-xl md:flex">
-      <NuxtLink to="/" class="flex min-h-20 items-center border-b border-white/10 px-6" :aria-label="t('app.name')">
-        <BrandLogo name="group" :alt="t('app.name')" class="w-40" />
-      </NuxtLink>
-      <div class="border-b border-white/10 px-5 py-4">
-        <p class="truncate text-sm font-semibold">{{ user?.name }}</p>
-        <p class="mt-1 text-xs text-slate-400">{{ t(`roles.${user?.role}`) }}</p>
+    <aside class="app-sidebar" data-bs-theme="dark">
+      <div class="sidebar-brand"><NuxtLink to="/" class="brand-link"><span class="brand-image oia-mark">OIA</span><span class="brand-text fw-semibold">OIA HR</span></NuxtLink></div>
+      <div class="workspace-user">
+        <span class="admin-avatar">{{ user?.name?.slice(0, 1) }}</span>
+        <span class="min-w-0"><strong class="d-block text-truncate">{{ user?.name }}</strong><small>{{ user?.role ? t(`roles.${user.role}`) : '' }}</small></span>
       </div>
-      <nav class="flex-1 space-y-4 overflow-y-auto p-3" :aria-label="t('nav.menu')">
-        <section v-for="group in navGroups" :key="group.label" :aria-label="group.label">
-          <h2 class="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-slate-400">{{ group.label }}</h2>
-          <NuxtLink v-for="item in group.items" :key="item.to" :to="item.to" class="employee-sidebar-link flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" :class="isActive(item.to) ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'" :aria-current="isActive(item.to) ? 'page' : undefined">
-            <AppIcon :name="item.icon" :size="19" />{{ item.label }}
-          </NuxtLink>
-        </section>
-      </nav>
-      <div class="space-y-1 border-t border-white/10 p-3">
-        <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white" @click="switchLanguage"><AppIcon name="globe" :size="19" />{{ locale === 'ar' ? 'English' : 'العربية' }}</button>
-        <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-rose-200 transition hover:bg-rose-500/10 hover:text-rose-100" @click="logout"><AppIcon name="logout" :size="19" class="rtl:rotate-180" />{{ t('nav.logout') }}</button>
-      </div>
-    </aside>
-
-    <!-- Mobile side menu -->
-    <Transition
-      enter-active-class="transition-opacity duration-200"
-      leave-active-class="transition-opacity duration-200"
-      enter-from-class="opacity-0"
-      leave-to-class="opacity-0"
-    >
-      <div v-if="menuOpen" class="fixed inset-0 z-40 bg-slate-900/40 md:hidden" @click="menuOpen = false" />
-    </Transition>
-    <aside
-      id="mobile-nav"
-      class="employee-sidebar fixed inset-y-0 start-0 z-50 flex w-80 max-w-[88vw] flex-col bg-slate-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white shadow-[0_20px_70px_rgba(15,23,42,0.3)] transition-transform duration-200 md:hidden"
-      :class="menuOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'"
-      :aria-hidden="!menuOpen"
-      :inert="!menuOpen"
-    >
-      <div class="flex items-center gap-3 border-b border-white/10 p-5">
-        <UserAvatar :name="user?.name" :src="user?.photoUrl" :size="44" />
-        <div class="min-w-0 flex-1">
-          <p class="truncate font-semibold text-white">{{ user?.name }}</p>
-          <p class="text-xs text-slate-400">{{ t(`roles.${user?.role}`) }}</p>
+      <div id="workspace-navigation" class="sidebar-wrapper">
+        <nav class="mt-2" :aria-label="t('nav.menu')">
+          <ul class="nav sidebar-menu flex-column">
+            <li v-for="group in navGroups" :key="group.label" class="workspace-nav-group">
+              <span class="nav-header">{{ group.label }}</span>
+              <ul class="nav workspace-nav-list flex-column">
+                <li v-for="item in group.items" :key="item.to" class="nav-item">
+                  <NuxtLink :to="item.to" class="nav-link" :class="{ active: isActive(item.to, item.exact) }" :aria-current="isActive(item.to, item.exact) ? 'page' : undefined">
+                    <i class="nav-icon bi" :class="item.icon" /><p>{{ item.label }}</p>
+                  </NuxtLink>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn btn-sm btn-outline-light w-100 mb-2" type="button" @click="switchLanguage"><i class="bi bi-translate me-1" />{{ locale === 'ar' ? 'English' : 'العربية' }}</button>
+          <button class="btn btn-sm btn-light w-100" type="button" @click="logout"><i class="bi bi-box-arrow-right me-1" />{{ t('nav.logout') }}</button>
         </div>
-        <button type="button" class="rounded-lg p-2 text-slate-300 hover:bg-white/10" :aria-label="t('common.close')" @click="menuOpen = false">
-          <AppIcon name="close" />
-        </button>
-      </div>
-
-      <nav class="flex-1 space-y-4 overflow-y-auto p-3" :aria-label="t('nav.menu')">
-        <section v-for="group in mobileNavGroups" :key="group.label" :aria-label="group.label">
-          <h2 class="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-slate-400">{{ group.label }}</h2>
-          <NuxtLink
-          v-for="item in group.items"
-          :key="item.to"
-          :to="item.to"
-          class="employee-sidebar-link mb-1 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-          :class="isActive(item.to) ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'"
-          :aria-current="isActive(item.to) ? 'page' : undefined"
-        >
-          <AppIcon :name="item.icon" :size="20" />
-          {{ item.label }}
-          </NuxtLink>
-        </section>
-      </nav>
-
-      <div class="space-y-1 border-t border-white/10 p-3">
-        <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white" @click="switchLanguage">
-          <AppIcon name="globe" :size="20" />
-          {{ locale === 'ar' ? 'English' : 'العربية' }}
-        </button>
-        <button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-rose-200 hover:bg-rose-500/10" @click="logout">
-          <AppIcon name="logout" :size="20" class="rtl:rotate-180" />
-          {{ t('nav.logout') }}
-        </button>
       </div>
     </aside>
 
-    <main id="main-content" class="employee-main mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8 md:ms-64 md:max-w-none md:px-8" :class="impersonator ? 'pb-28' : 'pb-20 md:pb-10'">
-      <slot />
+    <main class="app-main">
+      <div v-if="pageDescription || route.path !== '/'" class="app-content-header">
+        <div class="container-fluid d-flex align-items-center justify-content-between gap-3">
+          <div v-if="pageDescription" class="min-w-0"><p class="workspace-page-description mb-0">{{ pageDescription }}</p></div>
+          <ol class="breadcrumb m-0 small"><li class="breadcrumb-item"><NuxtLink to="/">OIA HR</NuxtLink></li><li v-if="route.path !== '/'" class="breadcrumb-item active">{{ pageTitle }}</li></ol>
+        </div>
+      </div>
+      <div class="app-content"><div id="main-content" class="container-fluid workspace-content"><slot /></div></div>
     </main>
+    <footer class="app-footer small text-secondary"><strong>OIA HR</strong><span class="mx-1">·</span>{{ t('app.name') }}</footer>
 
-    <nav v-if="!impersonator" class="employee-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden" :aria-label="t('nav.menu')">
-      <NuxtLink v-for="item in mobileNav" :key="item.to" :to="item.to" class="employee-bottom-link flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium transition-colors" :class="isMobileActive(item.to) ? 'text-teal-700' : 'text-slate-500 hover:bg-slate-50'" :aria-current="isMobileActive(item.to) ? 'page' : undefined">
-        <span class="employee-bottom-icon relative rounded-2xl px-3 py-1" :class="isMobileActive(item.to) ? 'bg-teal-100' : ''"><AppIcon :name="item.icon" :size="20" /><span v-if="mobileBadge(item.to)" class="absolute -end-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white ring-2 ring-white">{{ mobileBadge(item.to) > 99 ? '99+' : mobileBadge(item.to) }}</span></span><span class="max-w-full truncate">{{ item.label }}</span>
+    <button v-if="sidebarOpen" class="workspace-sidebar-backdrop d-lg-none" type="button" :aria-label="t('common.close')" @click="sidebarOpen = false" />
+    <nav v-if="!impersonator" class="workspace-bottom-nav d-lg-none" :aria-label="t('nav.menu')">
+      <NuxtLink v-for="item in mobileNav" :key="item.to" :to="item.to" class="workspace-bottom-link" :class="{ active: mobileActive(item.to) }" :aria-current="mobileActive(item.to) ? 'page' : undefined">
+        <span class="workspace-bottom-icon"><i class="bi" :class="item.icon" /><span v-if="mobileBadge(item.to)" class="workspace-bottom-badge">{{ mobileBadge(item.to) > 99 ? '99+' : mobileBadge(item.to) }}</span></span>
+        <span class="workspace-bottom-label">{{ item.label }}</span>
       </NuxtLink>
     </nav>
-
   </div>
 </template>
+
+<style src="~/assets/css/workspace-shell.css"></style>

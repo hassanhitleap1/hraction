@@ -49,9 +49,16 @@ function drawEditing(fly = false) {
 
 function fitAll() {
   if (!L || !map) return
-  const points = props.areas.map(a => L!.circle([a.latitude, a.longitude], { radius: a.radiusMeters }).getBounds())
-  if (!points.length) return
-  const bounds = points.reduce((acc, b) => acc.extend(b), points[0]!)
+  const validAreas = props.areas.filter(a => Number.isFinite(a.latitude) && Number.isFinite(a.longitude) && Number.isFinite(a.radiusMeters) && a.radiusMeters > 0)
+  if (!validAreas.length) return
+  // Circle.getBounds() projects its radius through the map, so the circle must
+  // be attached before asking Leaflet for its bounds.
+  const bounds = L.latLngBounds([])
+  for (const area of validAreas) {
+    const circle = L.circle([area.latitude, area.longitude], { radius: area.radiusMeters }).addTo(map)
+    bounds.extend(circle.getBounds())
+    circle.remove()
+  }
   map.fitBounds(bounds, { maxZoom: 17, padding: [24, 24] })
 }
 

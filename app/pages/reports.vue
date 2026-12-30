@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'admin', roles: ['HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'default', roles: ['HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 useHead({ title: () => t('nav.reports') })

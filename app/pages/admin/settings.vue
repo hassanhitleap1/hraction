@@ -2,7 +2,7 @@
 // Leave allowances & rules. HR / IT edit; CEO views.
 import type { HrSettings } from '#shared/business/types'
 
-definePageMeta({ layout: 'admin', roles: ['HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'default', roles: ['HR', 'IT', 'CEO'] })
 
 const { t } = useI18n()
 const perms = usePermissions()

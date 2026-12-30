@@ -5,7 +5,7 @@ import type { Balance } from '~/composables/useMe'
 import type { EmployeeItem, LookupsResponse } from '~/composables/types'
 import { accruedLeaveDays, annualLeaveEntitlement, parseDateOnly } from '#shared/business/calc'
 
-definePageMeta({ layout: 'admin', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'default', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 
 const route = useRoute()
 const { t, locale } = useI18n()

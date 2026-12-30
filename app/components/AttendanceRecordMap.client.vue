@@ -25,16 +25,34 @@ let map: LeafletMap | null = null
 let markers: LayerGroup | null = null
 let workAreas: LayerGroup | null = null
 let L: typeof import('leaflet') | null = null
+let disposed = false
 
 function draw(fit = true) {
   if (!L || !map) return
   markers?.remove()
   workAreas?.remove()
+  markers = null
+  workAreas = null
   const points = [
     ...(props.currentPoint ? [{ point: props.currentPoint, label: t('attendance.myLocation'), color: props.canPunch ? '#059669' : '#2563eb' }] : []),
     ...(props.checkIn ? [{ point: props.checkIn, label: t('attendance.in'), color: '#059669' }] : []),
     ...(props.checkOut ? [{ point: props.checkOut, label: t('attendance.out'), color: '#e11d48' }] : []),
-  ]
+  ].filter(({ point }) => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
+  const bounds = L.latLngBounds([])
+
+  // Attach the group first: Circle.getBounds() needs the map projection to be initialized.
+  workAreas = L.layerGroup().addTo(map)
+  for (const area of props.areas) {
+    if (!Number.isFinite(area.latitude) || !Number.isFinite(area.longitude) || !Number.isFinite(area.radiusMeters) || area.radiusMeters <= 0) continue
+    const circle = L.circle([area.latitude, area.longitude], { radius: area.radiusMeters, color: '#0284c7', weight: 2, fillColor: '#38bdf8', fillOpacity: 0.12 })
+      .bindTooltip(area.name)
+    workAreas.addLayer(circle)
+    bounds.extend(circle.getBounds())
+    const centre = L.circleMarker([area.latitude, area.longitude], { radius: 5, color: '#0369a1', fillColor: '#fff', fillOpacity: 1, weight: 3 })
+      .bindTooltip(area.name, { direction: 'bottom' })
+    workAreas.addLayer(centre)
+  }
+
   markers = L.layerGroup(points.map(({ point, label, color }, index) => {
     if (label === t('attendance.myLocation')) {
       const content = document.createElement('div')
@@ -71,15 +89,6 @@ function draw(fit = true) {
     return L!.circleMarker([point.latitude, point.longitude], { radius: index ? 8 : 9, color, fillColor: color, fillOpacity: 0.9, weight: 2 })
       .bindTooltip(label, { permanent: true, direction: 'top', offset: [0, -8] })
   })).addTo(map)
-  const bounds = L.latLngBounds([])
-  workAreas = L.layerGroup(props.areas.map((area) => {
-    const circle = L!.circle([area.latitude, area.longitude], { radius: area.radiusMeters, color: '#0284c7', weight: 2, fillColor: '#38bdf8', fillOpacity: 0.12 })
-      .bindTooltip(area.name)
-    bounds.extend(circle.getBounds())
-    const centre = L!.circleMarker([area.latitude, area.longitude], { radius: 5, color: '#0369a1', fillColor: '#fff', fillOpacity: 1, weight: 3 })
-      .bindTooltip(area.name, { direction: 'bottom' })
-    return L!.layerGroup([circle, centre])
-  })).addTo(map)
   for (const item of points) bounds.extend([item.point.latitude, item.point.longitude])
   if (fit && props.currentPoint) map.setView([props.currentPoint.latitude, props.currentPoint.longitude], 19)
   else if (fit && props.areas.length) map.setView([props.areas[0]!.latitude, props.areas[0]!.longitude], 19)
@@ -88,12 +97,21 @@ function draw(fit = true) {
 }
 
 onMounted(async () => {
-  L = await import('leaflet')
+  const leaflet = await import('leaflet')
+  if (disposed || !el.value) return
+  L = leaflet
   map = L.map(el.value!, { attributionControl: true, scrollWheelZoom: false }).setView([31.9539, 35.9106], 12)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map)
   draw()
 })
-onBeforeUnmount(() => map?.remove())
+onBeforeUnmount(() => {
+  disposed = true
+  map?.remove()
+  map = null
+  markers = null
+  workAreas = null
+  L = null
+})
 watch(() => [props.checkIn, props.checkOut, props.areas], () => draw(true), { deep: true })
 watch(() => props.currentPoint, (point) => {
   draw(false)

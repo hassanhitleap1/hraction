@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The deduction types screen: HR / IT define the kinds of monthly deduction (social security, health insurance,
 // cafeteria…) once; they then appear as a dropdown list on each employee's page. The CEO only views.
-definePageMeta({ layout: 'admin', roles: ['HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'default', roles: ['HR', 'IT', 'CEO'] })
 
 const { t } = useI18n()
 useHead({ title: () => t('nav.deductionTypes') })

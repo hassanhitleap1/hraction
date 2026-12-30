@@ -2,7 +2,7 @@
 type Task = { id: number, title: string, description: string | null, status: 'TODO' | 'IN_PROGRESS' | 'DONE', priority: 'LOW' | 'NORMAL' | 'HIGH', dueDate: string | null, estimatedHours: number | string | null, assigneeId: number, managerId: number, assignee: { id: number, name: string }, manager: { id: number, name: string }, checklist: { id: number, title: string, isDone: boolean }[] }
 type Person = { id: number, name: string }
 type TaskComment = { id: number, body: string, createdAt: string, author: { id: number, name: string } }
-definePageMeta({ layout: false, middleware: 'role-layout' })
+definePageMeta({ layout: 'default' })
 const { t, locale } = useI18n()
 const { user } = useUserSession()
 const perms = usePermissions()
