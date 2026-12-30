@@ -29,6 +29,7 @@ export const employeeSchema = z.object({
   // His weekly days off (0 = Sunday … 6 = Saturday). null = company setting, [] = works every day.
   weekendDays: z.array(z.number().int().min(0).max(6)).max(6).nullable().optional(),
   workStartTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal('')).nullable().optional(),
+  workEndTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal('')).nullable().optional(),
   // Optional password typed by HR / IT. Empty = keep the current one (or phone number for a new employee).
   password: z.string().max(100).optional().or(z.literal('')),
   mustChangePassword: z.boolean().optional(),
@@ -87,6 +88,7 @@ export async function toEmployeeData(input: EmployeeInput, currentId?: number) {
     // Not sent (e.g. an older client) → leave unchanged
     ...(input.weekendDays !== undefined ? { weekendDays: formatWeekendDays(input.weekendDays) } : {}),
     ...(input.workStartTime !== undefined ? { workStartTime: input.workStartTime || null } : {}),
+    ...(input.workEndTime !== undefined ? { workEndTime: input.workEndTime || null } : {}),
     ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
   }
 }

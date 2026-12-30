@@ -11,6 +11,7 @@ export const documentsDir = () => resolve(useRuntimeConfig().uploadDir, 'documen
 export const documentSchema = z.object({
   title: z.string().trim().min(1).max(200),
   body: z.string().trim().min(1).max(20000),
+  requiresSignature: z.boolean().optional().default(false),
 })
 
 /** Employee ملحقات: only the employee himself and HR / IT. */
@@ -24,6 +25,8 @@ export const serializeDocument = (d: EmployeeDocument & { uploadedBy?: { name: s
   createdAt: d.createdAt.toISOString(),
   updatedAt: d.updatedAt.toISOString(),
   uploadedBy: d.uploadedBy?.name ?? null,
+  requiresSignature: d.requiresSignature,
+  signedAt: d.signedAt?.toISOString() ?? null,
   // Older ملحقات uploaded as files keep their protected link
   file: d.file ? { name: d.fileName ?? 'file', mimeType: d.mimeType ?? '', url: `/api/documents/${d.id}/file` } : null,
 })

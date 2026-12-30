@@ -27,6 +27,8 @@ export default defineEventHandler(async (event) => {
           advances: calculated.advances,
           deductions: calculated.deductions,
           recurring: calculated.recurring,
+          overtimeHours: calculated.overtimeHours,
+          overtimeAmount: calculated.overtimeAmount,
           net: calculated.net,
         },
         include: { payment: true },

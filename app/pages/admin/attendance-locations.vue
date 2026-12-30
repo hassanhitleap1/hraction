@@ -3,7 +3,7 @@
 import type { AttendanceLocationItem, UserSummary } from '~/composables/types'
 import { MAX_RADIUS_METERS, MIN_RADIUS_METERS } from '#shared/business/attendance'
 
-definePageMeta({ roles: ['HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'admin', roles: ['HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 const apiError = useApiError()
@@ -131,8 +131,7 @@ async function remove(a: AttendanceLocationItem) {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl">
-    <PageHeader :title="t('attendance.areas.title')" :subtitle="t('attendance.areas.hint')" back="/" />
+  <div class="admin-locations-page">
 
     <div class="card mb-4 p-3">
       <ClientOnly>

@@ -47,6 +47,7 @@ export const attendanceInclude = {
   user: { include: { department: true, branch: true } },
   checkInLocation: true,
   checkOutLocation: true,
+  breaks: { orderBy: { startedAt: 'asc' as const } },
 } as const
 
 type RecordWithPeople = AttendanceRecord & {
@@ -70,5 +71,6 @@ export function serializeAttendance(r: RecordWithPeople) {
     checkOutLocation: r.checkOutLocation?.name ?? null,
     checkOutPoint: point(r.checkOutLat, r.checkOutLng),
     minutes: sessionMinutes(r.checkInAt, r.checkOutAt),
+    breaks: ('breaks' in r ? (r as AttendanceRecord & { breaks: { id: number, startedAt: Date, endedAt: Date | null }[] }).breaks : []).map(b => ({ id: b.id, startedAt: b.startedAt.toISOString(), endedAt: b.endedAt?.toISOString() ?? null })),
   }
 }

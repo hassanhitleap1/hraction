@@ -10,7 +10,12 @@ export default defineEventHandler(async (event) => {
   const input = await parseBody(event, documentSchema)
   const doc = await prisma.employeeDocument.update({
     where: { id },
-    data: { title: input.title, body: input.body },
+    data: {
+      title: input.title,
+      body: input.body,
+      requiresSignature: input.requiresSignature,
+      ...(existing.title !== input.title || existing.body !== input.body || existing.requiresSignature !== input.requiresSignature ? { signedAt: null, signedById: null } : {}),
+    },
     include: { uploadedBy: { select: { name: true } } },
   })
   await audit(actor.id, 'document_updated', 'user', existing.userId, { documentId: id, title: doc.title })

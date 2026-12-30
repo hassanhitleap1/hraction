@@ -45,6 +45,7 @@ export function serializeUser(u: UserWithOrg) {
     /** His own weekly days off; null = the company setting */
     weekendDays: parseWeekendDays(u.weekendDays),
     workStartTime: u.workStartTime,
+    workEndTime: u.workEndTime,
   }
 }
 

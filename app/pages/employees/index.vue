@@ -3,7 +3,7 @@
 import type { Ref } from 'vue'
 import type { EmployeeItem, LookupsResponse } from '~/composables/types'
 
-definePageMeta({ roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'admin', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 const perms = usePermissions()
@@ -38,11 +38,10 @@ function refDebounced<T>(source: Ref<T>, ms: number) {
 
 <template>
   <div>
-    <PageHeader :title="t('nav.employees')" :subtitle="employees ? t('employees.count', { n: employees.length }) : undefined" back="/">
-      <template v-if="perms.canManage.value" #actions>
-        <NuxtLink to="/employees/new" class="btn-primary"><AppIcon name="plus" :size="18" />{{ t('employees.add') }}</NuxtLink>
-      </template>
-    </PageHeader>
+    <div class="admin-list-heading mb-3">
+      <p class="text-secondary mb-0">{{ employees ? t('employees.count', { n: employees.length }) : '' }}</p>
+      <NuxtLink v-if="perms.canManage.value" to="/employees/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1" />{{ t('employees.add') }}</NuxtLink>
+    </div>
 
     <div class="card mb-4 grid gap-3 p-4 sm:grid-cols-4">
       <div class="relative sm:col-span-2">

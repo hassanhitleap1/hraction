@@ -32,6 +32,15 @@ export interface HrSettings {
   weekendDays: number[]
   /** Maximum number of monthly installments for a salary advance */
   maxAdvanceInstallments: number
+  dailyWorkHours: number
+  monthlyWorkHours: number
+  breakDurationMinutes: number
+  lateGraceMinutes: number
+  overtimeMultiplier: number
+  holidayOvertimeMultiplier: number
+  probationMonths: number
+  noticeDays: number
+  endServiceBonusMonthsPerYear: number
 }
 
 export const DEFAULT_SETTINGS: HrSettings = {
@@ -39,4 +48,13 @@ export const DEFAULT_SETTINGS: HrSettings = {
   hourlyLeaveHoursPerMonth: 8,
   weekendDays: [5], // Friday
   maxAdvanceInstallments: 6,
+  dailyWorkHours: 8,
+  monthlyWorkHours: 240,
+  breakDurationMinutes: 60,
+  lateGraceMinutes: 10,
+  overtimeMultiplier: 1.25,
+  holidayOvertimeMultiplier: 1.5,
+  probationMonths: 3,
+  noticeDays: 30,
+  endServiceBonusMonthsPerYear: 1,
 }

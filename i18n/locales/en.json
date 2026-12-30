@@ -41,6 +41,7 @@
     "import": "Import employees",
     "settings": "Settings",
     "profile": "My profile",
+    "account": "My account",
     "notifications": "Notifications",
     "logout": "Log out",
     "announcements": "Announcements",
@@ -130,6 +131,9 @@
     "submit": "Save and continue"
   },
   "home": {
+    "actionRequired": "Needs your attention",
+    "custodyPending": "Confirm receipt of {n} item(s)",
+    "signaturePending": "Sign {n} document(s)",
     "welcome": "Welcome,",
     "hoursLeft": "{n} of {total} hours left this month",
     "daysLeft": "{n} of {total} annual days left",
@@ -173,6 +177,15 @@
     "updateApp": "Update the app to the latest version to use the voice assistant on your phone."
   },
   "salary": {
+    "title": "Salary slips",
+    "subtitle": "Your monthly salary statements and signatures.",
+    "details": "View salary details",
+    "noSlips": "No salary slips yet.",
+    "signatureSaved": "Your salary slip was signed.",
+    "signed": "Signed",
+    "needsSignature": "Signature requested",
+    "sign": "Sign salary slip",
+    "overtime": "Overtime",
     "base": "Base salary",
     "allowances": "Allowances",
     "gross": "Gross salary",
@@ -201,6 +214,10 @@
     "confirmDelete": "Delete this allowance type?"
   },
   "requests": {
+    "homeTitle": "My requests",
+    "homeHint": "Track leave, advances, and approvals.",
+    "annualBalance": "Annual vacation balance",
+    "daysUnit": "days",
     "mine": "Mine",
     "team": "My team",
     "everyone": "All employees",
@@ -264,6 +281,8 @@
     "goesToHr": "The deduction goes to HR for review before it is applied to the salary."
   },
   "employees": {
+    "workEndTime": "Shift end time",
+    "workEndTimeHint": "Start and end times are used to show the shift and estimate work hours.",
     "add": "Add employee",
     "carriedOver": "Carried from last year",
     "earnedSoFar": "Earned so far",
@@ -388,6 +407,59 @@
     "paidAt": "Payment date and time",
     "recordedBy": "Recorded by"
   },
+  "adminDashboard": {
+    "title": "Control panel",
+    "subtitle": "People, attendance, requests, and payroll at a glance.",
+    "employees": "Active employees",
+    "presentToday": "Checked in today",
+    "pendingRequests": "Pending requests",
+    "payroll": "Monthly net payroll",
+    "activeTasks": "Active tasks",
+    "viewAll": "View all"
+  },
+  "custody": {
+    "title": "Employee custody",
+    "myItems": "Items assigned to me",
+    "keepSafe": "Please keep assigned items safe and confirm receipt.",
+    "employee": "Employee",
+    "chooseEmployee": "Choose an employee",
+    "item": "Item",
+    "serial": "Serial number",
+    "value": "Item value",
+    "notes": "Notes",
+    "assign": "Assign item",
+    "empty": "No custody items.",
+    "returned": "Returned",
+    "accepted": "Accepted",
+    "pending": "Acceptance pending",
+    "accept": "Accept receipt",
+    "markReturned": "Mark returned"
+  },
+  "discipline": {
+    "title": "Warnings and rewards",
+    "employee": "Employee",
+    "kind": "Record type",
+    "warning": "Warning",
+    "reward": "Reward",
+    "subject": "Title",
+    "reason": "Details",
+    "amount": "Reward amount",
+    "month": "Payroll month",
+    "empty": "No warnings or rewards recorded."
+  },
+  "offboarding": {
+    "title": "Offboarding",
+    "lastDay": "Last working day",
+    "reason": "Reason",
+    "settlement": "Settlement amount",
+    "notes": "Settlement notes",
+    "start": "Start clearance",
+    "empty": "No offboarding cases.",
+    "open": "In progress",
+    "closed": "Completed",
+    "clearance": "Clearance checklist",
+    "closeCase": "Complete offboarding"
+  },
   "recurring": {
     "title": "Monthly deductions",
     "hint": "Taken from the salary automatically every month, such as social security, health insurance and cafeteria.",
@@ -412,6 +484,17 @@
     "confirmDeleteType": "Delete this type?"
   },
   "settings": {
+    "workAndContracts": "Work and contracts",
+    "dailyWorkHours": "Scheduled work hours per day",
+    "monthlyWorkHours": "Monthly work hours for hourly rate",
+    "breakDuration": "Break duration (minutes)",
+    "lateGrace": "Late grace period (minutes)",
+    "overtimeMultiplier": "Regular overtime multiplier",
+    "holidayOvertimeMultiplier": "Holiday overtime multiplier",
+    "probationMonths": "Probation period (months)",
+    "noticeDays": "Notice period (days)",
+    "endServiceFactor": "End of service months per year",
+    "endServiceFactorHint": "An administrator-adjustable reference factor; it does not apply a legal formula automatically.",
     "balanceVisibilityTitle": "Balances visible to this employee",
     "balanceVisibilityHint": "Choose which balances this employee can see on their home page and leave request forms.",
     "employeeBalances": "Employee balances",
@@ -452,6 +535,13 @@
     "forbidden": "You don't have permission to do this.",
     "payroll_not_saved": "Save this month's payroll before recording payment.",
     "payroll_already_paid": "This month's salary payment has already been recorded.",
+    "no_open_attendance": "Check in before starting a break.",
+    "break_already_started": "Your break is already running.",
+    "no_open_break": "There is no active break to end.",
+    "custody_already_returned": "This item has already been returned.",
+    "offboarding_already_open": "An offboarding case is already open for this employee.",
+    "offboarding_closed": "This offboarding case is already closed.",
+    "offboarding_checklist_incomplete": "Complete every clearance item before closing this case.",
     "not_found": "Page or item not found.",
     "validation_error": "Please check the information you entered.",
     "assistant_not_configured": "The assistant has no AI provider key. Configure OPENROUTER_API_KEY or OPENAI_API_KEY on the server.",
@@ -586,6 +676,10 @@
     "activityActions": { "created": "submitted a {value} ticket", "status": "changed the status to {value}", "assignee": "changed the assignee", "dueDate": "changed the due date to {value}" }
   },
   "tasks": {
+    "myTasks": "My tasks",
+    "comments": "Comments",
+    "commentPlaceholder": "Write an update or ask HR",
+    "markComplete": "Mark as complete",
     "title": "Task board",
     "homeHint": "View my tasks",
     "add": "Add task",
@@ -623,6 +717,11 @@
     "added": "Appendix added and the employee notified.",
     "edited": "edited",
     "empty": "No appendices",
+    "requiresSignature": "Ask the employee to sign this appendix",
+    "signatureRequired": "Employee signature requested",
+    "signed": "Appendix signed.",
+    "signedAt": "Signed {date}",
+    "sign": "Sign appendix",
     "delete": "Delete appendix",
     "confirmDelete": "Delete \"{title}\" permanently?"
   },
@@ -672,6 +771,9 @@
     "loadFailed": "Could not load the report."
   },
   "attendance": {
+    "shiftToday": "Today’s shift",
+    "startBreak": "Start break",
+    "endBreak": "End break",
     "title": "Attendance",
     "today": "Today",
     "checkIn": "Check in",

@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
 
   const input = await parseBody(event, documentSchema)
   const doc = await prisma.employeeDocument.create({
-    data: { userId: id, title: input.title, body: input.body, uploadedById: actor.id },
+    data: { userId: id, title: input.title, body: input.body, requiresSignature: input.requiresSignature, uploadedById: actor.id },
     include: { uploadedBy: { select: { name: true } } },
   })
 

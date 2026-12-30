@@ -1,0 +1,538 @@
+/* OIA administration layer: AdminLTE 4.10.6 + Bootstrap 5, isolated from the employee app. */
+.adminlte-shell {
+  --oia-admin-ink: #10172d;
+  --oia-admin-muted: #68758c;
+  --oia-admin-line: #e1e7f0;
+  --oia-admin-canvas: #f4f6fa;
+  --oia-admin-surface: #fff;
+  --oia-admin-sidebar: #10152d;
+  --oia-admin-sidebar-hover: #202746;
+  --oia-admin-active: #6278f4;
+  --oia-admin-primary: #3d43cf;
+  --oia-admin-primary-dark: #3037b5;
+  --oia-admin-positive: #079568;
+  --oia-admin-danger: #e51f51;
+  --bs-primary: var(--oia-admin-primary);
+  --bs-primary-rgb: 61, 67, 207;
+  --bs-link-color: var(--oia-admin-primary);
+  --bs-link-hover-color: var(--oia-admin-primary-dark);
+  color: var(--oia-admin-ink);
+  background: var(--oia-admin-canvas);
+  font-family: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  min-height: 100dvh;
+}
+
+.adminlte-shell,
+.adminlte-shell * {
+  box-sizing: border-box;
+}
+
+.adminlte-shell .oia-admin {
+  min-height: 100dvh;
+  color: var(--oia-admin-ink);
+  background: var(--oia-admin-canvas);
+}
+
+.adminlte-shell .app-header {
+  min-height: 66px;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--oia-admin-line);
+  box-shadow: 0 2px 10px rgb(16 23 45 / 3%);
+}
+
+.adminlte-shell .navbar-brand {
+  color: var(--oia-admin-ink);
+  letter-spacing: -0.025em;
+}
+
+.adminlte-shell .oia-mark {
+  display: inline-grid;
+  width: 37px;
+  height: 37px;
+  place-items: center;
+  border: 1px solid #e3e8f2;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--oia-admin-sidebar);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.adminlte-shell .app-sidebar {
+  z-index: 1035;
+  width: 264px;
+  color: #e7eaf3;
+  background: var(--oia-admin-sidebar);
+  box-shadow: 8px 0 28px rgb(16 23 45 / 9%);
+  transition: transform 220ms ease;
+}
+
+.adminlte-shell .sidebar-brand {
+  min-height: 70px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+}
+
+.adminlte-shell .brand-link {
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1.15rem;
+  color: #fff;
+  text-decoration: none;
+}
+
+.adminlte-shell .brand-link .brand-image {
+  float: none;
+  margin: 0;
+  opacity: 1;
+}
+
+.adminlte-shell .brand-link .brand-text {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.adminlte-shell .sidebar-wrapper {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-color: #414a67 transparent;
+  scrollbar-width: thin;
+}
+
+.adminlte-shell .sidebar-menu {
+  gap: 0.2rem;
+  padding: 0.35rem 0.75rem 1rem;
+}
+
+.adminlte-shell .sidebar-menu .nav-header {
+  margin: 0.9rem 0.35rem 0.3rem;
+  padding: 0.25rem 0.55rem;
+  color: #8992aa;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.adminlte-shell .sidebar-menu .nav-link {
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  gap: 0.72rem;
+  margin: 0;
+  padding: 0.58rem 0.8rem;
+  border-radius: 9px;
+  color: #d5daea;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.adminlte-shell .sidebar-menu .nav-link .nav-icon {
+  width: 1.1rem;
+  margin: 0;
+  color: #aeb8d2;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.adminlte-shell .sidebar-menu .nav-link p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.adminlte-shell .sidebar-menu .nav-link:hover {
+  color: #fff;
+  background: var(--oia-admin-sidebar-hover);
+}
+
+.adminlte-shell .sidebar-menu .nav-link:hover .nav-icon,
+.adminlte-shell .sidebar-menu .nav-link.active .nav-icon {
+  color: #fff;
+}
+
+.adminlte-shell .sidebar-menu .nav-link.active {
+  color: #fff;
+  background: var(--oia-admin-active);
+  box-shadow: 0 5px 14px rgb(72 91 220 / 24%);
+  font-weight: 650;
+}
+
+.adminlte-shell .sidebar-footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 0.8rem 0.85rem max(0.8rem, env(safe-area-inset-bottom));
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  background: var(--oia-admin-sidebar);
+}
+
+.adminlte-shell .sidebar-footer .btn {
+  min-height: 38px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.adminlte-shell .admin-avatar {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid #e4e9ff;
+  border-radius: 50%;
+  background: var(--oia-admin-active);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.adminlte-shell .app-main {
+  min-height: calc(100dvh - 116px);
+  background: var(--oia-admin-canvas);
+}
+
+.adminlte-shell .app-content-header {
+  padding: 1.15rem 0 0.55rem;
+}
+
+.adminlte-shell .app-content-header h1 {
+  color: var(--oia-admin-ink);
+  font-size: clamp(1.2rem, 1rem + 0.55vw, 1.55rem);
+  letter-spacing: -0.035em;
+}
+
+.adminlte-shell .admin-page-description {
+  color: var(--oia-admin-muted);
+  font-size: 0.84rem;
+}
+
+.adminlte-shell .breadcrumb {
+  white-space: nowrap;
+}
+
+.adminlte-shell .breadcrumb-item,
+.adminlte-shell .breadcrumb-item a {
+  color: var(--oia-admin-muted);
+  text-decoration: none;
+}
+
+.adminlte-shell .breadcrumb-item a:hover {
+  color: var(--oia-admin-primary);
+}
+
+.adminlte-shell .app-content {
+  padding: 0.7rem 0 1.75rem;
+}
+
+.adminlte-shell .app-content > .container-fluid {
+  --bs-gutter-x: 1.25rem;
+}
+
+.adminlte-shell .admin-config-page { width: min(100%, 940px); margin-inline: auto; }
+.adminlte-shell .admin-narrow-page { width: min(100%, 860px); margin-inline: auto; }
+.adminlte-shell .admin-settings-page { width: min(100%, 1120px); margin-inline: auto; }
+.adminlte-shell .admin-locations-page { width: 100%; }
+.adminlte-shell .admin-reports-page { width: min(100%, 1360px); margin-inline: auto; }
+.adminlte-shell .admin-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.adminlte-shell .admin-employee-detail { width: min(100%, 1120px); margin-inline: auto; }
+.adminlte-shell .admin-detail-actions { display: flex; justify-content: flex-end; }
+
+/* Consistent card, form and table treatment for existing HR screens. */
+.adminlte-shell .app-content .card {
+  overflow: hidden;
+  border: 1px solid var(--oia-admin-line);
+  border-radius: 13px;
+  background: var(--oia-admin-surface);
+  box-shadow: 0 2px 5px rgb(16 23 45 / 4%);
+  color: var(--oia-admin-ink);
+}
+
+.adminlte-shell .app-content .card-header,
+.adminlte-shell .app-content .card-footer {
+  border-color: var(--oia-admin-line);
+  background: #fff;
+}
+
+.adminlte-shell .app-content .card-header {
+  min-height: 55px;
+  padding: 0.85rem 1rem;
+}
+
+.adminlte-shell .app-content .card-title {
+  color: var(--oia-admin-ink);
+  font-size: 0.98rem;
+}
+
+.adminlte-shell .app-content .card-footer {
+  padding: 0.75rem 1rem;
+}
+
+.adminlte-shell .app-content .card-tools .btn-tool {
+  color: var(--oia-admin-muted);
+}
+
+.adminlte-shell .app-content .card-tools .btn-tool:hover {
+  color: var(--oia-admin-primary);
+  background: #f0f2ff;
+}
+
+.adminlte-shell .app-content .card:not(:has(> .card-header, > .card-body, > .card-footer)) {
+  padding: 1.1rem;
+}
+
+.adminlte-shell .app-content .input,
+.adminlte-shell .app-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.adminlte-shell .app-content select,
+.adminlte-shell .app-content textarea {
+  min-height: 42px;
+  border: 1px solid #d9e1ed;
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--oia-admin-ink);
+  box-shadow: 0 1px 2px rgb(16 23 45 / 3%);
+  font: inherit;
+  font-size: 0.88rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.adminlte-shell .app-content .input,
+.adminlte-shell .app-content select,
+.adminlte-shell .app-content textarea {
+  padding: 0.62rem 0.78rem;
+}
+
+.adminlte-shell .app-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.adminlte-shell .app-content select:focus,
+.adminlte-shell .app-content textarea:focus {
+  border-color: #7586f4;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(98 120 244 / 15%);
+}
+
+.adminlte-shell .app-content .label,
+.adminlte-shell .app-content label:not(.form-check-label) {
+  color: #44516a;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.adminlte-shell .app-content .btn-primary,
+.adminlte-shell .app-content .btn-primary:focus {
+  border-color: var(--oia-admin-primary);
+  border-radius: 8px;
+  background: var(--oia-admin-primary);
+  box-shadow: none;
+  color: white;
+}
+
+.adminlte-shell .app-content .btn-primary:hover {
+  border-color: var(--oia-admin-primary-dark);
+  background: var(--oia-admin-primary-dark);
+}
+
+.adminlte-shell .app-content .btn:not(.btn-tool) {
+  min-height: 37px;
+  font-weight: 600;
+}
+
+.adminlte-shell .app-content .btn-outline-secondary,
+.adminlte-shell .app-content .btn-secondary {
+  border-color: #d9e1ed;
+  border-radius: 8px;
+  color: #34415a;
+}
+
+.adminlte-shell .app-content .table {
+  margin-bottom: 0;
+  color: var(--oia-admin-ink);
+  vertical-align: middle;
+}
+
+.adminlte-shell .app-content .table thead th {
+  padding: 0.75rem 0.85rem;
+  border-bottom-color: var(--oia-admin-line);
+  background: #f7f9fc;
+  color: #65728a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adminlte-shell .app-content .table tbody td {
+  padding: 0.78rem 0.85rem;
+  border-color: #edf0f5;
+  font-size: 0.84rem;
+}
+
+.adminlte-shell .app-content .table tbody tr:hover > * {
+  background: #fafbff;
+}
+
+.adminlte-shell .app-content .list-group-item {
+  border-color: #edf0f5;
+  color: var(--oia-admin-ink);
+}
+
+.adminlte-shell .admin-task-status {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 0.9rem;
+}
+.adminlte-shell .admin-task-status.is-active { background: #e9edff; color: var(--oia-admin-primary); }
+.adminlte-shell .admin-task-status.is-waiting { background: #fff4d8; color: #bd7800; }
+
+.adminlte-shell .app-content .small-box {
+  min-height: 142px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 13px;
+  box-shadow: 0 5px 14px rgb(16 23 45 / 8%);
+}
+
+.adminlte-shell .app-content .small-box .inner {
+  padding: 1.1rem 1.15rem 0.8rem;
+}
+
+.adminlte-shell .app-content .small-box h3 {
+  max-width: calc(100% - 3rem);
+  font-size: clamp(1.5rem, 1.3rem + 0.7vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.adminlte-shell .app-content .small-box p {
+  font-size: 0.83rem;
+  font-weight: 600;
+  opacity: 0.96;
+}
+
+.adminlte-shell .app-content .small-box-icon {
+  inset-inline-end: 0.8rem;
+  top: 0.8rem;
+  opacity: 0.22;
+}
+
+.adminlte-shell .app-content .small-box-footer {
+  padding: 0.55rem 1rem;
+  background: rgb(0 0 0 / 10%);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+}
+
+.adminlte-shell .app-content .info-box {
+  min-height: 70px;
+  border: 1px solid var(--oia-admin-line);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(16 23 45 / 4%);
+  color: var(--oia-admin-ink);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.adminlte-shell .app-content .info-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgb(16 23 45 / 9%);
+}
+
+.adminlte-shell .app-content .info-box-icon {
+  width: 56px;
+  border-radius: 9px;
+  font-size: 1.2rem;
+}
+
+.adminlte-shell .app-content .info-box-text {
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.adminlte-shell .app-content .info-box-number {
+  margin-top: 0.2rem;
+  color: var(--oia-admin-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.adminlte-shell .app-content .badge,
+.adminlte-shell .app-content .chip {
+  border-radius: 999px;
+  font-weight: 650;
+}
+
+.adminlte-shell .app-content .alert {
+  border-radius: 10px;
+}
+
+.adminlte-shell .app-footer {
+  min-height: 48px;
+  padding: 0.75rem 1.1rem;
+  border-top: 1px solid var(--oia-admin-line);
+  background: #fff;
+  color: var(--oia-admin-muted);
+}
+
+.admin-sidebar-backdrop {
+  position: fixed;
+  z-index: 1030;
+  inset: 0;
+  border: 0;
+  background: rgb(10 16 34 / 55%);
+  backdrop-filter: blur(1px);
+}
+
+.adminlte-shell :focus-visible {
+  outline: 3px solid rgb(98 120 244 / 48%);
+  outline-offset: 2px;
+}
+
+@media (min-width: 992px) {
+  .adminlte-shell .app-sidebar { width: 264px; }
+  .adminlte-shell .app-content-header,
+  .adminlte-shell .app-content { padding-inline: 0.4rem; }
+}
+
+@media (max-width: 991.98px) {
+  .adminlte-shell .app-sidebar {
+    width: min(286px, 86vw);
+    box-shadow: 0 0 38px rgb(10 16 34 / 26%);
+  }
+  .adminlte-shell .app-wrapper:not(.sidebar-open) .app-sidebar { transform: translateX(110%); }
+  html[dir="ltr"] .adminlte-shell .app-wrapper:not(.sidebar-open) .app-sidebar { transform: translateX(-110%); }
+  .adminlte-shell .app-wrapper.sidebar-open .app-sidebar { transform: translateX(0); }
+  .adminlte-shell .app-main { min-height: calc(100dvh - 112px); }
+  .adminlte-shell .app-content-header { padding-top: 0.85rem; }
+  .adminlte-shell .breadcrumb { display: none; }
+  .adminlte-shell .app-content > .container-fluid { --bs-gutter-x: 0.8rem; }
+}
+
+@media (max-width: 575.98px) {
+  .adminlte-shell .app-header { min-height: 58px; }
+  .adminlte-shell .app-content-header h1 { font-size: 1.2rem; }
+  .adminlte-shell .app-content { padding-top: 0.45rem; }
+  .adminlte-shell .app-content .small-box { min-height: 132px; }
+  .adminlte-shell .app-content .small-box .inner { padding: 0.9rem 0.95rem 0.65rem; }
+  .adminlte-shell .app-content .card:not(:has(> .card-header, > .card-body, > .card-footer)) { padding: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adminlte-shell *,
+  .adminlte-shell *::before,
+  .adminlte-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

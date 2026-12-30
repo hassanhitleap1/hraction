@@ -17,19 +17,19 @@ const { data: docs, refresh } = await useFetch<EmployeeDocumentItem[]>(() => `/a
 // Add / edit form (HR / IT). editingId = null → adding a new ملحق
 const formOpen = ref(false)
 const editingId = ref<number | null>(null)
-const form = reactive({ title: '', body: '' })
+const form = reactive({ title: '', body: '', requiresSignature: false })
 const saving = ref(false)
 const error = ref('')
 const message = ref('')
 
 function openNew() {
-  Object.assign(form, { title: '', body: '' })
+  Object.assign(form, { title: '', body: '', requiresSignature: false })
   editingId.value = null
   formOpen.value = true
   message.value = ''
 }
 function openEdit(d: EmployeeDocumentItem) {
-  Object.assign(form, { title: d.title, body: d.body ?? '' })
+  Object.assign(form, { title: d.title, body: d.body ?? '', requiresSignature: d.requiresSignature })
   editingId.value = d.id
   formOpen.value = true
   message.value = ''
@@ -73,6 +73,12 @@ async function remove(d: EmployeeDocumentItem) {
   }
 }
 
+async function sign(d: EmployeeDocumentItem) {
+  error.value = ''
+  try { await $fetch(`/api/documents/${d.id}/sign`, { method: 'POST' }); message.value = t('documents.signed'); await refresh() }
+  catch (e) { error.value = apiError(e) }
+}
+
 // Coming from a notification (/documents#d12): highlight that ملحق
 const highlighted = computed(() => Number(route.hash.replace('#d', '')) || null)
 </script>
@@ -101,6 +107,7 @@ const highlighted = computed(() => Number(route.hash.replace('#d', '')) || null)
         <label class="label" for="doc-body">{{ t('documents.body') }}</label>
         <textarea id="doc-body" v-model="form.body" class="input min-h-48" maxlength="20000" :placeholder="t('documents.bodyPlaceholder')" required />
       </div>
+      <label class="flex items-center gap-2 text-sm"><input v-model="form.requiresSignature" type="checkbox" class="h-4 w-4 accent-brand-600">{{ t('documents.requiresSignature') }}</label>
       <div class="flex gap-2">
         <button type="submit" class="btn-primary flex-1" :disabled="saving">
           <LoadingLabel v-if="saving" :label="t('common.loading')" />
@@ -144,6 +151,10 @@ const highlighted = computed(() => Number(route.hash.replace('#d', '')) || null)
           </template>
         </div>
         <p v-if="d.body" class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700" dir="auto">{{ d.body }}</p>
+        <div v-if="d.requiresSignature" class="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3">
+          <span class="flex-1 text-sm" :class="d.signedAt ? 'text-emerald-700' : 'text-amber-800'">{{ d.signedAt ? t('documents.signedAt', { date: formatDate(d.signedAt) }) : t('documents.signatureRequired') }}</span>
+          <button v-if="!canEdit && !d.signedAt" type="button" class="btn-primary" @click="sign(d)">{{ t('documents.sign') }}</button>
+        </div>
         <!-- Older ملحقات that were uploaded as a file -->
         <a v-if="d.file" :href="d.file.url" target="_blank" rel="noopener" @click="openFile($event, d.file.url, d.file.name)" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:underline">
           <AppIcon name="paperclip" :size="16" /><span dir="auto">{{ d.file.name }}</span>

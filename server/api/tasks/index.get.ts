@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
     where: canViewAll(actor.role) ? {} : actor.role === 'DIRECTOR'
       ? { OR: [{ assigneeId: actor.id }, { assignee: { departmentId: actor.departmentId, ...(actor.branchId ? { branchId: actor.branchId } : {}) } }] }
       : { assigneeId: actor.id },
-    include: { assignee: { select: { id: true, name: true, photoUrl: true, departmentId: true, branchId: true } }, manager: { select: { id: true, name: true, photoUrl: true } } },
+    include: { assignee: { select: { id: true, name: true, photoUrl: true, departmentId: true, branchId: true } }, manager: { select: { id: true, name: true, photoUrl: true } }, checklist: { orderBy: { sortOrder: 'asc' } } },
     orderBy: [{ status: 'asc' }, { dueDate: 'asc' }, { createdAt: 'desc' }],
     take: 500,
   })

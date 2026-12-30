@@ -5,7 +5,7 @@ import type { Balance } from '~/composables/useMe'
 import type { EmployeeItem, LookupsResponse } from '~/composables/types'
 import { accruedLeaveDays, annualLeaveEntitlement, parseDateOnly } from '#shared/business/calc'
 
-definePageMeta({ roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'admin', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -55,6 +55,7 @@ const form = reactive({
   // Weekly days off: null = company setting
   weekendDays: null as number[] | null,
   workStartTime: '',
+  workEndTime: '',
   // Optional: HR / IT type the password (empty = phone number for new / unchanged for existing)
   password: '',
   mustChangePassword: true,
@@ -90,6 +91,7 @@ function fillForm() {
     showDepartureBalance: u.showDepartureBalance,
     weekendDays: u.weekendDays ? [...u.weekendDays] : null,
     workStartTime: u.workStartTime ?? '',
+    workEndTime: u.workEndTime ?? '',
     password: '',
     mustChangePassword: true,
   })
@@ -247,12 +249,10 @@ async function resetPassword() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl space-y-4">
-    <PageHeader :title="isNew ? t('employees.add') : details?.user.name ?? ''" back="/employees">
-      <template v-if="!isNew && perms.canManage.value && !editing" #actions>
-        <button type="button" class="btn-secondary" @click="editing = true">{{ t('common.edit') }}</button>
-      </template>
-    </PageHeader>
+  <div class="admin-employee-detail space-y-4">
+    <div v-if="!isNew && perms.canManage.value && !editing" class="admin-detail-actions">
+      <button type="button" class="btn btn-outline-secondary" @click="editing = true"><i class="bi bi-pencil me-1" />{{ t('common.edit') }}</button>
+    </div>
 
     <AlertBox v-if="error">{{ error }}</AlertBox>
     <AlertBox v-if="message" type="success">{{ message }}</AlertBox>
@@ -446,6 +446,11 @@ async function resetPassword() {
         <label class="label" for="workStartTime">{{ t('employees.workStartTime') }}</label>
         <input id="workStartTime" v-model="form.workStartTime" class="input ltr-nums" type="time">
         <p class="mt-1.5 text-xs text-slate-500">{{ t('employees.workStartTimeHint') }}</p>
+      </div>
+      <div>
+        <label class="label" for="workEndTime">{{ t('employees.workEndTime') }}</label>
+        <input id="workEndTime" v-model="form.workEndTime" class="input ltr-nums" type="time">
+        <p class="mt-1.5 text-xs text-slate-500">{{ t('employees.workEndTimeHint') }}</p>
       </div>
       <div class="sm:col-span-2">
         <span class="label">{{ t('employees.daysOff') }}</span>

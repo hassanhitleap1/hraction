@@ -2,7 +2,7 @@
 // Approvals inbox: requests waiting for my decision (+ deductions waiting for HR review).
 import type { DeductionItem, RequestItem } from '~/composables/types'
 
-definePageMeta({ roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'admin', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 const apiError = useApiError()
@@ -40,7 +40,6 @@ async function decide(type: 'request' | 'deduction', id: number, decision: 'appr
 
 <template>
   <div>
-    <PageHeader :title="t('nav.approvals')" back="/" />
     <AlertBox v-if="error" class="mb-4">{{ error }}</AlertBox>
 
     <div class="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">

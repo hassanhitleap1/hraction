@@ -5,9 +5,18 @@ import { phonePosition, PhoneLocationFailure } from '~/utils/nativeLocation'
 const { t, locale } = useI18n()
 const perms = usePermissions()
 const { data: me, refresh } = await useMe()
+const { data: custodyItems } = await useFetch<{ userId: number, title: string, acceptedAt: string | null, returnedAt: string | null }[]>('/api/custody', { default: () => [] })
+const { data: documents } = await useFetch<import('~/composables/types').EmployeeDocumentItem[]>(() => me.value ? `/api/employees/${me.value.user.id}/documents` : '/api/documents', { default: () => [], immediate: Boolean(me.value) })
+const pendingCustody = computed(() => custodyItems.value?.filter(item => item.userId === me.value?.user.id && !item.acceptedAt && !item.returnedAt) ?? [])
+const pendingSignatures = computed(() => documents.value?.filter(document => document.requiresSignature && !document.signedAt) ?? [])
 
 useHead({ title: () => t('nav.home') })
-onMounted(() => refresh())
+const now = ref(new Date())
+const clockIso = computed(() => now.value.toISOString())
+const clockDate = computed(() => new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-JO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now.value))
+let clockTimer: ReturnType<typeof setInterval> | null = null
+onMounted(() => { void refresh(); clockTimer = setInterval(() => { now.value = new Date() }, 60_000) })
+onBeforeUnmount(() => { if (clockTimer) clearInterval(clockTimer) })
 
 // Pending approvals count for directors / HR / IT
 const { data: approvals } = await useFetch<{ requests: unknown[], deductions: unknown[] }>('/api/approvals', {
@@ -26,6 +35,9 @@ const inApp = useNativeApp()
 const apiError = useApiError()
 const attendanceBusy = ref(false)
 const attendanceError = ref('')
+const breakBusy = ref(false)
+const breakError = ref('')
+const openBreak = computed(() => attendance.value?.records.flatMap(record => record.breaks ?? []).find(item => !item.endedAt) ?? null)
 
 async function quickPunch() {
   if (attendanceBusy.value || !attendance.value) return
@@ -51,6 +63,18 @@ async function quickPunch() {
   finally {
     attendanceBusy.value = false
   }
+}
+
+async function toggleBreak() {
+  if (breakBusy.value || !attendance.value?.checkedIn) return
+  breakBusy.value = true
+  breakError.value = ''
+  try {
+    await $fetch('/api/attendance/break', { method: 'POST', body: { action: openBreak.value ? 'end' : 'start' } })
+    await refreshAttendance()
+  }
+  catch (e) { breakError.value = apiError(e) }
+  finally { breakBusy.value = false }
 }
 
 const pendingCount = computed(() => (approvals.value?.requests.length ?? 0) + (approvals.value?.deductions.length ?? 0))
@@ -116,7 +140,7 @@ const tiles = computed(() => {
 
 <template>
   <div>
-    <section class="relative mb-5 overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-700 via-brand-800 to-[#082c35] px-5 py-6 text-white shadow-[0_18px_45px_rgba(7,48,58,0.2)] sm:mb-6 sm:px-7 sm:py-7">
+    <section class="relative mb-5 hidden overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-700 via-brand-800 to-[#082c35] px-5 py-6 text-white shadow-[0_18px_45px_rgba(7,48,58,0.2)] sm:mb-6 sm:px-7 sm:py-7 md:block">
       <div aria-hidden="true" class="pointer-events-none absolute -end-12 -top-24 h-64 w-64 rounded-full border-[28px] border-white/5" />
       <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 start-1/3 h-52 w-52 rounded-full bg-brand-400/15 blur-3xl" />
       <div class="relative flex flex-wrap items-end justify-between gap-5">
@@ -141,8 +165,26 @@ const tiles = computed(() => {
       <AppIcon name="forward" class="rtl:rotate-180" />
     </NuxtLink>
 
+    <!-- Mobile attendance home action -->
+    <section class="mb-4 md:hidden">
+      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-teal-600 via-teal-700 to-indigo-700 px-5 pb-12 pt-5 text-white shadow-lg">
+        <div aria-hidden="true" class="pointer-events-none absolute -end-10 -top-16 h-44 w-44 rounded-full border-[22px] border-white/10" />
+        <p class="text-xs text-white/75">{{ t('home.welcome') }}</p>
+        <h1 class="mt-1 text-xl font-bold">{{ me?.user.name }}</h1>
+        <span v-if="me?.user.branch" class="mt-2 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs">{{ localName(me.user.branch, locale) }}</span>
+        <p class="mt-1 text-xs text-white/75">{{ clockDate }}</p>
+        <p class="mt-2 text-3xl font-bold ltr-nums">{{ formatTime(clockIso) }}</p>
+      </div>
+      <div class="relative -mt-7 rounded-[1.75rem] bg-white p-4 shadow-lg ring-1 ring-slate-200/70">
+        <div class="flex items-center justify-between gap-3 text-sm"><span class="flex items-center gap-2 font-semibold text-slate-700"><AppIcon name="clock" :size="17" />{{ t('attendance.shiftToday') }}</span><span class="rounded-full bg-slate-100 px-3 py-1 text-xs ltr-nums">{{ me?.user.workStartTime || '—' }} – {{ me?.user.workEndTime || '—' }}</span></div>
+        <div class="flex justify-center py-4"><button type="button" :disabled="attendanceBusy || !attendance" class="flex h-40 w-40 flex-col items-center justify-center rounded-full border-[5px] border-emerald-100 bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-[0_12px_26px_rgba(13,148,136,.28)] transition active:scale-95 disabled:opacity-60" @click="quickPunch"><AppIcon name="fingerprint" :size="52" /><span class="mt-2 text-sm font-bold">{{ attendanceBusy ? t('attendance.locating') : openSince ? t('attendance.checkOut') : t('attendance.checkIn') }}</span></button></div>
+        <p v-if="attendance?.areas.length" class="text-center text-xs text-slate-500">{{ t('attendance.locationPermissionHint') }}</p>
+        <AlertBox v-if="attendanceError" class="mt-3">{{ attendanceError }}</AlertBox>
+      </div>
+    </section>
+
     <!-- Attendance -->
-    <div class="card group mb-1 flex items-center gap-3 p-4 transition duration-200 hover:shadow-lg">
+    <div class="card group mb-1 hidden items-center gap-3 p-4 transition duration-200 hover:shadow-lg md:flex">
       <div class="flex min-w-0 flex-1 items-center gap-3">
       <span
         class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
@@ -165,7 +207,23 @@ const tiles = computed(() => {
         @click="quickPunch"
       >{{ attendanceBusy ? t('attendance.locating') : openSince ? t('attendance.checkOut') : t('attendance.checkIn') }}</button>
     </div>
-    <AlertBox v-if="attendanceError" class="mb-4" >{{ attendanceError }}</AlertBox>
+    <AlertBox v-if="attendanceError" class="mb-4 hidden md:block">{{ attendanceError }}</AlertBox>
+    <div v-if="attendance?.checkedIn" class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold text-slate-900">{{ t('attendance.shiftToday') }}</p>
+        <p class="text-xs text-slate-500 ltr-nums">{{ me?.user.workStartTime || '—' }} – {{ me?.user.workEndTime || '—' }}</p>
+      </div>
+      <button type="button" class="btn-secondary min-h-10 px-3 py-2 text-xs" :disabled="breakBusy" @click="toggleBreak">
+        <LoadingLabel v-if="breakBusy" :label="t('common.loading')" />
+        <template v-else>{{ openBreak ? t('attendance.endBreak') : t('attendance.startBreak') }}</template>
+      </button>
+      <AlertBox v-if="breakError" class="w-full">{{ breakError }}</AlertBox>
+    </div>
+    <section v-if="pendingCustody.length || pendingSignatures.length" class="mb-4 space-y-2">
+      <h2 class="px-1 text-sm font-bold text-slate-800">{{ t('home.actionRequired') }}</h2>
+      <NuxtLink v-if="pendingCustody.length" to="/custody" class="flex min-h-16 items-center gap-3 rounded-2xl border border-amber-200 bg-white p-3 shadow-sm"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><AppIcon name="file" /></span><span class="min-w-0 flex-1"><span class="block text-sm font-bold">{{ t('home.custodyPending', { n: pendingCustody.length }) }}</span><span class="block truncate text-xs text-slate-500">{{ pendingCustody[0]?.title }}</span></span><AppIcon name="forward" :size="17" class="text-slate-400 rtl:rotate-180" /></NuxtLink>
+      <NuxtLink v-if="pendingSignatures.length" to="/documents" class="flex min-h-16 items-center gap-3 rounded-2xl border border-sky-200 bg-white p-3 shadow-sm"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><AppIcon name="file" /></span><span class="min-w-0 flex-1"><span class="block text-sm font-bold">{{ t('home.signaturePending', { n: pendingSignatures.length }) }}</span><span class="block truncate text-xs text-slate-500">{{ pendingSignatures[0]?.title }}</span></span><AppIcon name="forward" :size="17" class="text-slate-400 rtl:rotate-180" /></NuxtLink>
+    </section>
 
     <!-- Latest announcements -->
     <section v-if="announcements?.items.length" class="mb-4">

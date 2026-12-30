@@ -3,14 +3,14 @@
 // Directors see their team; HR / IT / CEO see everyone and can pay each employee individually.
 import type { LookupsResponse, UserSummary } from '~/composables/types'
 
-definePageMeta({ roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'admin', roles: ['DIRECTOR', 'HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 const perms = usePermissions()
 const apiError = useApiError()
 useHead({ title: () => t('nav.payroll') })
 
-interface Row { user: UserSummary, baseSalary: number, allowances: number, grossSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }
+interface Row { user: UserSummary, baseSalary: number, allowances: number, grossSalary: number, overtimeHours: number, overtimeAmount: number, signedAt: string | null, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }
 interface Payroll {
   month: string
   rows: Row[]
@@ -52,7 +52,6 @@ async function pay(row: Row) {
 
 <template>
   <div>
-    <PageHeader :title="t('nav.payroll')" back="/" />
     <AlertBox v-if="error" class="mb-4">{{ error }}</AlertBox>
     <AlertBox v-if="message" type="success" class="mb-4">{{ message }}</AlertBox>
 
@@ -115,12 +114,12 @@ async function pay(row: Row) {
               </NuxtLink>
             </td>
             <td class="ltr-nums p-3 text-end">{{ formatMoney(r.baseSalary, locale) }}</td>
-            <td class="ltr-nums p-3 text-end text-emerald-700">{{ r.allowances ? formatMoney(r.allowances, locale) : '—' }}</td>
+            <td class="ltr-nums p-3 text-end text-emerald-700"><span>{{ r.allowances ? formatMoney(r.allowances, locale) : '—' }}</span><span v-if="r.overtimeAmount" class="block text-xs">{{ t('salary.overtime') }}: {{ formatMoney(r.overtimeAmount, locale) }} · {{ r.overtimeHours }} {{ t('tasks.hoursUnit') }}</span></td>
             <td class="ltr-nums p-3 text-end">{{ formatMoney(r.grossSalary, locale) }}</td>
             <td class="ltr-nums p-3 text-end text-amber-700">{{ r.advances ? formatMoney(r.advances, locale) : '—' }}</td>
             <td class="ltr-nums p-3 text-end text-rose-700">{{ r.recurring ? formatMoney(r.recurring, locale) : '—' }}</td>
             <td class="ltr-nums p-3 text-end text-rose-700">{{ r.deductions ? formatMoney(r.deductions, locale) : '—' }}</td>
-            <td class="ltr-nums p-3 text-end font-bold text-brand-700">{{ formatMoney(r.net, locale) }}</td>
+            <td class="ltr-nums p-3 text-end font-bold text-brand-700"><span>{{ formatMoney(r.net, locale) }}</span><span class="block text-[11px] font-normal" :class="r.signedAt ? 'text-emerald-700' : 'text-amber-700'">{{ r.signedAt ? t('salary.signed') : t('salary.needsSignature') }}</span></td>
             <td class="p-3 text-end">
               <template v-if="r.paid">
                 <span class="chip bg-emerald-50 text-emerald-700">{{ t('payroll.paid') }}</span>

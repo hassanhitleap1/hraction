@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // HR / IT: import employees from the Excel sheet. Password = phone number for new users.
-definePageMeta({ roles: ['HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'admin', roles: ['HR', 'IT', 'CEO'] })
 
 const { t } = useI18n()
 const apiError = useApiError()
@@ -46,8 +46,7 @@ async function upload() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl space-y-4">
-    <PageHeader :title="t('nav.import')" back="/" />
+  <div class="admin-narrow-page space-y-4">
 
     <div class="card space-y-4 p-5">
       <AlertBox type="info">

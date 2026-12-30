@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ roles: ['HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'admin', roles: ['HR', 'IT', 'CEO'] })
 
 const { t, locale } = useI18n()
 useHead({ title: () => t('nav.reports') })
@@ -87,8 +87,7 @@ const showDayLabel = (day: number, count: number) => day === 1 || day % 5 === 0 
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl space-y-4">
-    <PageHeader :title="t('nav.reports')" back="/" />
+  <div class="admin-reports-page space-y-4">
 
     <div class="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
       <button type="button" class="tab min-w-max" :class="{ 'tab-active': activeReport === 'attendance' }" @click="activeReport = 'attendance'">{{ t('reports.tabAttendance') }}</button>

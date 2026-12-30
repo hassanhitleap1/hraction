@@ -2,7 +2,7 @@
 // Leave allowances & rules. HR / IT edit; CEO views.
 import type { HrSettings } from '#shared/business/types'
 
-definePageMeta({ roles: ['HR', 'IT', 'CEO'] })
+definePageMeta({ layout: 'admin', roles: ['HR', 'IT', 'CEO'] })
 
 const { t } = useI18n()
 const perms = usePermissions()
@@ -27,6 +27,15 @@ const form = reactive<HrSettings>({
   hourlyLeaveHoursPerMonth: 8,
   weekendDays: [5],
   maxAdvanceInstallments: 6,
+  dailyWorkHours: 8,
+  monthlyWorkHours: 240,
+  breakDurationMinutes: 60,
+  lateGraceMinutes: 10,
+  overtimeMultiplier: 1.25,
+  holidayOvertimeMultiplier: 1.5,
+  probationMonths: 3,
+  noticeDays: 30,
+  endServiceBonusMonthsPerYear: 1,
 })
 watchEffect(() => data.value && Object.assign(form, data.value, { weekendDays: [...data.value.weekendDays] }))
 
@@ -48,12 +57,7 @@ async function save() {
   try {
     data.value = await $fetch<HrSettings>('/api/settings', {
       method: 'PUT',
-      body: {
-        sickLeaveDays: Number(form.sickLeaveDays),
-        hourlyLeaveHoursPerMonth: Number(form.hourlyLeaveHoursPerMonth),
-        weekendDays: form.weekendDays,
-        maxAdvanceInstallments: Number(form.maxAdvanceInstallments),
-      },
+      body: { ...form, weekendDays: form.weekendDays },
     })
     await refreshNuxtData('lookups')
     saved.value = true
@@ -90,8 +94,7 @@ async function saveVisibility() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-lg">
-    <PageHeader :title="t('nav.settings')" back="/" />
+  <div class="admin-settings-page">
 
     <form class="card space-y-4 p-5" @submit.prevent="save">
       <AlertBox v-if="error">{{ error }}</AlertBox>
@@ -129,6 +132,22 @@ async function saveVisibility() {
           </div>
           <p class="mt-1.5 text-xs text-slate-500">{{ t('settings.weekendHint') }}</p>
         </div>
+      </fieldset>
+
+      <fieldset :disabled="!perms.canManage.value" class="space-y-4 border-t border-slate-100 pt-4">
+        <h2 class="font-bold text-slate-900">{{ t('settings.workAndContracts') }}</h2>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <label><span class="label">{{ t('settings.dailyWorkHours') }}</span><input v-model.number="form.dailyWorkHours" type="number" min="1" max="24" step="0.25" class="input"></label>
+          <label><span class="label">{{ t('settings.monthlyWorkHours') }}</span><input v-model.number="form.monthlyWorkHours" type="number" min="1" max="744" class="input"></label>
+          <label><span class="label">{{ t('settings.breakDuration') }}</span><input v-model.number="form.breakDurationMinutes" type="number" min="0" max="720" class="input"></label>
+          <label><span class="label">{{ t('settings.lateGrace') }}</span><input v-model.number="form.lateGraceMinutes" type="number" min="0" max="240" class="input"></label>
+          <label><span class="label">{{ t('settings.probationMonths') }}</span><input v-model.number="form.probationMonths" type="number" min="0" max="24" class="input"></label>
+          <label><span class="label">{{ t('settings.noticeDays') }}</span><input v-model.number="form.noticeDays" type="number" min="0" max="365" class="input"></label>
+          <label><span class="label">{{ t('settings.overtimeMultiplier') }}</span><input v-model.number="form.overtimeMultiplier" type="number" min="1" max="5" step="0.05" class="input"></label>
+          <label><span class="label">{{ t('settings.holidayOvertimeMultiplier') }}</span><input v-model.number="form.holidayOvertimeMultiplier" type="number" min="1" max="5" step="0.05" class="input"></label>
+          <label><span class="label">{{ t('settings.endServiceFactor') }}</span><input v-model.number="form.endServiceBonusMonthsPerYear" type="number" min="0" max="24" step="0.1" class="input"></label>
+        </div>
+        <p class="text-xs leading-5 text-slate-500">{{ t('settings.endServiceFactorHint') }}</p>
       </fieldset>
 
       <button v-if="perms.canManage.value" type="submit" class="btn-primary w-full" :disabled="saving">{{ t('common.save') }}</button>

@@ -3,6 +3,7 @@
 // Employees see theirs; directors their team; HR / IT / CEO everyone.
 import type { AttendanceItem, AttendanceToday } from '~/composables/types'
 
+definePageMeta({ layout: false, middleware: 'role-layout' })
 const route = useRoute()
 const { t, locale } = useI18n()
 const { user } = useUserSession()

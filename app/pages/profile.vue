@@ -7,6 +7,22 @@ const apiError = useApiError()
 useHead({ title: () => t('nav.profile') })
 
 const { data: me, refresh } = await useMe()
+const { user } = useUserSession()
+const { data: custody } = await useFetch<{ id: number, userId: number, title: string, serialNumber: string | null, acceptedAt: string | null, returnedAt: string | null }[]>('/api/custody', { default: () => [] })
+const attendanceMonth = ref(thisMonth())
+const attendanceQuery = computed(() => {
+  const [year, month] = attendanceMonth.value.split('-').map(Number)
+  const days = new Date(Date.UTC(year!, month!, 0)).getUTCDate()
+  return { scope: 'mine', from: `${attendanceMonth.value}-01`, to: `${attendanceMonth.value}-${String(days).padStart(2, '0')}` }
+})
+const { data: attendanceRows } = await useFetch<import('~/composables/types').AttendanceItem[]>('/api/attendance', { query: attendanceQuery, default: () => [] })
+const attendanceSummary = computed(() => ({
+  days: new Set(attendanceRows.value?.filter(row => row.checkInAt).map(row => row.date) ?? []).size,
+  minutes: attendanceRows.value?.reduce((sum, row) => {
+    const breakMinutes = (row.breaks ?? []).reduce((total, item) => total + Math.max(0, (Date.parse(item.endedAt ?? new Date().toISOString()) - Date.parse(item.startedAt)) / 60_000), 0)
+    return sum + Math.max(0, (row.minutes ?? 0) - breakMinutes)
+  }, 0) ?? 0,
+}))
 const { data: salaries } = await useFetch<{ month: string, baseSalary: number, allowances: number, grossSalary: number, advances: number, deductions: number, recurring: number, net: number, paid: boolean, paidAt: string | null, paymentAmount: number | null }[]>('/api/me/salaries')
 
 const smtp = reactive({ host: '', port: 465, username: '', password: '', secure: true })
@@ -135,9 +151,9 @@ const logout = useLogout()
     <PageHeader :title="t('nav.profile')" back="/" />
 
     <!-- Photo + name -->
-    <div class="card flex flex-col items-center p-6 text-center">
+    <div class="card flex flex-col items-center space-y-4 p-4 text-center">
       <button type="button" class="group relative" :aria-label="t('profile.changePhoto')" :disabled="uploading" @click="fileInput?.click()">
-        <UserAvatar :name="me.user.name" :src="me.user.photoUrl" :size="96" />
+        <UserAvatar :name="me.user.name" :src="me.user.photoUrl" :size="76" />
         <span class="absolute bottom-0 end-0 flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white ring-4 ring-white group-hover:bg-brand-700">
           <AppIcon name="camera" :size="18" />
         </span>
@@ -146,21 +162,31 @@ const logout = useLogout()
       <p v-if="uploading" class="mt-2 text-xs text-slate-500"><LoadingLabel :label="t('common.loading')" /></p>
       <AlertBox v-if="photoError" class="mt-3 w-full">{{ photoError }}</AlertBox>
       <h2 class="mt-3 text-xl font-bold text-slate-900">{{ me.user.name }}</h2>
-      <p class="text-sm text-slate-500">{{ t(`roles.${me.user.role}`) }}</p>
-    </div>
+      <p class="text-sm text-slate-500">{{ me.user.position || t(`roles.${me.user.role}`) }}</p>
 
     <!-- Details (read-only — HR edits them) -->
-    <dl class="card divide-y divide-slate-100 text-sm">
-      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.email') }}</dt><dd class="truncate">{{ me.user.email || '—' }}</dd></div>
-      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.phone') }}</dt><dd class="ltr-nums">{{ me.user.phone }}</dd></div>
-      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.position') }}</dt><dd>{{ me.user.position || '—' }}</dd></div>
-      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.department') }}</dt><dd>{{ localName(me.user.department, locale) }}</dd></div>
-      <div v-if="me.user.branch" class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.branch') }}</dt><dd>{{ localName(me.user.branch, locale) }}</dd></div>
-      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('salary.base') }}</dt><dd class="ltr-nums font-semibold">{{ formatMoney(me.user.baseSalary, locale) }}</dd></div>
-      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('salary.allowances') }}</dt><dd class="ltr-nums font-semibold">{{ formatMoney(me.salary.allowances, locale) }}</dd></div>
-      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('salary.gross') }}</dt><dd class="ltr-nums font-semibold">{{ formatMoney(me.salary.grossSalary, locale) }}</dd></div>
-      <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.hireDate') }}</dt><dd class="ltr-nums">{{ formatDate(me.user.hireDate) }}</dd></div>
+    <dl class="grid w-full grid-cols-2 gap-2 text-start text-sm">
+      <div class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('profile.email') }}</dt><dd class="mt-1 truncate font-semibold">{{ me.user.email || '—' }}</dd></div>
+      <div class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('profile.phone') }}</dt><dd class="mt-1 truncate font-semibold ltr-nums">{{ me.user.phone }}</dd></div>
+      <div class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('profile.position') }}</dt><dd class="mt-1 truncate font-semibold">{{ me.user.position || '—' }}</dd></div>
+      <div class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('profile.department') }}</dt><dd class="mt-1 truncate font-semibold">{{ localName(me.user.department, locale) }}</dd></div>
+      <div v-if="me.user.branch" class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('profile.branch') }}</dt><dd class="mt-1 truncate font-semibold">{{ localName(me.user.branch, locale) }}</dd></div>
+      <div class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('salary.base') }}</dt><dd class="mt-1 truncate font-semibold ltr-nums">{{ formatMoney(me.user.baseSalary, locale) }}</dd></div>
+      <div class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('salary.allowances') }}</dt><dd class="mt-1 truncate font-semibold ltr-nums">{{ formatMoney(me.salary.allowances, locale) }}</dd></div>
+      <div class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('salary.gross') }}</dt><dd class="mt-1 truncate font-semibold ltr-nums">{{ formatMoney(me.salary.grossSalary, locale) }}</dd></div>
+      <div class="rounded-2xl bg-white p-3 shadow-sm"><dt class="text-xs text-slate-500">{{ t('profile.hireDate') }}</dt><dd class="mt-1 truncate font-semibold ltr-nums">{{ formatDate(me.user.hireDate) }}</dd></div>
     </dl>
+    </div>
+    <section class="card overflow-hidden divide-y divide-slate-100">
+      <NuxtLink to="/custody" class="flex min-h-14 items-center gap-3 px-4"><AppIcon name="file" class="text-amber-600" /><span class="flex-1 font-semibold">{{ t('custody.title') }}</span><span v-if="custody?.filter(item => item.userId === user?.id && !item.returnedAt).length" class="chip bg-rose-50 text-rose-700">{{ custody.filter(item => item.userId === user?.id && !item.returnedAt).length }}</span><AppIcon name="forward" :size="17" class="text-slate-400 rtl:rotate-180" /></NuxtLink>
+      <NuxtLink to="/documents" class="flex min-h-14 items-center gap-3 px-4"><AppIcon name="file" class="text-sky-600" /><span class="flex-1 font-semibold">{{ t('documents.title') }}</span><AppIcon name="forward" :size="17" class="text-slate-400 rtl:rotate-180" /></NuxtLink>
+      <NuxtLink to="/notifications" class="flex min-h-14 items-center gap-3 px-4"><AppIcon name="bell" class="text-teal-600" /><span class="flex-1 font-semibold">{{ t('nav.notifications') }}</span><AppIcon name="forward" :size="17" class="text-slate-400 rtl:rotate-180" /></NuxtLink>
+    </section>
+    <section class="space-y-3">
+      <div class="flex items-center justify-between"><h3 class="font-bold">{{ t('attendance.title') }}</h3><NuxtLink to="/attendance" class="text-sm font-semibold text-brand-700">{{ t('common.all') }}</NuxtLink></div>
+      <div class="grid grid-cols-2 gap-2"><div class="card p-3 text-center"><p class="text-lg font-bold text-emerald-700">{{ attendanceSummary.days }}</p><p class="text-xs text-slate-500">{{ t('reports.present') }}</p></div><div class="card p-3 text-center"><p class="text-lg font-bold ltr-nums">{{ Math.floor(attendanceSummary.minutes / 60) }}:{{ String(attendanceSummary.minutes % 60).padStart(2, '0') }}</p><p class="text-xs text-slate-500">{{ t('attendance.totalHours') }}</p></div></div>
+      <div class="card divide-y divide-slate-100 overflow-hidden"><div v-for="row in attendanceRows?.slice(0, 7)" :key="row.id" class="flex items-center gap-3 px-4 py-3"><span class="min-w-0 flex-1 text-sm font-semibold">{{ formatDate(row.date) }}</span><span class="text-xs text-slate-500 ltr-nums">{{ formatTime(row.checkInAt) }}<template v-if="row.checkOutAt"> – {{ formatTime(row.checkOutAt) }}</template></span><span class="chip bg-emerald-50 text-emerald-700">{{ row.checkOutAt ? t('attendance.in') : t('attendance.open') }}</span></div><p v-if="!attendanceRows?.length" class="p-4 text-center text-sm text-slate-500">{{ t('attendance.empty') }}</p></div>
+    </section>
     <p class="px-1 text-xs text-slate-500">{{ t('profile.contactHr') }}</p>
 
     <!-- Salary history -->

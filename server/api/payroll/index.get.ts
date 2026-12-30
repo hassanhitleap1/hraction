@@ -33,16 +33,18 @@ export default defineEventHandler(async (event) => {
   const sumFor = (rows: { userId: number, _sum: { amount: unknown } }[], id: number) =>
     Number(rows.find(r => r.userId === id)?._sum.amount ?? 0)
 
-  const rows = users.map((u) => {
+  const liveSalaries = await Promise.all(users.map(u => getSalary(u, month)))
+  const rows = users.map((u, index) => {
     const mine = recurringItems.filter(i => i.userId === u.id)
     const mineAllowances = allowanceItems.filter(i => i.userId === u.id)
     const record = records.find(r => r.userId === u.id)
     const salary = record
       ? {
-          baseSalary: Number(record.baseSalary), allowances: Number(record.allowances), grossSalary: Number(record.baseSalary) + Number(record.allowances), advances: Number(record.advances),
+          baseSalary: Number(record.baseSalary), allowances: Number(record.allowances), grossSalary: Number(record.baseSalary) + Number(record.allowances) + Number(record.overtimeAmount), advances: Number(record.advances),
           deductions: Number(record.deductions), recurring: Number(record.recurring), net: Number(record.net),
+          overtimeHours: Number(record.overtimeHours), overtimeAmount: Number(record.overtimeAmount), signedAt: record.signedAt,
         }
-      : computeSalaryWithAllowances(Number(u.baseSalary), mineAllowances.map(i => i.amount), [sumFor(installments, u.id)], [sumFor(deductions, u.id)], mine.map(i => i.amount))
+      : liveSalaries[index]
     return {
       user: userSummary(u), ...salary, allowanceItems: mineAllowances.map(({ userId: _userId, ...item }) => item), saved: Boolean(record),
       paid: Boolean(record?.payment), paidAt: record?.payment?.paidAt ?? null,
@@ -61,13 +63,17 @@ export default defineEventHandler(async (event) => {
   return {
     month,
     rows,
-    totals: computeSalaryWithAllowances(
-      rows.reduce((a, r) => a + r.baseSalary, 0),
-      rows.map(r => r.allowances),
-      rows.map(r => r.advances),
-      rows.map(r => r.deductions),
-      rows.map(r => r.recurring),
-    ),
+    totals: (() => {
+      const total = computeSalaryWithAllowances(
+        rows.reduce((a, r) => a + r.baseSalary, 0),
+        rows.map(r => r.allowances),
+        rows.map(r => r.advances),
+        rows.map(r => r.deductions),
+        rows.map(r => r.recurring),
+      )
+      const overtime = rows.reduce((sum, row) => sum + Number(row.overtimeAmount ?? 0), 0)
+      return { ...total, grossSalary: total.grossSalary + overtime, net: total.net + overtime }
+    })(),
     recurringByType: [...byType.values()],
   }
 })

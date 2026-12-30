@@ -87,6 +87,7 @@ export interface EmployeeItem {
   /** His own weekly days off (0 = Sunday … 6 = Saturday); null = the company setting */
   weekendDays: number[] | null
   workStartTime: string | null
+  workEndTime: string | null
 }
 
 export interface LookupsResponse {
@@ -122,6 +123,8 @@ export interface EmployeeDocumentItem {
   createdAt: string
   updatedAt: string
   uploadedBy: string | null
+  requiresSignature: boolean
+  signedAt: string | null
   /** Only older ملحقات that were uploaded as files (protected link) */
   file: { name: string, mimeType: string, url: string } | null
 }
@@ -139,11 +142,13 @@ export interface AttendanceItem {
   checkOutLocation: string | null
   checkOutPoint: GeoPointItem | null
   minutes: number | null
+  breaks?: { id: number, startedAt: string, endedAt: string | null }[]
 }
 
 export interface AttendanceToday {
   date: string
   checkedIn: boolean
+  onBreak: boolean
   /** Active work areas assigned to this employee. */
   areas: { name: string, latitude: number, longitude: number, radiusMeters: number }[]
   records: AttendanceItem[]

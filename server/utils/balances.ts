@@ -1,6 +1,7 @@
 import { prisma } from './prisma'
+import { getSettings } from './settings'
 import type { LeaveType, User } from '@prisma/client'
-import { accruedLeaveDays, addMonths, annualLeaveEntitlement, closeLeaveYears, computeSalaryWithAllowances, departureLeaveDays, HOURS_PER_DAY, monthKey, yearRange } from '#shared/business/calc'
+import { accruedLeaveDays, addMonths, annualLeaveEntitlement, closeLeaveYears, computeSalaryWithAllowances, departureLeaveDays, HOURS_PER_DAY, monthKey, parseWeekendDays, yearRange } from '#shared/business/calc'
 import type { HrSettings } from '#shared/business/types'
 
 /** Requests that count against the balance: approved ones and the ones still waiting (reserved). */
@@ -268,22 +269,47 @@ export async function allowancesFor(userIds: number[], month: string) {
 }
 
 /** Salary of a month: base − advance installments − monthly deductions − applied one-time deductions. */
-export async function getSalary(user: Pick<User, 'id' | 'baseSalary'>, month: string) {
-  const [installments, deductions, recurring, allowances] = await Promise.all([
+export async function getSalary(user: Pick<User, 'id' | 'baseSalary' | 'workStartTime' | 'workEndTime' | 'weekendDays'>, month: string) {
+  const monthStart = new Date(`${month}-01T00:00:00.000Z`)
+  const monthEnd = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 1))
+  const [installments, deductions, recurring, allowances, settings, attendance] = await Promise.all([
     prisma.advanceInstallment.findMany({ where: { userId: user.id, month }, select: { amount: true } }),
     prisma.deduction.findMany({ where: { userId: user.id, month, status: 'APPLIED' }, select: { amount: true } }),
     recurringFor([user.id], month),
     allowancesFor([user.id], month),
+    getSettings(),
+    user.workStartTime && user.workEndTime
+      ? prisma.attendanceRecord.findMany({
+          where: { userId: user.id, date: { gte: monthStart, lt: monthEnd } },
+          include: { breaks: true },
+        })
+      : Promise.resolve([]),
   ])
+  const weekendDays = parseWeekendDays(user.weekendDays) ?? settings.weekendDays
+  const overtimeMinutesByRate = attendance.reduce((total, day) => {
+    if (!day.checkOutAt) return total
+    const grossMinutes = (day.checkOutAt.getTime() - day.checkInAt.getTime()) / 60_000
+    const breakMinutes = day.breaks.reduce((sum, item) => sum + ((item.endedAt ?? day.checkOutAt!).getTime() - item.startedAt.getTime()) / 60_000, 0)
+    const workedMinutes = Math.max(0, grossMinutes - breakMinutes)
+    const isWeeklyDayOff = weekendDays.includes(day.date.getUTCDay())
+    const extra = isWeeklyDayOff ? workedMinutes : Math.max(0, workedMinutes - settings.dailyWorkHours * 60)
+    if (!extra) return total
+    const multiplier = isWeeklyDayOff ? settings.holidayOvertimeMultiplier : settings.overtimeMultiplier
+    return { minutes: total.minutes + extra, weighted: total.weighted + extra * multiplier }
+  }, { minutes: 0, weighted: 0 })
+  const overtimeHours = Math.round(overtimeMinutesByRate.minutes / 60 * 100) / 100
+  const overtimeAmount = Math.round((Number(user.baseSalary) / settings.monthlyWorkHours * overtimeMinutesByRate.weighted / 60) * 1000) / 1000
+  const base = computeSalaryWithAllowances(
+    Number(user.baseSalary), allowances.map(a => a.amount), installments.map(i => Number(i.amount)),
+    deductions.map(d => Number(d.amount)), recurring.map(r => r.amount),
+  )
   return {
     month,
-    ...computeSalaryWithAllowances(
-      Number(user.baseSalary),
-      allowances.map(a => a.amount),
-      installments.map(i => Number(i.amount)),
-      deductions.map(d => Number(d.amount)),
-      recurring.map(r => r.amount),
-    ),
+    ...base,
+    overtimeHours,
+    overtimeAmount,
+    grossSalary: Math.round((base.grossSalary + overtimeAmount) * 1000) / 1000,
+    net: Math.round((base.net + overtimeAmount) * 1000) / 1000,
     /** What the monthly deductions are made of (for the salary slip) */
     recurringItems: recurring.map(({ userId: _userId, ...item }) => item),
     allowanceItems: allowances.map(({ userId: _userId, ...item }) => item),

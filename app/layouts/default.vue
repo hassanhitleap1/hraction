@@ -8,14 +8,19 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
 
 // Unread notifications badge — fetched and kept fresh by <LiveNotifications>
 const { data: unread } = useNuxtData<{ unread: number }>('unread')
+const { data: mobileTasks } = useFetch<{ status: string }[]>('/api/tasks', { key: 'mobile-task-badges', default: () => [] })
+const { data: mobileRequests } = useFetch<{ status: string }[]>('/api/requests', { key: 'mobile-request-badges', query: { scope: 'mine' }, default: () => [] })
+const { data: mobileSalaries } = useFetch<{ signedAt: string | null }[]>('/api/me/salaries', { key: 'mobile-salary-badges', default: () => [] })
 
 const nav = computed(() => [
   { to: '/', icon: 'home', label: t('nav.home'), show: true },
+  { to: '/admin', icon: 'chart', label: t('adminDashboard.title'), show: perms.hasTeam.value },
   { to: '/notifications', icon: 'bell', label: t('nav.notifications'), show: true },
   { to: '/attendance', icon: 'clock', label: t('nav.attendance'), show: true },
   { to: '/announcements', icon: 'megaphone', label: t('nav.announcements'), show: true },
   { to: '/tasks', icon: 'check', label: t('tasks.title'), show: true },
   { to: '/tickets', icon: 'inbox', label: t('tickets.title'), show: true },
+  { to: '/salary', icon: 'money', label: t('nav.payroll'), show: true },
   { to: '/requests/hourly-leave', icon: 'leave', label: t('kinds.HOURLY_LEAVE_plural'), show: true },
   { to: '/requests/vacation', icon: 'vacation', label: t('kinds.VACATION_plural'), show: true },
   { to: '/requests/advance', icon: 'advance', label: t('kinds.ADVANCE_plural'), show: true },
@@ -24,6 +29,9 @@ const nav = computed(() => [
   { to: '/employees', icon: 'users', label: t('nav.employees'), show: perms.hasTeam.value },
   { to: '/reports', icon: 'chart', label: t('nav.reports'), show: perms.canViewAll.value },
   { to: '/admin/payroll', icon: 'money', label: t('nav.payroll'), show: perms.hasTeam.value },
+  { to: '/custody', icon: 'file', label: t('custody.title'), show: true },
+  { to: '/discipline', icon: 'warning', label: t('discipline.title'), show: perms.canManage.value },
+  { to: '/offboarding', icon: 'user', label: t('offboarding.title'), show: perms.canManage.value },
   { to: '/admin/import', icon: 'upload', label: t('nav.import'), show: perms.canManage.value },
   { to: '/admin/deduction-types', icon: 'deduction', label: t('nav.deductionTypes'), show: perms.canViewAll.value },
   { to: '/admin/allowance-types', icon: 'money', label: t('allowances.typesTitle'), show: perms.canViewAll.value },
@@ -33,9 +41,9 @@ const nav = computed(() => [
   { to: '/profile', icon: 'user', label: t('nav.profile'), show: true },
 ].filter(i => i.show))
 const navGroups = computed(() => [
-  { label: t('nav.groups.workspace'), items: nav.value.filter(item => ['/', '/notifications', '/attendance', '/announcements', '/tasks', '/tickets'].includes(item.to)) },
+  { label: t('nav.groups.workspace'), items: nav.value.filter(item => ['/', '/admin', '/notifications', '/attendance', '/announcements', '/tasks', '/tickets'].includes(item.to)) },
   { label: t('nav.groups.requests'), items: nav.value.filter(item => ['/requests/hourly-leave', '/requests/vacation', '/requests/advance', '/deductions', '/approvals'].includes(item.to)) },
-  { label: t('nav.groups.people'), items: nav.value.filter(item => ['/employees', '/reports', '/admin/payroll', '/documents'].includes(item.to)) },
+  { label: t('nav.groups.people'), items: nav.value.filter(item => ['/employees', '/reports', '/admin/payroll', '/salary', '/documents', '/custody', '/discipline', '/offboarding'].includes(item.to)) },
   { label: t('nav.groups.settings'), items: nav.value.filter(item => ['/admin/import', '/admin/deduction-types', '/admin/allowance-types', '/admin/attendance-locations', '/admin/settings', '/profile'].includes(item.to)) },
 ].filter(group => group.items.length))
 const mobileNavGroups = computed(() => {
@@ -44,12 +52,20 @@ const mobileNavGroups = computed(() => {
 })
 const mobileNav = computed(() => [
   nav.value.find(item => item.to === '/')!,
-  nav.value.find(item => item.to === '/requests/hourly-leave')!,
-  nav.value.find(item => item.to === '/tickets')!,
-  nav.value.find(item => item.to === '/notifications')!,
+  { ...nav.value.find(item => item.to === '/tasks')!, label: t('tasks.myTasks') },
+  { ...nav.value.find(item => item.to === '/requests/hourly-leave')!, to: '/requests', icon: 'check', label: t('requests.homeTitle') },
+  { ...nav.value.find(item => item.to === '/salary')!, icon: 'file', label: t('salary.title') },
+  { ...nav.value.find(item => item.to === '/profile')!, label: t('nav.account') },
 ])
+const mobileBadge = (to: string) => to === '/tasks'
+  ? mobileTasks.value?.filter(task => task.status !== 'DONE').length ?? 0
+  : to === '/requests'
+    ? mobileRequests.value?.filter(request => request.status.startsWith('PENDING')).length ?? 0
+    : to === '/salary'
+      ? mobileSalaries.value?.filter(salary => !salary.signedAt).length ?? 0
+      : 0
 
-const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
+const isActive = (to: string) => to === '/' ? route.path === '/' : to === '/admin' ? route.path === '/admin' : route.path.startsWith(to)
 const isMobileActive = (to: string) => to === '/requests/hourly-leave' ? route.path.startsWith('/requests/') : isActive(to)
 
 async function switchLanguage() {
@@ -77,7 +93,7 @@ const logout = useLogout()
 </script>
 
 <template>
-  <div class="min-h-dvh pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-0">
+  <div class="employee-app-shell min-h-dvh pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-0">
     <!-- "Log in as" banner -->
     <div v-if="impersonator" class="fixed inset-x-0 bottom-0 z-40 bg-amber-400 pb-[env(safe-area-inset-bottom)] text-amber-950 shadow-[0_-4px_12px_rgba(0,0,0,.12)]">
       <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
@@ -92,11 +108,11 @@ const logout = useLogout()
     <LiveNotifications />
 
     <!-- Top bar -->
-    <header class="sticky top-0 z-30 border-b border-slate-700 bg-slate-900 pt-[env(safe-area-inset-top)] text-white shadow-sm md:ms-64">
-      <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 md:max-w-none md:px-8">
+    <header class="employee-topbar sticky top-0 z-30 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] text-slate-900 shadow-sm backdrop-blur md:ms-64 md:border-slate-700 md:bg-slate-900 md:text-white">
+      <div class="mx-auto flex h-12 max-w-6xl items-center gap-2 px-3 sm:px-6 md:h-16 md:max-w-none md:px-8">
         <button
           type="button"
-          class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-200 transition hover:bg-white/10 hover:text-white md:hidden"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-200 md:hidden md:text-slate-200 md:hover:bg-white/10 md:hover:text-white"
           :aria-label="t('nav.menu')"
           aria-controls="mobile-nav"
           :aria-expanded="menuOpen"
@@ -105,11 +121,11 @@ const logout = useLogout()
           <AppIcon name="menu" />
         </button>
 
-        <NuxtLink to="/" class="flex-1 truncate text-lg font-bold tracking-tight text-white md:hidden">{{ t('app.name') }}</NuxtLink>
+        <NuxtLink to="/" class="flex-1 truncate text-lg font-bold tracking-tight text-slate-900 md:hidden">{{ t('app.name') }}</NuxtLink>
 
         <NuxtLink
           to="/notifications"
-          class="relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-200 transition hover:bg-white/10 hover:text-white"
+          class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-200 md:text-slate-200 md:hover:bg-white/10 md:hover:text-white"
           :aria-label="t('nav.notifications')"
         >
           <AppIcon name="bell" />
@@ -126,7 +142,7 @@ const logout = useLogout()
     </header>
 
     <!-- Desktop navigation -->
-    <aside class="fixed inset-y-0 start-0 z-40 hidden w-64 flex-col bg-slate-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white shadow-xl md:flex">
+    <aside class="employee-sidebar fixed inset-y-0 start-0 z-40 hidden w-64 flex-col bg-slate-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white shadow-xl md:flex">
       <NuxtLink to="/" class="flex min-h-20 items-center border-b border-white/10 px-6" :aria-label="t('app.name')">
         <BrandLogo name="group" :alt="t('app.name')" class="w-40" />
       </NuxtLink>
@@ -137,7 +153,7 @@ const logout = useLogout()
       <nav class="flex-1 space-y-4 overflow-y-auto p-3" :aria-label="t('nav.menu')">
         <section v-for="group in navGroups" :key="group.label" :aria-label="group.label">
           <h2 class="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-slate-400">{{ group.label }}</h2>
-          <NuxtLink v-for="item in group.items" :key="item.to" :to="item.to" class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" :class="isActive(item.to) ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'" :aria-current="isActive(item.to) ? 'page' : undefined">
+          <NuxtLink v-for="item in group.items" :key="item.to" :to="item.to" class="employee-sidebar-link flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" :class="isActive(item.to) ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'" :aria-current="isActive(item.to) ? 'page' : undefined">
             <AppIcon :name="item.icon" :size="19" />{{ item.label }}
           </NuxtLink>
         </section>
@@ -159,7 +175,7 @@ const logout = useLogout()
     </Transition>
     <aside
       id="mobile-nav"
-      class="fixed inset-y-0 start-0 z-50 flex w-80 max-w-[88vw] flex-col bg-slate-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white shadow-[0_20px_70px_rgba(15,23,42,0.3)] transition-transform duration-200 md:hidden"
+      class="employee-sidebar fixed inset-y-0 start-0 z-50 flex w-80 max-w-[88vw] flex-col bg-slate-900 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-white shadow-[0_20px_70px_rgba(15,23,42,0.3)] transition-transform duration-200 md:hidden"
       :class="menuOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'"
       :aria-hidden="!menuOpen"
       :inert="!menuOpen"
@@ -182,8 +198,8 @@ const logout = useLogout()
           v-for="item in group.items"
           :key="item.to"
           :to="item.to"
-          class="mb-1 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-          :class="isActive(item.to) ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-white/10 hover:text-white'"
+          class="employee-sidebar-link mb-1 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+          :class="isActive(item.to) ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'"
           :aria-current="isActive(item.to) ? 'page' : undefined"
         >
           <AppIcon :name="item.icon" :size="20" />
@@ -204,13 +220,13 @@ const logout = useLogout()
       </div>
     </aside>
 
-    <main id="main-content" class="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8 md:ms-64 md:max-w-none md:px-8" :class="impersonator ? 'pb-28' : 'pb-20 md:pb-10'">
+    <main id="main-content" class="employee-main mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8 md:ms-64 md:max-w-none md:px-8" :class="impersonator ? 'pb-28' : 'pb-20 md:pb-10'">
       <slot />
     </main>
 
-    <nav v-if="!impersonator" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden" :aria-label="t('nav.menu')">
-      <NuxtLink v-for="item in mobileNav" :key="item.to" :to="item.to" class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium transition-colors" :class="isMobileActive(item.to) ? 'text-sky-800' : 'text-slate-500 hover:bg-slate-50'" :aria-current="isMobileActive(item.to) ? 'page' : undefined">
-        <span class="relative"><AppIcon :name="item.icon" :size="20" /><span v-if="item.to === '/notifications' && unread?.unread" class="absolute -end-2 -top-1 h-2.5 w-2.5 rounded-full bg-rose-600 ring-2 ring-white" /></span><span class="max-w-full truncate">{{ item.label }}</span>
+    <nav v-if="!impersonator" class="employee-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden" :aria-label="t('nav.menu')">
+      <NuxtLink v-for="item in mobileNav" :key="item.to" :to="item.to" class="employee-bottom-link flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium transition-colors" :class="isMobileActive(item.to) ? 'text-teal-700' : 'text-slate-500 hover:bg-slate-50'" :aria-current="isMobileActive(item.to) ? 'page' : undefined">
+        <span class="employee-bottom-icon relative rounded-2xl px-3 py-1" :class="isMobileActive(item.to) ? 'bg-teal-100' : ''"><AppIcon :name="item.icon" :size="20" /><span v-if="mobileBadge(item.to)" class="absolute -end-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white ring-2 ring-white">{{ mobileBadge(item.to) > 99 ? '99+' : mobileBadge(item.to) }}</span></span><span class="max-w-full truncate">{{ item.label }}</span>
       </NuxtLink>
     </nav>
 
