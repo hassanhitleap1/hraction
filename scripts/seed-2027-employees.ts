@@ -1,6 +1,5 @@
 import ExcelJS from 'exceljs'
 import { PrismaClient, type Role } from '@prisma/client'
-import { DEPARTMENTS, RETAIL_BRANCHES } from '../shared/business/org'
 import { normalizePhone } from '../shared/business/phone'
 import { hashPassword } from '../shared/business/password'
 import { parseSheetDate } from '../shared/business/importUsers'
@@ -18,16 +17,17 @@ interface EmployeeRow {
   name: string
   phone: string
   email: string | null
+  nationalId: string | null
   position: string | null
   hireDate: Date | null
   baseSalary: number | null
-  departmentCode: string | null
-  branchCode: string | null
   role: Role
 }
 interface ParsedWorkbook {
   employees: EmployeeRow[]
   invalidPhoneRows: number[]
+  missingNationalIdRows: number[]
+  missingHireDateRows: number[]
 }
 
 function valueOf(input: unknown): CellValue {
@@ -51,26 +51,6 @@ function headerKey(value: CellValue): string {
     .trim()
     .toLocaleLowerCase()
     .replace(/[\s_]+/g, ' ')
-}
-
-function normalizeCompany(value: string | null): string {
-  return (value ?? '').trim().toLocaleLowerCase().replace(/[\s_.-]+/g, ' ')
-}
-
-function companyAssignment(company: string | null): { departmentCode: string | null, branchCode: string | null } {
-  const key = normalizeCompany(company)
-  const branches: Record<string, string> = {
-    'mobile 7th': '7th_mobile',
-    'mobile city mall': '7th_city_mall',
-    'express 7th': '7th_express',
-    'express marka': 'express_marka',
-    'express university': 'express_university',
-  }
-  if (branches[key]) return { departmentCode: 'retail', branchCode: branches[key]! }
-  if (key === 'action media') return { departmentCode: 'media', branchCode: null }
-  if (key === 'action bridge') return { departmentCode: 'b2b', branchCode: null }
-  if (['action mobile', 'action market', 'action express'].includes(key)) return { departmentCode: 'retail', branchCode: null }
-  return { departmentCode: null, branchCode: null }
 }
 
 function roleFromPosition(position: string | null): Role {
@@ -106,12 +86,12 @@ async function parseEmployees(): Promise<ParsedWorkbook> {
   for (let rowNumber = 1; rowNumber <= Math.min(sheet.rowCount, 20); rowNumber++) {
     const headers = sheet.getRow(rowNumber).values.slice(1).map(valueOf)
     const found = {
+      nationalId: columnFor(headers, 'national id', 'national id number', 'nationalid', 'id number', '\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0648\u0637\u0646\u064a', '\u0631\u0642\u0645 \u0648\u0637\u0646\u064a', '\u0631\u0642\u0645 \u0627\u0644\u0647\u0648\u064a\u0629'),
       name: columnFor(headers, 'اسم الموظف'),
       phone: columnFor(headers, 'التلفون'),
       email: columnFor(headers, 'البريد الالكتروني', 'email', 'e-mail'),
       position: columnFor(headers, 'المسمى الوظيفي'),
       hireDate: columnFor(headers, 'تاريخ التعيين', 'تاريخ المباشرة', 'تاريخ التعين', 'hire date', 'joining date', 'start date'),
-      company: columnFor(headers, 'اسم الشركة'),
       status: columnFor(headers, 'الحالة'),
       salary: columnFor(headers, 'الراتب الخاضع'),
     }
@@ -123,9 +103,13 @@ async function parseEmployees(): Promise<ParsedWorkbook> {
     }
   }
   if (!headerRow) throw new Error('Could not find the employee name and phone headers in the first 20 rows.')
+  const missingColumns = ['nationalId', 'hireDate'].filter(key => columns[key] === undefined || columns[key]! < 0)
+  if (missingColumns.length) throw new Error(`Missing workbook columns: ${missingColumns.join(', ')}. No database rows were written.`)
 
   const employees: EmployeeRow[] = []
   const invalidPhoneRows: number[] = []
+  const missingNationalIdRows: number[] = []
+  const missingHireDateRows: number[] = []
   const seenPhones = new Set<string>()
   for (let rowNumber = headerRow + 1; rowNumber <= sheet.rowCount; rowNumber++) {
     const row = sheet.getRow(rowNumber)
@@ -142,55 +126,35 @@ async function parseEmployees(): Promise<ParsedWorkbook> {
     seenPhones.add(phone)
 
     const positionValue = get('position')
-    const companyValue = get('company')
-    const assignment = companyAssignment(companyValue === null ? null : String(companyValue))
     const salary = parseSalary(get('salary'))
     const hireDate = parseSheetDate(get('hireDate'))
     const emailValue = get('email')
+    const nationalIdCell = columns.nationalId === undefined || columns.nationalId < 0 ? null : row.getCell(columns.nationalId + 1)
+    const nationalIdValue = nationalIdCell?.text?.trim() || get('nationalId')
+    if (!nationalIdValue) missingNationalIdRows.push(rowNumber)
+    if (!hireDate) missingHireDateRows.push(rowNumber)
 
     employees.push({
       row: rowNumber,
       name: String(rawName).trim(),
       phone,
       email: emailValue ? String(emailValue).trim() : null,
+      nationalId: nationalIdValue ? String(nationalIdValue).trim() : null,
       position: positionValue ? String(positionValue).trim() : null,
       hireDate,
       baseSalary: useSocialSecuritySalary ? salary : null,
-      departmentCode: assignment.departmentCode,
-      branchCode: assignment.branchCode,
       role: roleFromPosition(positionValue ? String(positionValue) : null),
     })
   }
   if (!employees.length) throw new Error('No employee rows were found below the header row.')
-  return { employees, invalidPhoneRows }
+  return { employees, invalidPhoneRows, missingNationalIdRows, missingHireDateRows }
 }
 
 async function main() {
-  const { employees, invalidPhoneRows } = await parseEmployees()
+  const { employees, invalidPhoneRows, missingNationalIdRows, missingHireDateRows } = await parseEmployees()
   if (dryRun) {
-    console.log(`Workbook validation complete. Employee rows ready: ${employees.length}; rows skipped for invalid or missing phone: ${invalidPhoneRows.length ? invalidPhoneRows.join(', ') : 'none'}; no database rows were written.`)
+    console.log(`Workbook validation complete. Employee rows ready: ${employees.length}; rows skipped for invalid or missing phone: ${invalidPhoneRows.length ? invalidPhoneRows.join(', ') : 'none'}; rows missing national ID: ${missingNationalIdRows.length ? missingNationalIdRows.join(', ') : 'none'}; rows missing hire date: ${missingHireDateRows.length ? missingHireDateRows.join(', ') : 'none'}; no database rows were written.`)
     return
-  }
-
-  const departments = new Map<string, number>()
-  for (const [sortOrder, department] of DEPARTMENTS.entries()) {
-    const saved = await prisma.department.upsert({
-      where: { code: department.code },
-      update: { nameAr: department.nameAr, nameEn: department.nameEn, hasBranches: !!department.hasBranches, sortOrder },
-      create: { code: department.code, nameAr: department.nameAr, nameEn: department.nameEn, hasBranches: !!department.hasBranches, sortOrder },
-    })
-    departments.set(department.code, saved.id)
-  }
-
-  const branches = new Map<string, { id: number, departmentId: number }>()
-  const retailDepartmentId = departments.get('retail')!
-  for (const [sortOrder, branch] of RETAIL_BRANCHES.entries()) {
-    const saved = await prisma.branch.upsert({
-      where: { code: branch.code },
-      update: { nameAr: branch.nameAr, nameEn: branch.nameEn, sortOrder, departmentId: retailDepartmentId },
-      create: { code: branch.code, nameAr: branch.nameAr, nameEn: branch.nameEn, sortOrder, departmentId: retailDepartmentId },
-    })
-    branches.set(branch.code, { id: saved.id, departmentId: saved.departmentId })
   }
 
   let created = 0
@@ -198,24 +162,23 @@ async function main() {
   let skipped = 0
   let missingSalary = 0
   for (const employee of employees) {
-    const branch = employee.branchCode ? branches.get(employee.branchCode) : undefined
-    const departmentId = employee.departmentCode ? departments.get(employee.departmentCode) ?? null : branch?.departmentId ?? null
     const profile = {
       name: employee.name,
       email: employee.email,
+      nationalId: employee.nationalId,
       position: employee.position,
-      departmentId,
-      branchId: branch?.id ?? null,
       hireDate: employee.hireDate,
       ...(employee.baseSalary !== null ? { baseSalary: employee.baseSalary } : {}),
       ...(syncRoles ? { role: employee.role } : {}),
     }
 
-    const existing = await prisma.user.findUnique({ where: { phone: employee.phone }, select: { id: true, email: true, hireDate: true } })
+    const existing = await prisma.user.findUnique({ where: { phone: employee.phone }, select: { id: true, email: true, nationalId: true, hireDate: true, mustChangePassword: true } })
     if (existing && !updateExisting) {
       const missingProfileFields = {
         ...(!existing.email?.trim() && employee.email ? { email: employee.email } : {}),
+        ...(!existing.nationalId?.trim() && employee.nationalId ? { nationalId: employee.nationalId } : {}),
         ...(existing.hireDate === null && employee.hireDate ? { hireDate: employee.hireDate } : {}),
+        ...(existing.mustChangePassword ? { passwordHash: await hashPassword(employee.phone) } : {}),
       }
       if (Object.keys(missingProfileFields).length) {
         await prisma.user.update({ where: { id: existing.id }, data: missingProfileFields })
@@ -227,7 +190,13 @@ async function main() {
       continue
     }
     if (existing) {
-      await prisma.user.update({ where: { id: existing.id }, data: profile })
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          ...profile,
+          ...(existing.mustChangePassword ? { passwordHash: await hashPassword(employee.phone), mustChangePassword: true } : {}),
+        },
+      })
       updated++
       continue
     }
@@ -245,7 +214,7 @@ async function main() {
     created++
   }
 
-  console.log(`Employee seed complete. Valid employee rows: ${employees.length}; created: ${created}; updated: ${updated}; skipped existing: ${skipped}; skipped for invalid or missing phone: ${invalidPhoneRows.length ? invalidPhoneRows.join(', ') : 'none'}; salary omitted: ${missingSalary}.`)
+  console.log(`Employee seed complete. Valid employee rows: ${employees.length}; created: ${created}; updated: ${updated}; skipped existing: ${skipped}; skipped for invalid or missing phone: ${invalidPhoneRows.length ? invalidPhoneRows.join(', ') : 'none'}; rows missing national ID: ${missingNationalIdRows.length ? missingNationalIdRows.join(', ') : 'none'}; rows missing hire date: ${missingHireDateRows.length ? missingHireDateRows.join(', ') : 'none'}; salary omitted: ${missingSalary}.`)
   if (!useSocialSecuritySalary) console.log('Social Security salary values were not used. Pass --use-ssc-salary to map them to baseSalary.')
   if (!syncRoles) console.log('Existing account roles were preserved. Pass --sync-roles to update roles from clear job titles.')
 }

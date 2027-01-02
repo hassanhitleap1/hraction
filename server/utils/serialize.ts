@@ -30,7 +30,6 @@ export function serializeUser(u: UserWithOrg) {
     position: u.position,
     photoUrl: u.photoUrl,
     role: u.role,
-    company: u.company,
     departmentId: u.departmentId,
     branchId: u.branchId,
     department: serializeDepartment(u.department ?? null),

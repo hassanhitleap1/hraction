@@ -91,7 +91,6 @@ model User {
   position             String?     @db.VarChar(150)
   photoUrl             String?     @db.VarChar(255)
   role                 Role        @default(EMPLOYEE)
-  company              String      @default("Action Group") @db.VarChar(100)
   departmentId         Int?
   department           Department? @relation(fields: [departmentId], references: [id])
   branchId             Int?

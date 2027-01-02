@@ -42,6 +42,7 @@ export default defineEventHandler(async (event) => {
       name: u.name,
       position: u.position,
       email: u.email,
+      nationalId: u.nationalId,
       departmentId: u.departmentId,
       branchId: u.branchId,
       baseSalary: u.baseSalary,

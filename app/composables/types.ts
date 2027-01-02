@@ -73,7 +73,6 @@ export interface EmployeeItem {
   position: string | null
   photoUrl: string | null
   role: 'EMPLOYEE' | 'DIRECTOR' | 'HR' | 'IT' | 'CEO'
-  company: 'Action Group' | 'Mobile Seven Circle' | 'Cedar'
   departmentId: number | null
   branchId: number | null
   department: (NamedRef & { hasBranches: boolean }) | null

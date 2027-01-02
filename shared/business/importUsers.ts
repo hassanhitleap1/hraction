@@ -6,10 +6,11 @@ import { normalizePhone } from './phone'
 import { matchBranch, matchDepartment, matchRole } from './org'
 import type { Role } from './types'
 
-export type ImportField = 'name' | 'phone' | 'position' | 'department' | 'branch' | 'salary' | 'hireDate' | 'email' | 'role'
+export type ImportField = 'name' | 'phone' | 'position' | 'department' | 'branch' | 'salary' | 'hireDate' | 'email' | 'nationalId' | 'role'
 
 /** Header aliases — add more here if your sheet uses different column titles. */
 export const HEADER_ALIASES: Record<ImportField, string[]> = {
+  nationalId: ['national id', 'national id number', 'nationalid', 'id number', '\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0648\u0637\u0646\u064a', '\u0631\u0642\u0645 \u0648\u0637\u0646\u064a', '\u0631\u0642\u0645 \u0627\u0644\u0647\u0648\u064a\u0629'],
   name: ['name', 'full name', 'employee name', 'الاسم', 'اسم الموظف', 'الاسم الكامل'],
   phone: ['phone', 'mobile', 'phone number', 'mobile number', 'رقم الهاتف', 'الهاتف', 'رقم التلفون', 'التلفون', 'الموبايل', 'رقم الموبايل', 'الجوال'],
   position: ['position', 'job title', 'title', 'المسمى الوظيفي', 'الوظيفة', 'المسمى'],
@@ -85,6 +86,7 @@ export interface ParsedUser {
   phone: string
   position: string | null
   email: string | null
+  nationalId: string | null
   departmentId: number | null
   branchId: number | null
   baseSalary: number
@@ -167,6 +169,7 @@ export function parseUserRows(rows: unknown[][], departments: LookupDepartment[]
     if (dateValue !== null && !hireDate) result.warnings.push({ row: rowNo, code: 'invalid_date', value: String(dateValue) })
 
     const email = get(row, 'email')
+    const nationalId = get(row, 'nationalId')
     const position = get(row, 'position')
 
     result.users.push({
@@ -175,6 +178,7 @@ export function parseUserRows(rows: unknown[][], departments: LookupDepartment[]
       phone,
       position: position ? String(position).trim() : null,
       email: email ? String(email).trim() : null,
+      nationalId: nationalId ? String(nationalId).trim() : null,
       departmentId,
       branchId,
       baseSalary,

@@ -43,7 +43,6 @@ const form = reactive({
   smtpSecure: true,
   position: '',
   role: 'EMPLOYEE' as EmployeeItem['role'],
-  company: 'Action Group' as EmployeeItem['company'],
   departmentId: null as number | null,
   branchId: null as number | null,
   nationalId: '',
@@ -91,7 +90,6 @@ function fillForm() {
     smtpSecure: u.smtpSecure,
     position: u.position ?? '',
     role: u.role,
-    company: u.company,
     departmentId: u.departmentId,
     branchId: u.branchId,
     nationalId: u.nationalId ?? '',
@@ -301,7 +299,6 @@ async function resetPassword() {
         </div>
       </div>
 
-      <p class="px-1 text-sm text-slate-500">{{ details.user.company }}</p>
       <dl class="card divide-y divide-slate-100 text-sm">
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.phone') }}</dt><dd class="ltr-nums">{{ details.user.phone }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.email') }}</dt><dd>{{ details.user.email || '—' }}</dd></div>
@@ -407,14 +404,6 @@ async function resetPassword() {
       <div>
         <label class="label" for="position">{{ t('profile.position') }}</label>
         <input id="position" v-model="form.position" class="input">
-      </div>
-      <div>
-        <label class="label" for="company">{{ t('profile.company') }}</label>
-        <select id="company" v-model="form.company" class="input">
-          <option value="Action Group">Action Group</option>
-          <option value="Mobile Seven Circle">Mobile Seven Circle</option>
-          <option value="Cedar">Cedar</option>
-        </select>
       </div>
       <div>
         <label class="label" for="role">{{ t('employees.role') }}</label>
