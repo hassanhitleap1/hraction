@@ -674,7 +674,10 @@
 }
 
 @media (max-width: 575.98px) {
-  .adminlte-shell .app-header { min-height: 58px; }
+  .adminlte-shell .app-header {
+    min-height: calc(58px + env(safe-area-inset-top));
+    padding-block: calc(0.35rem + env(safe-area-inset-top)) 0.35rem;
+  }
   .adminlte-shell .app-content-header h1 { font-size: 1.2rem; }
   .adminlte-shell .app-content { padding-top: 0.45rem; }
   .adminlte-shell .app-content .small-box { min-height: 132px; }
