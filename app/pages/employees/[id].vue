@@ -45,7 +45,9 @@ const form = reactive({
   role: 'EMPLOYEE' as EmployeeItem['role'],
   departmentId: null as number | null,
   branchId: null as number | null,
+  nationalId: '',
   baseSalary: 0,
+  socialSecuritySalary: null as number | null,
   allowances: [] as { typeId: number, amount: number }[],
   hireDate: '',
   isActive: true,
@@ -82,7 +84,9 @@ function fillForm() {
     role: u.role,
     departmentId: u.departmentId,
     branchId: u.branchId,
+    nationalId: u.nationalId ?? '',
     baseSalary: u.baseSalary,
+    socialSecuritySalary: u.socialSecuritySalary,
     allowances: [],
     hireDate: u.hireDate ?? '',
     isActive: u.isActive,
@@ -190,6 +194,8 @@ async function save() {
     position: form.position || null,
     hireDate: form.hireDate || null,
     baseSalary: Number(form.baseSalary),
+    nationalId: form.nationalId || null,
+    socialSecuritySalary: form.socialSecuritySalary === null || (form.socialSecuritySalary as unknown) === '' ? null : Number(form.socialSecuritySalary),
     sickLeaveDays: sickAuto.value || form.sickLeaveDays === null || (form.sickLeaveDays as unknown) === '' ? null : Number(form.sickLeaveDays),
   }
   try {
@@ -391,6 +397,14 @@ async function resetPassword() {
       <div>
         <label class="label" for="salary">{{ t('salary.base') }}</label>
         <input id="salary" v-model.number="form.baseSalary" class="input" type="number" min="0" step="0.001" required>
+      </div>
+      <div>
+        <label class="label" for="nationalId">{{ t('employees.nationalId') }}</label>
+        <input id="nationalId" v-model.trim="form.nationalId" class="input ltr-nums" type="text" inputmode="numeric" maxlength="20" autocomplete="off">
+      </div>
+      <div>
+        <label class="label" for="socialSecuritySalary">{{ t('employees.socialSecuritySalary') }}</label>
+        <input id="socialSecuritySalary" v-model.number="form.socialSecuritySalary" class="input ltr-nums" type="number" min="0" step="0.001">
       </div>
       <div v-if="isNew" class="space-y-3 sm:col-span-2">
         <div><p class="label">{{ t('allowances.title') }}</p><p class="text-xs text-slate-500">{{ t('allowances.hint') }}</p></div>

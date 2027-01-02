@@ -132,7 +132,7 @@ export default defineEventHandler(async (event) => {
     initialApproverIds = (await prisma.user.findMany({ where: { role: 'CEO', isActive: true }, select: { id: true } })).map(u => u.id)
   }
   else if (status === 'PENDING_DIRECTOR') {
-    // The request must reach HR only after the department director approves it.
+    // Department leave is reviewed by its director, then goes to CEO; HR is informed only.
     initialApproverIds = directors.map(director => director.id)
   }
   else {

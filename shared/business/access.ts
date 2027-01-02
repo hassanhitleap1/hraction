@@ -1,6 +1,7 @@
 // Roles, permissions and the approval workflow.
 //
-// Hierarchy: CEO → HR → Director of Department → Employee
+// Leave: department director reviews, then CEO gives final approval; HR is informed only.
+// Advances: HR decides first, then the CEO gives final approval.
 //  - EMPLOYEE : own data only
 //  - DIRECTOR : own data + the employees of his department (and branch, if he is assigned to one)
 //  - HR / IT / CEO : see and do everything (the CEO has full access)
@@ -47,13 +48,13 @@ export function directorsOf<T extends OrgPerson>(subject: OrgPerson, candidates:
 
 /**
  * Where a new request starts.
- * Employee leave goes to the department director when available; director leave starts at CEO;
- * advances start at HR. Employee leave without a department director starts at HR.
+ * Employee leave goes to the department director when available; otherwise it goes to CEO.
+ * A director's own leave goes to CEO. Advances start at HR.
  */
 export function initialRequestStatus(requesterRole: Role, hasDirector: boolean, kind?: 'HOURLY_LEAVE' | 'VACATION' | 'ADVANCE'): RequestStatus {
   if (kind === 'ADVANCE') return 'PENDING_HR'
   if (requesterRole === 'DIRECTOR') return 'PENDING_CEO'
-  return requesterRole === 'EMPLOYEE' && hasDirector ? 'PENDING_DIRECTOR' : 'PENDING_HR'
+  return hasDirector ? 'PENDING_DIRECTOR' : 'PENDING_CEO'
 }
 
 export const isPending = (status: RequestStatus): boolean =>
@@ -67,9 +68,9 @@ export type DecideResult =
 
 /**
  * Approval workflow:
- *  - Director approves → PENDING_HR, rejects → REJECTED
- *  - HR approves employee leave → final; HR approves advances → CEO; HR approves director leave → final
- *  - CEO approves director leave → HR; CEO approves advances → final
+ *  - Director approves employee leave → PENDING_CEO, rejects → REJECTED
+ *  - HR approves advances → CEO; HR receives status notifications for leave
+ *  - CEO gives final approval for leave, and approves advances
  *  - Nobody decides on their own request
  */
 export function decideRequest(input: {
@@ -94,18 +95,19 @@ export function decideRequest(input: {
   }
 
   if (status === 'PENDING_CEO') {
-    if (actor.role !== 'CEO' || requester.role !== 'DIRECTOR') return { ok: false, error: 'forbidden' }
-    return { ok: true, stage: 'ceo', status: decision === 'approve' ? 'PENDING_HR' : 'REJECTED' }
+    if (actor.role !== 'CEO') return { ok: false, error: 'forbidden' }
+    return { ok: true, stage: 'ceo', status: decision === 'approve' ? 'APPROVED' : 'REJECTED' }
   }
 
-  if (status === 'PENDING_HR' && actor.role === 'HR') {
-    return { ok: true, stage: 'hr', status: decision === 'approve' ? 'APPROVED' : 'REJECTED' }
+  // Existing leave requests that were waiting for HR are now routed through CEO.
+  if (status === 'PENDING_HR' && actor.role === 'CEO') {
+    return { ok: true, stage: 'ceo', status: decision === 'approve' ? 'APPROVED' : 'REJECTED' }
   }
 
   if (actor.role === 'DIRECTOR') {
     if (status !== 'PENDING_DIRECTOR') return { ok: false, error: 'forbidden' }
     if (!inDirectorScope(actor, requester)) return { ok: false, error: 'out_of_scope' }
-    return { ok: true, stage: 'director', status: decision === 'approve' ? 'PENDING_HR' : 'REJECTED' }
+    return { ok: true, stage: 'director', status: decision === 'approve' ? 'PENDING_CEO' : 'REJECTED' }
   }
 
   return { ok: false, error: 'forbidden' }

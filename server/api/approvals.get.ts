@@ -11,8 +11,11 @@ export default defineEventHandler(async (event) => {
     where = {
       userId: { not: actor.id },
       OR: [
-        ...(actor.role === 'HR' ? [{ status: 'PENDING_HR' as const, user: { role: { not: 'DIRECTOR' as const } } }] : []),
-        ...(actor.role === 'CEO' ? [{ status: 'PENDING_CEO' as const }] : []),
+        ...(actor.role === 'HR' ? [{ status: 'PENDING_HR' as const, kind: 'ADVANCE' as const }] : []),
+        ...(actor.role === 'CEO' ? [
+          { status: 'PENDING_CEO' as const },
+          { status: 'PENDING_HR' as const, kind: { not: 'ADVANCE' as const } },
+        ] : []),
       ],
     }
   }

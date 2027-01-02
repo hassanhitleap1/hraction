@@ -19,7 +19,9 @@ export const employeeSchema = z.object({
   role: z.enum(['EMPLOYEE', 'DIRECTOR', 'HR', 'IT', 'CEO']),
   departmentId: z.number().int().positive().nullable().optional(),
   branchId: z.number().int().positive().nullable().optional(),
+  nationalId: z.string().trim().max(20).nullable().optional().or(z.literal('')),
   baseSalary: z.number().min(0).max(1_000_000),
+  socialSecuritySalary: z.number().min(0).max(1_000_000).nullable().optional(),
   allowances: z.array(z.object({ typeId: z.number().int().positive(), amount: z.number().positive().max(1_000_000) })).max(50).optional(),
   hireDate: z.string().nullable().optional(), // YYYY-MM-DD
   isActive: z.boolean().optional(),
@@ -78,7 +80,9 @@ export async function toEmployeeData(input: EmployeeInput, currentId?: number) {
     role: input.role,
     departmentId,
     branchId,
+    nationalId: input.nationalId || null,
     baseSalary: input.baseSalary,
+    socialSecuritySalary: input.socialSecuritySalary ?? null,
     hireDate,
     // Annual leave is always calculated from the hire date — nothing stored
     annualLeaveDays: null,

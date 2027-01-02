@@ -35,6 +35,8 @@ export function serializeUser(u: UserWithOrg) {
     department: serializeDepartment(u.department ?? null),
     branch: serializeBranch(u.branch ?? null),
     baseSalary: Number(u.baseSalary),
+    nationalId: u.nationalId,
+    socialSecuritySalary: u.socialSecuritySalary === null ? null : Number(u.socialSecuritySalary),
     hireDate: day(u.hireDate),
     locale: u.locale,
     mustChangePassword: u.mustChangePassword,

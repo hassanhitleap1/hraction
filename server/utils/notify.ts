@@ -4,13 +4,15 @@ import type { Prisma, Role } from '@prisma/client'
 
 /**
  * Notification types — each one has a translation under `notifications.types.<type>` (ar.json / en.json).
- *  request_submitted          → director / HR: someone submitted a request
- *  request_awaiting_hr        → HR: the director approved, HR decision needed
- *  request_awaiting_ceo       → CEO: HR approved, CEO decision needed
- *  request_hr_approved        → employee: HR approved, waiting for CEO
- *  request_director_approved  → employee: the director approved, waiting for HR
+ *  request_submitted          → current approver: someone submitted a request
+ *  request_awaiting_hr        → HR: the director approved, HR decision needed (legacy)
+ *  request_awaiting_ceo       → CEO: HR approved an advance, or director approved leave
+ *  request_hr_approved        → employee: HR approved an advance, waiting for CEO
+ *  request_director_approved  → employee: director approved, leave is waiting for CEO
  *  request_approved           → employee: final approval
- *  request_ceo_info           → CEO: HR approved employee leave, for information only
+ *  request_observer_approved  → HR / CEO: leave was approved, for information only
+ *  request_observer_rejected  → HR / CEO: leave was rejected, for information only
+ *  request_observer_waiting_ceo → HR: director approved leave, waiting for CEO, for information only
  *  request_rejected           → employee: rejected
  *  deduction_pending          → HR: a director recorded a deduction to review
  *  deduction_applied          → employee: a deduction was applied to his salary
@@ -23,7 +25,9 @@ export type NotificationType =
   | 'request_hr_approved'
   | 'request_director_approved'
   | 'request_approved'
-  | 'request_ceo_info'
+  | 'request_observer_approved'
+  | 'request_observer_rejected'
+  | 'request_observer_waiting_ceo'
   | 'request_rejected'
   | 'deduction_pending'
   | 'deduction_applied'
@@ -35,6 +39,9 @@ export type NotificationType =
   | 'ticket_maintenance' // maintenance department: a maintenance ticket was submitted
   | 'ticket_department' // selected department: a ticket was submitted
   | 'ticket_status' // employee: IT changed the ticket status
+  | 'custody_assigned' // employee and HR: equipment was assigned
+  | 'custody_accepted' // HR: employee confirmed receipt
+  | 'custody_returned' // employee and HR: equipment was returned
   | 'push_test' // the user asked for a test notification on his devices
 
 /**
@@ -73,6 +80,15 @@ export function notifyUser(userId: number, type: NotificationType, data: Prisma.
 export async function notifyRoles(roles: Role[], type: NotificationType, data: Prisma.InputJsonValue, link?: string) {
   const users = await prisma.user.findMany({ where: { role: { in: roles }, isActive: true }, select: { id: true } })
   return notify(users.map(u => u.id), type, data, link)
+}
+
+/** HR and CEO follow leave outcomes without being added as approvers. */
+export async function notifyRequestObservers(excludeUserIds: number[], type: NotificationType, data: Prisma.InputJsonValue, link?: string, roles: Role[] = ['HR', 'CEO']) {
+  const users = await prisma.user.findMany({
+    where: { role: { in: roles }, isActive: true, id: { notIn: excludeUserIds } },
+    select: { id: true },
+  })
+  return notify(users.map(user => user.id), type, data, link)
 }
 
 /** Every active user. */

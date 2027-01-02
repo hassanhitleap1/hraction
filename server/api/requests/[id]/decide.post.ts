@@ -1,8 +1,10 @@
 // Approve / reject a request.
-//  Director: approve → waits for HR, reject → final.   HR / IT: final decision.
+//  Leave: department director reviews and CEO makes the final decision; HR only gets updates.
+//  Advances: HR approves first, then the CEO makes the final decision.
 import { z } from 'zod'
 import { decideRequest } from '#shared/business/access'
 import { installmentPlan, monthKey } from '#shared/business/calc'
+import { notifyRequestObservers } from '~~/server/utils/notify'
 import { sendApprovedRequestEmail } from '~~/server/utils/requestEmail'
 
 const schema = z.object({
@@ -54,7 +56,15 @@ export default defineEventHandler(async (event) => {
   if (result.status === 'PENDING_CEO') {
     const ceos = await prisma.user.findMany({ where: { role: 'CEO', isActive: true }, select: { id: true } })
     await notify(ceos.map(u => u.id), 'request_awaiting_ceo', payload, link)
-    await notify([request.userId], 'request_hr_approved', payload, link)
+    if (request.kind === 'ADVANCE') {
+      await notify([request.userId], 'request_hr_approved', payload, link)
+    }
+    else {
+      await notify([request.userId], 'request_director_approved', payload, link)
+      if (result.stage === 'director') {
+        await notifyRequestObservers([request.userId, actor.id], 'request_observer_waiting_ceo', payload, link, ['HR'])
+      }
+    }
   }
   else if (result.status === 'PENDING_HR') {
     if (result.stage !== 'ceo') await notify([request.userId], 'request_director_approved', payload, link)
@@ -62,16 +72,11 @@ export default defineEventHandler(async (event) => {
   }
   else if (result.status === 'APPROVED') {
     await notify([request.userId], 'request_approved', payload, link)
-    if (result.stage === 'hr' && request.kind !== 'ADVANCE') {
-      const ceos = await prisma.user.findMany({
-        where: { role: 'CEO', isActive: true, id: { not: request.userId } },
-        select: { id: true },
-      })
-      await notify(ceos.map(ceo => ceo.id), 'request_ceo_info', payload, link)
-    }
+    if (request.kind !== 'ADVANCE') await notifyRequestObservers([request.userId, actor.id], 'request_observer_approved', payload, link)
   }
   else if (result.status === 'REJECTED') {
     await notify([request.userId], 'request_rejected', payload, link)
+    if (request.kind !== 'ADVANCE') await notifyRequestObservers([request.userId, actor.id], 'request_observer_rejected', payload, link)
   }
 
   await reopenForRequest(request) // a request of a closed year changes its carried-over days

@@ -78,6 +78,8 @@ export interface EmployeeItem {
   department: (NamedRef & { hasBranches: boolean }) | null
   branch: (NamedRef & { departmentId: number }) | null
   baseSalary: number
+  nationalId: string | null
+  socialSecuritySalary: number | null
   hireDate: string | null
   isActive: boolean
   mustChangePassword: boolean

@@ -13,7 +13,9 @@ const ICONS: Record<string, { icon: string, color: string }> = {
   request_hr_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
   request_director_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
   request_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
-  request_ceo_info: { icon: 'inbox', color: 'bg-indigo-50 text-indigo-600' },
+  request_observer_approved: { icon: 'inbox', color: 'bg-indigo-50 text-indigo-600' },
+  request_observer_rejected: { icon: 'inbox', color: 'bg-slate-100 text-slate-600' },
+  request_observer_waiting_ceo: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
   request_rejected: { icon: 'x', color: 'bg-rose-50 text-rose-600' },
   deduction_pending: { icon: 'deduction', color: 'bg-amber-50 text-amber-600' },
   deduction_applied: { icon: 'deduction', color: 'bg-rose-50 text-rose-600' },
@@ -22,6 +24,9 @@ const ICONS: Record<string, { icon: string, color: string }> = {
   announcement: { icon: 'megaphone', color: 'bg-violet-50 text-violet-600' },
   document_added: { icon: 'paperclip', color: 'bg-brand-50 text-brand-600' },
   task_assigned: { icon: 'check', color: 'bg-sky-50 text-sky-600' },
+  custody_assigned: { icon: 'inbox', color: 'bg-sky-50 text-sky-600' },
+  custody_accepted: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
+  custody_returned: { icon: 'check', color: 'bg-slate-100 text-slate-600' },
 }
 
 export function useNotificationDisplay() {
