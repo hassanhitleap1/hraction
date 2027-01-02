@@ -44,7 +44,13 @@ function valueOf(input: unknown): CellValue {
 }
 
 function headerKey(value: CellValue): string {
-  return String(value ?? '').trim().toLocaleLowerCase().replace(/[\s_]+/g, ' ')
+  return String(value ?? '')
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/[\s_]+/g, ' ')
 }
 
 function normalizeCompany(value: string | null): string {
@@ -82,8 +88,9 @@ function parseSalary(value: CellValue): number | null {
   return Number.isFinite(number) && number >= 0 ? number : null
 }
 
-function columnFor(headers: CellValue[], label: string): number {
-  return headers.findIndex(value => headerKey(value) === headerKey(label))
+function columnFor(headers: CellValue[], ...labels: string[]): number {
+  const aliases = labels.map(headerKey)
+  return headers.findIndex(value => aliases.includes(headerKey(value)))
 }
 
 async function parseEmployees(): Promise<ParsedWorkbook> {
@@ -101,9 +108,9 @@ async function parseEmployees(): Promise<ParsedWorkbook> {
     const found = {
       name: columnFor(headers, 'اسم الموظف'),
       phone: columnFor(headers, 'التلفون'),
-      email: columnFor(headers, 'البريد الالكتروني'),
+      email: columnFor(headers, 'البريد الالكتروني', 'email', 'e-mail'),
       position: columnFor(headers, 'المسمى الوظيفي'),
-      hireDate: columnFor(headers, 'تاريخ التعيين'),
+      hireDate: columnFor(headers, 'تاريخ التعيين', 'تاريخ المباشرة', 'تاريخ التعين', 'hire date', 'joining date', 'start date'),
       company: columnFor(headers, 'اسم الشركة'),
       status: columnFor(headers, 'الحالة'),
       salary: columnFor(headers, 'الراتب الخاضع'),
@@ -204,9 +211,19 @@ async function main() {
       ...(syncRoles ? { role: employee.role } : {}),
     }
 
-    const existing = await prisma.user.findUnique({ where: { phone: employee.phone }, select: { id: true } })
+    const existing = await prisma.user.findUnique({ where: { phone: employee.phone }, select: { id: true, email: true, hireDate: true } })
     if (existing && !updateExisting) {
-      skipped++
+      const missingProfileFields = {
+        ...(!existing.email?.trim() && employee.email ? { email: employee.email } : {}),
+        ...(existing.hireDate === null && employee.hireDate ? { hireDate: employee.hireDate } : {}),
+      }
+      if (Object.keys(missingProfileFields).length) {
+        await prisma.user.update({ where: { id: existing.id }, data: missingProfileFields })
+        updated++
+      }
+      else {
+        skipped++
+      }
       continue
     }
     if (existing) {
