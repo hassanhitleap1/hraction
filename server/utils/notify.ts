@@ -6,12 +6,12 @@ import type { Prisma, Role } from '@prisma/client'
  * Notification types — each one has a translation under `notifications.types.<type>` (ar.json / en.json).
  *  request_submitted          → current approver: someone submitted a request
  *  request_awaiting_hr        → HR: the director approved, HR decision needed (legacy)
- *  request_awaiting_ceo       → CEO: HR approved an advance, or director approved leave
- *  request_hr_approved        → employee: HR approved an advance, waiting for CEO
+ *  request_awaiting_ceo       -> CEO: advance submitted, or director approved leave
+ *  request_hr_approved        -> legacy employee notification from the previous advance flow
  *  request_director_approved  → employee: director approved, leave is waiting for CEO
  *  request_approved           → employee: final approval
- *  request_observer_approved  → HR / CEO: leave was approved, for information only
- *  request_observer_rejected  → HR / CEO: leave was rejected, for information only
+ *  request_observer_approved  -> HR: leave or advance was approved, for information only
+ *  request_observer_rejected  -> HR: leave or advance was rejected, for information only
  *  request_observer_waiting_ceo → HR: director approved leave, waiting for CEO, for information only
  *  request_rejected           → employee: rejected
  *  deduction_pending          → HR: a director recorded a deduction to review
@@ -82,7 +82,7 @@ export async function notifyRoles(roles: Role[], type: NotificationType, data: P
   return notify(users.map(u => u.id), type, data, link)
 }
 
-/** HR and CEO follow leave outcomes without being added as approvers. */
+/** HR follows leave and advance outcomes without being an approver. */
 export async function notifyRequestObservers(excludeUserIds: number[], type: NotificationType, data: Prisma.InputJsonValue, link?: string, roles: Role[] = ['HR', 'CEO']) {
   const users = await prisma.user.findMany({
     where: { role: { in: roles }, isActive: true, id: { notIn: excludeUserIds } },

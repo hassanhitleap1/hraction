@@ -142,9 +142,7 @@ export default defineEventHandler(async (event) => {
   const payload = { requestId: request.id, kind: request.kind, name: user.name }
   const link = `/request/${request.id}`
   await notify(initialApproverIds, status === 'PENDING_CEO' ? 'request_awaiting_ceo' : 'request_submitted', payload, link)
-  if (body.kind !== 'ADVANCE') {
-    await notifyRequestObservers([user.id], 'request_submitted', payload, link, ['HR'])
-  }
+  await notifyRequestObservers([user.id], 'request_submitted', payload, link, ['HR'])
   await audit(user.id, 'request_submitted', 'request', request.id, { kind: request.kind, status })
 
   return serializeRequest(request, toOrgPerson(user))

@@ -56,14 +56,9 @@ export default defineEventHandler(async (event) => {
   if (result.status === 'PENDING_CEO') {
     const ceos = await prisma.user.findMany({ where: { role: 'CEO', isActive: true }, select: { id: true } })
     await notify(ceos.map(u => u.id), 'request_awaiting_ceo', payload, link)
-    if (request.kind === 'ADVANCE') {
-      await notify([request.userId], 'request_hr_approved', payload, link)
-    }
-    else {
-      await notify([request.userId], 'request_director_approved', payload, link)
-      if (result.stage === 'director') {
-        await notifyRequestObservers([request.userId, actor.id], 'request_observer_waiting_ceo', payload, link, ['HR'])
-      }
+    await notify([request.userId], 'request_director_approved', payload, link)
+    if (result.stage === 'director') {
+      await notifyRequestObservers([request.userId, actor.id], 'request_observer_waiting_ceo', payload, link, ['HR'])
     }
   }
   else if (result.status === 'PENDING_HR') {
@@ -72,11 +67,11 @@ export default defineEventHandler(async (event) => {
   }
   else if (result.status === 'APPROVED') {
     await notify([request.userId], 'request_approved', payload, link)
-    if (request.kind !== 'ADVANCE') await notifyRequestObservers([request.userId, actor.id], 'request_observer_approved', payload, link)
+    await notifyRequestObservers([request.userId, actor.id], 'request_observer_approved', payload, link, ['HR'])
   }
   else if (result.status === 'REJECTED') {
     await notify([request.userId], 'request_rejected', payload, link)
-    if (request.kind !== 'ADVANCE') await notifyRequestObservers([request.userId, actor.id], 'request_observer_rejected', payload, link)
+    await notifyRequestObservers([request.userId, actor.id], 'request_observer_rejected', payload, link, ['HR'])
   }
 
   await reopenForRequest(request) // a request of a closed year changes its carried-over days
