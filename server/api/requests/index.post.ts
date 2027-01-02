@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
 import { directorsOf, initialRequestStatus } from '#shared/business/access'
+import { notifyRequestObservers } from '~~/server/utils/notify'
 import { checkBalance, countVacationDays, departureLeaveDays, effectiveWeekendDays, hoursBetween, isValidTime, parseDateOnly } from '#shared/business/calc'
 
 const reason = z.string().trim().max(1000).optional().nullable()
@@ -141,6 +142,9 @@ export default defineEventHandler(async (event) => {
   const payload = { requestId: request.id, kind: request.kind, name: user.name }
   const link = `/request/${request.id}`
   await notify(initialApproverIds, status === 'PENDING_CEO' ? 'request_awaiting_ceo' : 'request_submitted', payload, link)
+  if (body.kind !== 'ADVANCE') {
+    await notifyRequestObservers([user.id], 'request_submitted', payload, link, ['HR'])
+  }
   await audit(user.id, 'request_submitted', 'request', request.id, { kind: request.kind, status })
 
   return serializeRequest(request, toOrgPerson(user))

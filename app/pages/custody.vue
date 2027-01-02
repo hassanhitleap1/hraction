@@ -27,7 +27,7 @@ async function action(item: Item, kind: 'accept' | 'return') {
   <div class="mx-auto max-w-4xl space-y-4">
     <PageHeader :title="t('custody.title')" back="/" />
     <AlertBox v-if="error">{{ error }}</AlertBox>
-    <section v-if="!canManageCustody" class="rounded-3xl bg-gradient-to-br from-slate-700 to-slate-900 p-5 text-white shadow-sm"><p class="text-sm text-white/70">{{ t('custody.myItems') }}</p><p class="mt-1 text-3xl font-bold ltr-nums">{{ formatMoney(custodyTotal, locale) }}</p><p class="mt-2 text-sm text-white/70">{{ t('custody.keepSafe') }}</p></section>
+    <section v-if="!canManageCustody && user?.role !== 'HR'" class="rounded-3xl bg-gradient-to-br from-slate-700 to-slate-900 p-5 text-white shadow-sm"><p class="text-sm text-white/70">{{ t('custody.myItems') }}</p><p class="mt-1 text-3xl font-bold ltr-nums">{{ formatMoney(custodyTotal, locale) }}</p><p class="mt-2 text-sm text-white/70">{{ t('custody.keepSafe') }}</p></section>
     <form v-if="canManageCustody" class="card grid gap-3 p-4 sm:grid-cols-2" @submit.prevent="assign">
       <label><span class="label">{{ t('custody.employee') }}</span><select v-model.number="form.userId" class="input" required><option :value="0" disabled>{{ t('custody.chooseEmployee') }}</option><option v-for="person in people" :key="person.id" :value="person.id">{{ person.name }}</option></select></label>
       <label><span class="label">{{ t('custody.item') }}</span><input v-model="form.title" class="input" required maxlength="180"></label>
