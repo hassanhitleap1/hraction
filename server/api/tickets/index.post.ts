@@ -26,6 +26,7 @@ export default defineEventHandler(async (event) => {
   await audit(actor.id, 'ticket_created', 'ticket', ticket.id, { category: input.category, departmentId: input.departmentId, dueDate: input.dueDate ?? null })
 
   const recipients = await prisma.user.findMany({ where: { isActive: true, departmentId: input.departmentId, id: { not: actor.id } }, select: { id: true } })
-  await notify(recipients.map(user => user.id), 'ticket_department', { ticketNumber: ticketNumber(ticket.id), name: actor.name }, `/tickets?id=${ticket.id}`)
+  const notificationType = ticket.category === 'MAINTENANCE' ? 'ticket_maintenance' : 'ticket_department'
+  await notify(recipients.map(user => user.id), notificationType, { ticketNumber: ticketNumber(ticket.id), name: actor.name }, `/tickets?id=${ticket.id}`)
   return { ...ticket, ticketNumber: ticketNumber(ticket.id) }
 })
