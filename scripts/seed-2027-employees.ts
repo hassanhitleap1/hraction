@@ -10,6 +10,7 @@ const file = process.argv.slice(2).find(arg => !arg.startsWith('--'))
 const updateExisting = process.argv.includes('--update')
 const useSocialSecuritySalary = process.argv.includes('--use-ssc-salary')
 const syncRoles = process.argv.includes('--sync-roles')
+const dryRun = process.argv.includes('--dry-run')
 
 type CellValue = string | number | Date | null
 interface EmployeeRow {
@@ -23,6 +24,10 @@ interface EmployeeRow {
   departmentCode: string | null
   branchCode: string | null
   role: Role
+}
+interface ParsedWorkbook {
+  employees: EmployeeRow[]
+  invalidPhoneRows: number[]
 }
 
 function valueOf(input: unknown): CellValue {
@@ -81,8 +86,8 @@ function columnFor(headers: CellValue[], label: string): number {
   return headers.findIndex(value => headerKey(value) === headerKey(label))
 }
 
-async function parseEmployees(): Promise<EmployeeRow[]> {
-  if (!file) throw new Error('Usage: npm run seed:employees -- <2027.xlsx> [--update] [--use-ssc-salary] [--sync-roles]')
+async function parseEmployees(): Promise<ParsedWorkbook> {
+  if (!file) throw new Error('Usage: npm run seed:employees -- <2027.xlsx> [--dry-run] [--update] [--use-ssc-salary] [--sync-roles]')
 
   const workbook = new ExcelJS.Workbook()
   await workbook.xlsx.readFile(file)
@@ -104,14 +109,16 @@ async function parseEmployees(): Promise<EmployeeRow[]> {
       salary: columnFor(headers, 'الراتب الخاضع'),
     }
     if (found.name >= 0 && found.phone >= 0) {
+      // This workbook has a grouped heading row followed by a repeated detail header.
+      // Keep the last matching row so the first employee row is not mistaken for a header.
       headerRow = rowNumber
       columns = found
-      break
     }
   }
   if (!headerRow) throw new Error('Could not find the employee name and phone headers in the first 20 rows.')
 
   const employees: EmployeeRow[] = []
+  const invalidPhoneRows: number[] = []
   const seenPhones = new Set<string>()
   for (let rowNumber = headerRow + 1; rowNumber <= sheet.rowCount; rowNumber++) {
     const row = sheet.getRow(rowNumber)
@@ -120,7 +127,10 @@ async function parseEmployees(): Promise<EmployeeRow[]> {
     if (!rawName) continue
 
     const phone = normalizePhone(get('phone'))
-    if (!phone) throw new Error(`Invalid or missing Jordanian phone number in workbook row ${rowNumber}. No database rows were written.`)
+    if (!phone) {
+      invalidPhoneRows.push(rowNumber)
+      continue
+    }
     if (seenPhones.has(phone)) throw new Error(`Duplicate phone number in workbook row ${rowNumber}. No database rows were written.`)
     seenPhones.add(phone)
 
@@ -145,11 +155,16 @@ async function parseEmployees(): Promise<EmployeeRow[]> {
     })
   }
   if (!employees.length) throw new Error('No employee rows were found below the header row.')
-  return employees
+  return { employees, invalidPhoneRows }
 }
 
 async function main() {
-  const employees = await parseEmployees()
+  const { employees, invalidPhoneRows } = await parseEmployees()
+  if (dryRun) {
+    console.log(`Workbook validation complete. Employee rows ready: ${employees.length}; rows skipped for invalid or missing phone: ${invalidPhoneRows.length ? invalidPhoneRows.join(', ') : 'none'}; no database rows were written.`)
+    return
+  }
+
   const departments = new Map<string, number>()
   for (const [sortOrder, department] of DEPARTMENTS.entries()) {
     const saved = await prisma.department.upsert({
@@ -213,7 +228,7 @@ async function main() {
     created++
   }
 
-  console.log(`Employee seed complete. Workbook rows: ${employees.length}; created: ${created}; updated: ${updated}; skipped existing: ${skipped}; salary omitted: ${missingSalary}.`)
+  console.log(`Employee seed complete. Valid employee rows: ${employees.length}; created: ${created}; updated: ${updated}; skipped existing: ${skipped}; skipped for invalid or missing phone: ${invalidPhoneRows.length ? invalidPhoneRows.join(', ') : 'none'}; salary omitted: ${missingSalary}.`)
   if (!useSocialSecuritySalary) console.log('Social Security salary values were not used. Pass --use-ssc-salary to map them to baseSalary.')
   if (!syncRoles) console.log('Existing account roles were preserved. Pass --sync-roles to update roles from clear job titles.')
 }
