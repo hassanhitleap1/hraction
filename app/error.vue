@@ -4,6 +4,8 @@ import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 const { t } = useI18n()
 const goHome = () => clearError({ redirect: '/' })
+
+if (import.meta.server) setResponseStatus(props.error.statusCode || 500)
 </script>
 
 <template>

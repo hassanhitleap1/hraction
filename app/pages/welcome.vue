@@ -25,7 +25,12 @@ const homeJsonLd = computed(() => ({
       url: siteUrl,
       description: homeDescription.value,
       logo: `${siteUrl}icon-192.png`,
-      contactPoint: { '@type': 'ContactPoint', contactType: 'Human Resources', url: `${siteUrl}contact` },
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'Human Resources',
+        url: `${siteUrl}contact`,
+        availableLanguage: ['Arabic', 'English'],
+      },
     },
     {
       '@type': 'WebSite',
@@ -44,6 +49,17 @@ const homeJsonLd = computed(() => ({
       inLanguage: locale.value === 'ar' ? 'ar-JO' : 'en-US',
       isPartOf: { '@id': `${siteUrl}#website` },
       about: { '@id': `${siteUrl}#organization` },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${siteUrl}#application`,
+      name: 'Action HR',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web, Android, iOS',
+      description: homeDescription.value,
+      url: siteUrl,
+      publisher: { '@id': `${siteUrl}#organization` },
+      isPartOf: { '@id': `${siteUrl}#website` },
     },
   ],
 }))
