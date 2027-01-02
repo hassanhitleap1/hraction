@@ -19,6 +19,7 @@
     "db:reset": "prisma migrate reset",
     "db:studio": "prisma studio",
     "import:users": "tsx scripts/import-users.ts",
+    "seed:employees": "tsx scripts/seed-2027-employees.ts",
     "test": "node --import ./tests/register.mjs --test tests/*.test.ts",
     "typecheck": "nuxt typecheck"
   },
