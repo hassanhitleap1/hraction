@@ -73,6 +73,7 @@ export interface EmployeeItem {
   position: string | null
   photoUrl: string | null
   role: 'EMPLOYEE' | 'DIRECTOR' | 'HR' | 'IT' | 'CEO'
+  company: 'Action Group' | 'Mobile Seven Circle' | 'Cedar'
   departmentId: number | null
   branchId: number | null
   department: (NamedRef & { hasBranches: boolean }) | null
@@ -80,6 +81,14 @@ export interface EmployeeItem {
   baseSalary: number
   nationalId: string | null
   socialSecuritySalary: number | null
+  socialSecurityEmployerShare: number | null
+  socialSecurityEmployeeShare: number | null
+  socialSecurityContribution: number | null
+  dependentCount: number
+  dependentContribution: number | null
+  dependentEmployeeShare: number | null
+  hasContract: boolean
+  contractDetails: string | null
   hireDate: string | null
   isActive: boolean
   mustChangePassword: boolean

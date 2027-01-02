@@ -43,11 +43,20 @@ const form = reactive({
   smtpSecure: true,
   position: '',
   role: 'EMPLOYEE' as EmployeeItem['role'],
+  company: 'Action Group' as EmployeeItem['company'],
   departmentId: null as number | null,
   branchId: null as number | null,
   nationalId: '',
   baseSalary: 0,
   socialSecuritySalary: null as number | null,
+  socialSecurityEmployerShare: null as number | null,
+  socialSecurityEmployeeShare: null as number | null,
+  socialSecurityContribution: null as number | null,
+  dependentCount: 0,
+  dependentContribution: null as number | null,
+  dependentEmployeeShare: null as number | null,
+  hasContract: false,
+  contractDetails: '',
   allowances: [] as { typeId: number, amount: number }[],
   hireDate: '',
   isActive: true,
@@ -82,11 +91,20 @@ function fillForm() {
     smtpSecure: u.smtpSecure,
     position: u.position ?? '',
     role: u.role,
+    company: u.company,
     departmentId: u.departmentId,
     branchId: u.branchId,
     nationalId: u.nationalId ?? '',
     baseSalary: u.baseSalary,
     socialSecuritySalary: u.socialSecuritySalary,
+    socialSecurityEmployerShare: u.socialSecurityEmployerShare,
+    socialSecurityEmployeeShare: u.socialSecurityEmployeeShare,
+    socialSecurityContribution: u.socialSecurityContribution,
+    dependentCount: u.dependentCount,
+    dependentContribution: u.dependentContribution,
+    dependentEmployeeShare: u.dependentEmployeeShare,
+    hasContract: u.hasContract,
+    contractDetails: u.contractDetails ?? '',
     allowances: [],
     hireDate: u.hireDate ?? '',
     isActive: u.isActive,
@@ -196,6 +214,13 @@ async function save() {
     baseSalary: Number(form.baseSalary),
     nationalId: form.nationalId || null,
     socialSecuritySalary: form.socialSecuritySalary === null || (form.socialSecuritySalary as unknown) === '' ? null : Number(form.socialSecuritySalary),
+    socialSecurityEmployerShare: form.socialSecurityEmployerShare === null || (form.socialSecurityEmployerShare as unknown) === '' ? null : Number(form.socialSecurityEmployerShare),
+    socialSecurityEmployeeShare: form.socialSecurityEmployeeShare === null || (form.socialSecurityEmployeeShare as unknown) === '' ? null : Number(form.socialSecurityEmployeeShare),
+    socialSecurityContribution: form.socialSecurityContribution === null || (form.socialSecurityContribution as unknown) === '' ? null : Number(form.socialSecurityContribution),
+    dependentCount: Number(form.dependentCount) || 0,
+    dependentContribution: form.dependentContribution === null || (form.dependentContribution as unknown) === '' ? null : Number(form.dependentContribution),
+    dependentEmployeeShare: form.dependentEmployeeShare === null || (form.dependentEmployeeShare as unknown) === '' ? null : Number(form.dependentEmployeeShare),
+    contractDetails: form.contractDetails || null,
     sickLeaveDays: sickAuto.value || form.sickLeaveDays === null || (form.sickLeaveDays as unknown) === '' ? null : Number(form.sickLeaveDays),
   }
   try {
@@ -276,10 +301,19 @@ async function resetPassword() {
         </div>
       </div>
 
+      <p class="px-1 text-sm text-slate-500">{{ details.user.company }}</p>
       <dl class="card divide-y divide-slate-100 text-sm">
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.phone') }}</dt><dd class="ltr-nums">{{ details.user.phone }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.email') }}</dt><dd>{{ details.user.email || '—' }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.hireDate') }}</dt><dd class="ltr-nums">{{ formatDate(details.user.hireDate) }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.socialSecurityEmployerShare') }}</dt><dd class="ltr-nums">{{ details.user.socialSecurityEmployerShare === null ? '—' : formatMoney(details.user.socialSecurityEmployerShare, locale) }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.socialSecurityEmployeeShare') }}</dt><dd class="ltr-nums">{{ details.user.socialSecurityEmployeeShare === null ? '—' : formatMoney(details.user.socialSecurityEmployeeShare, locale) }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.socialSecurityContribution') }}</dt><dd class="ltr-nums">{{ details.user.socialSecurityContribution === null ? '—' : formatMoney(details.user.socialSecurityContribution, locale) }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.dependentCount') }}</dt><dd class="ltr-nums">{{ details.user.dependentCount }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.dependentContribution') }}</dt><dd class="ltr-nums">{{ details.user.dependentContribution === null ? '—' : formatMoney(details.user.dependentContribution, locale) }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.dependentEmployeeShare') }}</dt><dd class="ltr-nums">{{ details.user.dependentEmployeeShare === null ? '—' : formatMoney(details.user.dependentEmployeeShare, locale) }}</dd></div>
+        <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('profile.contract') }}</dt><dd>{{ details.user.hasContract ? t('profile.contractExists') : t('profile.noContract') }}</dd></div>
+        <div v-if="details.user.contractDetails" class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('profile.contractDetails') }}</dt><dd class="text-end">{{ details.user.contractDetails }}</dd></div>
         <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('employees.daysOff') }}</dt><dd class="text-end">{{ daysLabel(details.user.weekendDays) }}</dd></div>
         <div class="flex justify-between gap-4 p-4"><dt class="text-slate-500">{{ t('employees.workStartTime') }}</dt><dd class="ltr-nums">{{ details.user.workStartTime || t('employees.workStartTimeMissing') }}</dd></div>
         <div class="flex justify-between p-4"><dt class="text-slate-500">{{ t('salary.base') }}</dt><dd class="ltr-nums">{{ formatMoney(details.user.baseSalary, locale) }}</dd></div>
@@ -375,6 +409,14 @@ async function resetPassword() {
         <input id="position" v-model="form.position" class="input">
       </div>
       <div>
+        <label class="label" for="company">{{ t('profile.company') }}</label>
+        <select id="company" v-model="form.company" class="input">
+          <option value="Action Group">Action Group</option>
+          <option value="Mobile Seven Circle">Mobile Seven Circle</option>
+          <option value="Cedar">Cedar</option>
+        </select>
+      </div>
+      <div>
         <label class="label" for="role">{{ t('employees.role') }}</label>
         <select id="role" v-model="form.role" class="input">
           <option v-for="r in lookups?.roles" :key="r.code" :value="r.code">{{ localName(r, locale) }}</option>
@@ -405,6 +447,38 @@ async function resetPassword() {
       <div>
         <label class="label" for="socialSecuritySalary">{{ t('employees.socialSecuritySalary') }}</label>
         <input id="socialSecuritySalary" v-model.number="form.socialSecuritySalary" class="input ltr-nums" type="number" min="0" step="0.001">
+      </div>
+      <div>
+        <label class="label" for="socialSecurityEmployerShare">{{ t('profile.socialSecurityEmployerShare') }}</label>
+        <input id="socialSecurityEmployerShare" v-model.number="form.socialSecurityEmployerShare" class="input ltr-nums" type="number" min="0" step="0.001">
+      </div>
+      <div>
+        <label class="label" for="socialSecurityEmployeeShare">{{ t('profile.socialSecurityEmployeeShare') }}</label>
+        <input id="socialSecurityEmployeeShare" v-model.number="form.socialSecurityEmployeeShare" class="input ltr-nums" type="number" min="0" step="0.001">
+      </div>
+      <div>
+        <label class="label" for="socialSecurityContribution">{{ t('profile.socialSecurityContribution') }}</label>
+        <input id="socialSecurityContribution" v-model.number="form.socialSecurityContribution" class="input ltr-nums" type="number" min="0" step="0.001">
+      </div>
+      <div>
+        <label class="label" for="dependentCount">{{ t('profile.dependentCount') }}</label>
+        <input id="dependentCount" v-model.number="form.dependentCount" class="input ltr-nums" type="number" min="0" step="1">
+      </div>
+      <div>
+        <label class="label" for="dependentContribution">{{ t('profile.dependentContribution') }}</label>
+        <input id="dependentContribution" v-model.number="form.dependentContribution" class="input ltr-nums" type="number" min="0" step="0.001">
+      </div>
+      <div>
+        <label class="label" for="dependentEmployeeShare">{{ t('profile.dependentEmployeeShare') }}</label>
+        <input id="dependentEmployeeShare" v-model.number="form.dependentEmployeeShare" class="input ltr-nums" type="number" min="0" step="0.001">
+      </div>
+      <label class="flex items-center gap-2 text-sm font-medium sm:col-span-2">
+        <input v-model="form.hasContract" type="checkbox" class="h-5 w-5 rounded accent-brand-600">
+        {{ t('profile.contractExists') }}
+      </label>
+      <div v-if="form.hasContract" class="sm:col-span-2">
+        <label class="label" for="contractDetails">{{ t('profile.contractDetails') }}</label>
+        <textarea id="contractDetails" v-model.trim="form.contractDetails" class="input min-h-24" rows="3" />
       </div>
       <div v-if="isNew" class="space-y-3 sm:col-span-2">
         <div><p class="label">{{ t('allowances.title') }}</p><p class="text-xs text-slate-500">{{ t('allowances.hint') }}</p></div>
