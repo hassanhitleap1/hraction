@@ -134,7 +134,7 @@ useHead(() => ({
     </header>
 
     <aside class="app-sidebar" data-bs-theme="dark">
-      <div class="sidebar-brand"><NuxtLink to="/" class="brand-link"><span class="brand-image oia-mark">OIA</span><span class="brand-text fw-semibold">OIA HR</span></NuxtLink></div>
+      <div class="sidebar-brand"><NuxtLink to="/" class="brand-link"><span class="brand-image action-mark">A</span><span class="brand-text fw-semibold">Action HR</span></NuxtLink></div>
       <div class="workspace-user">
         <span class="admin-avatar">{{ user?.name?.slice(0, 1) }}</span>
         <span class="min-w-0"><strong class="d-block text-truncate">{{ user?.name }}</strong><small>{{ user?.role ? t(`roles.${user.role}`) : '' }}</small></span>
@@ -161,18 +161,53 @@ useHead(() => ({
       </div>
     </aside>
 
+    <Teleport to="body">
+      <div v-if="sidebarOpen" class="workspace-mobile-menu-layer d-lg-none">
+        <button class="workspace-mobile-menu-backdrop" type="button" :aria-label="t('common.close')" @click="sidebarOpen = false" />
+        <aside class="workspace-mobile-drawer" data-bs-theme="dark">
+          <div class="workspace-mobile-drawer-header">
+            <NuxtLink to="/" class="brand-link"><span class="brand-image action-mark">A</span><span class="brand-text fw-semibold">Action HR</span></NuxtLink>
+            <button class="workspace-mobile-drawer-close" type="button" :aria-label="t('common.close')" @click="sidebarOpen = false"><i class="bi bi-x-lg" /></button>
+          </div>
+          <div class="workspace-user">
+            <span class="admin-avatar">{{ user?.name?.slice(0, 1) }}</span>
+            <span class="min-w-0"><strong class="d-block text-truncate">{{ user?.name }}</strong><small>{{ user?.role ? t(`roles.${user.role}`) : '' }}</small></span>
+          </div>
+          <div class="sidebar-wrapper">
+            <nav class="mt-2" :aria-label="t('nav.menu')">
+              <ul class="nav sidebar-menu flex-column">
+                <li v-for="group in navGroups" :key="group.label" class="workspace-nav-group">
+                  <span class="nav-header">{{ group.label }}</span>
+                  <ul class="nav workspace-nav-list flex-column">
+                    <li v-for="item in group.items" :key="item.to" class="nav-item">
+                      <NuxtLink :to="item.to" class="nav-link" :class="{ active: isActive(item.to, item.exact) }" :aria-current="isActive(item.to, item.exact) ? 'page' : undefined">
+                        <i class="nav-icon bi" :class="item.icon" /><p>{{ item.label }}</p>
+                      </NuxtLink>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </nav>
+            <div class="sidebar-footer">
+              <button class="btn btn-sm btn-outline-light w-100 mb-2" type="button" @click="switchLanguage"><i class="bi bi-translate me-1" />{{ locale === 'ar' ? 'English' : 'Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©' }}</button>
+              <button class="btn btn-sm btn-light w-100" type="button" @click="logout"><i class="bi bi-box-arrow-right me-1" />{{ t('nav.logout') }}</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </Teleport>
+
     <main class="app-main">
       <div v-if="pageDescription || route.path !== '/'" class="app-content-header">
         <div class="container-fluid d-flex align-items-center justify-content-between gap-3">
           <div v-if="pageDescription" class="min-w-0"><p class="workspace-page-description mb-0">{{ pageDescription }}</p></div>
-          <ol class="breadcrumb m-0 small"><li class="breadcrumb-item"><NuxtLink to="/">OIA HR</NuxtLink></li><li v-if="route.path !== '/'" class="breadcrumb-item active">{{ pageTitle }}</li></ol>
+          <ol class="breadcrumb m-0 small"><li class="breadcrumb-item"><NuxtLink to="/">Action HR</NuxtLink></li><li v-if="route.path !== '/'" class="breadcrumb-item active">{{ pageTitle }}</li></ol>
         </div>
       </div>
       <div class="app-content"><div id="main-content" class="container-fluid workspace-content"><slot /></div></div>
     </main>
-    <footer class="app-footer small text-secondary"><strong>OIA HR</strong><span class="mx-1">·</span>{{ t('app.name') }}</footer>
+    <footer class="app-footer small text-secondary"><strong>Action HR</strong></footer>
 
-    <button v-if="sidebarOpen" class="workspace-sidebar-backdrop d-lg-none" type="button" :aria-label="t('common.close')" @click="sidebarOpen = false" />
     <nav v-if="!impersonator" class="workspace-bottom-nav d-lg-none" :aria-label="t('nav.menu')">
       <NuxtLink v-for="item in mobileNav" :key="item.to" :to="item.to" class="workspace-bottom-link" :class="{ active: mobileActive(item.to) }" :aria-current="mobileActive(item.to) ? 'page' : undefined">
         <span class="workspace-bottom-icon"><i class="bi" :class="item.icon" /><span v-if="mobileBadge(item.to)" class="workspace-bottom-badge">{{ mobileBadge(item.to) > 99 ? '99+' : mobileBadge(item.to) }}</span></span>

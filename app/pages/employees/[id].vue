@@ -395,7 +395,7 @@ async function resetPassword() {
       <div v-if="isNew" class="space-y-3 sm:col-span-2">
         <div><p class="label">{{ t('allowances.title') }}</p><p class="text-xs text-slate-500">{{ t('allowances.hint') }}</p></div>
         <p v-if="!allowanceTypes?.length" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ t('allowances.defineTypesFirst') }} <NuxtLink to="/admin/allowance-types" class="font-semibold underline">{{ t('allowances.manageTypes') }}</NuxtLink></p>
-        <div v-for="(item, index) in form.allowances" :key="index" class="grid grid-cols-[1fr_8rem_auto] items-end gap-2">
+        <div v-for="(item, index) in form.allowances" :key="index" class="grid grid-cols-1 items-end gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
           <label class="min-w-0 text-xs text-slate-500">{{ t('allowances.name') }}<select v-model.number="item.typeId" class="input mt-1" required><option :value="0" disabled>{{ t('common.choose') }}</option><option v-for="type in allowanceTypes" :key="type.id" :value="type.id">{{ locale === 'ar' ? type.nameAr : type.nameEn }}</option></select></label>
           <label class="text-xs text-slate-500">{{ t('allowances.amount') }}<input v-model.number="item.amount" class="input mt-1 ltr-nums" type="number" min="0" step="0.001"></label>
           <button type="button" class="btn-ghost px-2" :aria-label="t('allowances.remove')" @click="form.allowances.splice(index, 1)"><AppIcon name="close" :size="18" /></button>

@@ -14,7 +14,7 @@ writeFileSync('mobile/www/server.js', `window.HR_APP_URL = ${JSON.stringify(url)
 
 const config: CapacitorConfig = {
   appId: 'com.actiongroup.hr', // permanent once the app is published
-  appName: 'HR Action',
+  appName: 'Action HR',
   webDir: 'mobile/www',
   // Lets the server and pages know they are inside the app (shared/business/native.ts)
   appendUserAgent: 'HRActionApp',

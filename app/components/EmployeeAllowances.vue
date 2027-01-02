@@ -58,12 +58,12 @@ async function save() {
     <form v-else class="space-y-3" @submit.prevent="save">
       <p v-if="!data?.types.length" class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ t('allowances.defineTypesFirst') }} <NuxtLink to="/admin/allowance-types" class="font-semibold underline">{{ t('allowances.manageTypes') }}</NuxtLink></p>
       <p v-else-if="!list.length" class="text-sm text-slate-500">{{ t('allowances.none') }}</p>
-      <div v-for="item in list" :key="item.typeId" class="grid grid-cols-[1fr_8rem_auto] items-end gap-2">
+      <div v-for="item in list" :key="item.typeId" class="grid grid-cols-1 items-end gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
         <span class="pb-3 text-sm font-medium">{{ label(data.types.find(type => type.id === item.typeId) ?? { nameAr: '', nameEn: '' }) }}</span>
         <label class="text-xs text-slate-500">{{ t('allowances.amount') }}<input v-model.number="item.amount" class="input mt-1 ltr-nums" type="number" min="0.001" step="0.001" required></label>
         <button type="button" class="btn-ghost px-2" :aria-label="t('allowances.remove')" @click="remove(item.typeId)"><AppIcon name="close" :size="18" /></button>
       </div>
-      <div v-if="available.length" class="grid grid-cols-[1fr_8rem_auto] items-end gap-2 border-t border-slate-100 pt-3">
+      <div v-if="available.length" class="grid grid-cols-1 items-end gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
         <label class="text-xs text-slate-500">{{ t('allowances.name') }}<select v-model="picked" class="input mt-1"><option value="">{{ t('common.choose') }}</option><option v-for="type in available" :key="type.id" :value="String(type.id)">{{ label(type) }}</option></select></label>
         <label class="text-xs text-slate-500">{{ t('allowances.amount') }}<input v-model.number="pickedAmount" class="input mt-1 ltr-nums" type="number" min="0" step="0.001" :disabled="!picked"></label>
         <button type="button" class="btn-secondary px-3" :disabled="!picked" @click="add">{{ t('allowances.add') }}</button>

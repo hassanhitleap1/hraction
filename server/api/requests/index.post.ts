@@ -127,9 +127,16 @@ export default defineEventHandler(async (event) => {
 
   await reopenForRequest(request) // a request of a closed year changes its carried-over days
 
-  const initialApproverIds = status === 'PENDING_CEO'
-    ? (await prisma.user.findMany({ where: { role: 'CEO', isActive: true }, select: { id: true } })).map(u => u.id)
-    : await hrUserIds(user.id)
+  let initialApproverIds: number[]
+  if (status === 'PENDING_CEO') {
+    initialApproverIds = (await prisma.user.findMany({ where: { role: 'CEO', isActive: true }, select: { id: true } })).map(u => u.id)
+  }
+  else {
+    const hrIds = await hrUserIds(user.id)
+    initialApproverIds = status === 'PENDING_DIRECTOR'
+      ? [...directors.map(director => director.id), ...hrIds]
+      : hrIds
+  }
   const payload = { requestId: request.id, kind: request.kind, name: user.name }
   const link = `/request/${request.id}`
   await notify(initialApproverIds, status === 'PENDING_CEO' ? 'request_awaiting_ceo' : 'request_submitted', payload, link)
