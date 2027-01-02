@@ -366,6 +366,7 @@
       "request_hr_approved": "HR approved your request. It is now waiting for the CEO's approval",
       "request_director_approved": "Your director approved your {kind} request; it is now waiting for HR",
       "request_approved": "Your {kind} request was approved",
+      "request_ceo_info": "HR approved the {kind} request from {name}; this is for your information only",
       "request_rejected": "Your {kind} request was rejected",
       "deduction_pending": "{by} recorded a {amount} deduction for {name}; it needs your review",
       "deduction_applied": "{amount} was deducted from your salary",

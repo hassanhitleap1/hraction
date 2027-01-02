@@ -10,6 +10,7 @@ import type { Prisma, Role } from '@prisma/client'
  *  request_hr_approved        → employee: HR approved, waiting for CEO
  *  request_director_approved  → employee: the director approved, waiting for HR
  *  request_approved           → employee: final approval
+ *  request_ceo_info           → CEO: HR approved employee leave, for information only
  *  request_rejected           → employee: rejected
  *  deduction_pending          → HR: a director recorded a deduction to review
  *  deduction_applied          → employee: a deduction was applied to his salary
@@ -22,6 +23,7 @@ export type NotificationType =
   | 'request_hr_approved'
   | 'request_director_approved'
   | 'request_approved'
+  | 'request_ceo_info'
   | 'request_rejected'
   | 'deduction_pending'
   | 'deduction_applied'

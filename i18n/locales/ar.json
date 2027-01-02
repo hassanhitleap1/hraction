@@ -366,6 +366,7 @@
       "request_hr_approved": "وافقت الموارد البشرية على طلبك، وهو الآن بانتظار موافقة الرئيس التنفيذي",
       "request_director_approved": "وافق مديرك على طلب {kind}، وهو الآن بانتظار الموارد البشرية",
       "request_approved": "تمت الموافقة على طلب {kind}",
+      "request_ceo_info": "اعتمدت الموارد البشرية طلب {kind} المقدم من {name}، للعلم فقط",
       "request_rejected": "تم رفض طلب {kind}",
       "deduction_pending": "{by} سجّل خصم {amount} على {name} وينتظر مراجعتك",
       "deduction_applied": "تم خصم {amount} من راتبك",

@@ -13,6 +13,7 @@ const ICONS: Record<string, { icon: string, color: string }> = {
   request_hr_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
   request_director_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
   request_approved: { icon: 'check', color: 'bg-emerald-50 text-emerald-600' },
+  request_ceo_info: { icon: 'inbox', color: 'bg-indigo-50 text-indigo-600' },
   request_rejected: { icon: 'x', color: 'bg-rose-50 text-rose-600' },
   deduction_pending: { icon: 'deduction', color: 'bg-amber-50 text-amber-600' },
   deduction_applied: { icon: 'deduction', color: 'bg-rose-50 text-rose-600' },

@@ -131,11 +131,12 @@ export default defineEventHandler(async (event) => {
   if (status === 'PENDING_CEO') {
     initialApproverIds = (await prisma.user.findMany({ where: { role: 'CEO', isActive: true }, select: { id: true } })).map(u => u.id)
   }
+  else if (status === 'PENDING_DIRECTOR') {
+    // The request must reach HR only after the department director approves it.
+    initialApproverIds = directors.map(director => director.id)
+  }
   else {
-    const hrIds = await hrUserIds(user.id)
-    initialApproverIds = status === 'PENDING_DIRECTOR'
-      ? [...directors.map(director => director.id), ...hrIds]
-      : hrIds
+    initialApproverIds = await hrUserIds(user.id)
   }
   const payload = { requestId: request.id, kind: request.kind, name: user.name }
   const link = `/request/${request.id}`

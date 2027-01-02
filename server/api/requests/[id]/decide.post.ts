@@ -62,6 +62,13 @@ export default defineEventHandler(async (event) => {
   }
   else if (result.status === 'APPROVED') {
     await notify([request.userId], 'request_approved', payload, link)
+    if (result.stage === 'hr' && request.kind !== 'ADVANCE') {
+      const ceos = await prisma.user.findMany({
+        where: { role: 'CEO', isActive: true, id: { not: request.userId } },
+        select: { id: true },
+      })
+      await notify(ceos.map(ceo => ceo.id), 'request_ceo_info', payload, link)
+    }
   }
   else if (result.status === 'REJECTED') {
     await notify([request.userId], 'request_rejected', payload, link)
