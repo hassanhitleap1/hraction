@@ -107,16 +107,7 @@ async function submit() {
           <label class="label" for="date">{{ t('requests.date') }}</label>
           <input id="date" v-model="form.date" type="date" class="input" required>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="label" for="fromTime">{{ t('requests.fromTime') }}</label>
-            <input id="fromTime" v-model="form.fromTime" type="time" class="input" required>
-          </div>
-          <div>
-            <label class="label" for="toTime">{{ t('requests.toTime') }}</label>
-            <input id="toTime" v-model="form.toTime" type="time" class="input" required>
-          </div>
-        </div>
+        <TimeRangePicker v-model:from-time="form.fromTime" v-model:to-time="form.toTime" />
         <AlertBox v-if="hours > 0" type="info">{{ t('requests.hoursCount', { n: hours }) }} · {{ t('requests.remaining', { n: remaining }) }}</AlertBox>
       </template>
 
